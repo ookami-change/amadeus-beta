@@ -5,7 +5,7 @@
 ## 用法
 
 ```bash
-pnpm download:vrm
+pnpm download:live2d
 pnpm --filter @amadeus/web build:bench     # VITE_BENCH=1，--base ./，输出 apps/web/dist/
 HOST=ubuntu@<服务器> evals/listen/deploy/deploy.sh publish apps/web/dist <slug>
 ```
@@ -25,10 +25,11 @@ HOST=ubuntu@<服务器> evals/listen/deploy/deploy.sh publish apps/web/dist <slu
 
 | 字段 | 含义 |
 |---|---|
-| `kind`, `version`, `page` | 固定为 `r4-bench`；格式版本；页面路径 |
+| `kind`, `version`, `page` | 固定为 `r4-bench`；格式版本（2 = Live2D 演示，1 = 已作废的 VRM 演示）；页面路径 |
 | `device.userAgent`, `device.uaData` | UA，以及 Chromium 的高熵 UA 数据（机型、系统版本等）。拿不到就是 null |
 | `device.gpu` | WebGL 的 UNMASKED renderer；拿不到时用 RENDERER |
-| `device.pixelRatio`, `bufferWidth/Height` | three.js 渲染器的像素比（演示固定为 1），以及实际的绘制缓冲尺寸 |
+| `avatar` | `{ kind, model, sdk }`，例如 `{ "kind": "live2d", "model": "Hiyori", "sdk": "5-r.5" }`。version 2 才有 |
+| `device.pixelRatio`, `bufferWidth/Height` | 画布的像素比（取设备像素比，上限 2），以及实际的绘制缓冲尺寸 |
 | `device.screen`, `devicePixelRatio`, `viewport` | 屏幕、DPR、视口 |
 | `device.hardwareConcurrency`, `deviceMemory`, `localTime`, `timeZone` | CPU 线程数、内存档位（GB，只有 Chromium 有）、本地时间（带偏移）、时区 |
 | `deviceName`, `note` | 用户自己填的，可以为 null |
@@ -42,7 +43,7 @@ HOST=ubuntu@<服务器> evals/listen/deploy/deploy.sh publish apps/web/dist <slu
 | `windows[].frameMsMedian`, `frameMsP95`, `frameMsMax` | 帧间隔的中位数、P95、最大值，单位 ms |
 | `windows[].longFrames` | 超过 50ms 的帧数 |
 | `windows[].deltasMs`, `downsampled` | 原始帧间隔，保留 1 位小数；超过 9000 个时等距降采样，并把 `downsampled` 设为 true |
-| `windows[].mouth` | 只在 playback 窗口有：`samples` 是口型读数序列，`maxWeight` 是模型口型表情权重的最大值。如果权重到了 1 而嘴看起来不动，问题在模型的表情绑定，不在口型逻辑 |
+| `windows[].mouth` | 只在 playback 窗口有：`samples` 是口型读数序列，`maxWeight` 是写进模型的张嘴参数（`ParamMouthOpenY`）的最大值。如果到了 1 而嘴看起来不动，问题在模型的绑定，不在口型逻辑 |
 
 单份报告通常十几 KB，服务器上限是 256 KiB。
 

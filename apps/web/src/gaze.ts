@@ -1,66 +1,42 @@
-import * as THREE from "three";
-import type { VRM } from "@pixiv/three-vrm";
-import { damp } from "./idle";
+import { clamp, damp, type Pose } from "./pose";
 
 /**
  * Eyes take the pointer immediately, within a small cone. The head follows
- * later and never as far, so it cannot snap or roll the eyes white.
+ * later and never as far, and the body only a little, so nothing snaps.
  */
 export class Gaze {
-  private readonly nodes = new Map<string, THREE.Object3D>();
-  private yaw = 0;
-  private pitch = 0;
-  private eyeYaw = 0;
-  private eyePitch = 0;
-  private headYaw = 0;
-  private headPitch = 0;
-  private saccadeYaw = 0;
-  private saccadePitch = 0;
+  private x = 0;
+  private y = 0;
+  private eyeX = 0;
+  private eyeY = 0;
+  private headX = 0;
+  private headY = 0;
+  private saccadeX = 0;
+  private saccadeY = 0;
   private saccadeIn = 0.4;
 
-  constructor(vrm: VRM) {
-    for (const name of ["spine", "neck", "head", "leftEye", "rightEye"]) {
-      const node = vrm.humanoid?.getNormalizedBoneNode(name as "head");
-      if (node) this.nodes.set(name, node);
-    }
-    const lookAt = vrm.lookAt as { autoUpdate?: boolean } | null;
-    if (lookAt && "autoUpdate" in lookAt) lookAt.autoUpdate = false;
-  }
-
+  /** Pointer in page pixels. Screen centre is straight ahead. */
   pointer(clientX: number, clientY: number): void {
-    const x = (clientX / window.innerWidth) * 2 - 1;
-    const y = -((clientY / window.innerHeight) * 2 - 1);
-    this.yaw = clamp(x * 0.45, -0.45, 0.45);
-    this.pitch = clamp(y * 0.28, -0.22, 0.22);
+    this.x = clamp((clientX / window.innerWidth) * 2 - 1, -1, 1);
+    this.y = clamp(-((clientY / window.innerHeight) * 2 - 1), -1, 1);
   }
 
-  update(delta: number): void {
+  update(pose: Pose, delta: number): void {
     this.saccadeIn -= delta;
     if (this.saccadeIn <= 0) {
-      this.saccadeYaw = (Math.random() * 2 - 1) * 0.05;
-      this.saccadePitch = (Math.random() * 2 - 1) * 0.03;
+      this.saccadeX = (Math.random() * 2 - 1) * 0.12;
+      this.saccadeY = (Math.random() * 2 - 1) * 0.08;
       this.saccadeIn = 0.45 + Math.random() * 0.9;
     }
-    this.eyeYaw = damp(this.eyeYaw, this.yaw + this.saccadeYaw, 0.05, delta);
-    this.eyePitch = damp(this.eyePitch, this.pitch + this.saccadePitch, 0.05, delta);
-    this.headYaw = damp(this.headYaw, this.yaw * 0.72, 0.18, delta);
-    this.headPitch = damp(this.headPitch, this.pitch * 0.55, 0.2, delta);
-    this.turn("spine", this.headPitch * 0.15, this.headYaw * 0.2);
-    this.turn("neck", this.headPitch * 0.4, this.headYaw * 0.4);
-    this.turn("head", this.headPitch, this.headYaw);
-    const eyeYaw = clamp(this.eyeYaw, -0.22, 0.22);
-    const eyePitch = clamp(this.eyePitch, -0.12, 0.12);
-    this.turn("leftEye", eyePitch, eyeYaw);
-    this.turn("rightEye", eyePitch, eyeYaw);
+    this.eyeX = damp(this.eyeX, this.x + this.saccadeX, 0.05, delta);
+    this.eyeY = damp(this.eyeY, this.y + this.saccadeY, 0.05, delta);
+    this.headX = damp(this.headX, this.x, 0.18, delta);
+    this.headY = damp(this.headY, this.y, 0.2, delta);
+    pose.eyeX += clamp(this.eyeX, -1, 1);
+    pose.eyeY += clamp(this.eyeY, -1, 1);
+    pose.headYaw += this.headX * 22;
+    pose.headPitch += this.headY * 14;
+    pose.bodyYaw += this.headX * 4;
+    pose.bodyPitch += this.headY * 2;
   }
-
-  private turn(name: string, pitch: number, yaw: number): void {
-    const node = this.nodes.get(name);
-    if (!node) return;
-    node.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
-  }
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }

@@ -8,9 +8,21 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "skipLibCheck": true,
-    "lib": ["ES2022", "DOM"],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "useDefineForClassFields": true,
-    "isolatedModules": true
+    "isolatedModules": true,
+    "baseUrl": ".",
+    "paths": {
+      "@framework/*": [
+        "./vendor/live2d/Framework/types/*"
+      ]
+    }
   },
-  "include": ["src"]
+  "include": [
+    "src",
+    "vendor/live2d/Core/live2dcubismcore.d.ts"
+  ]
 }

@@ -41,6 +41,7 @@
 
 ```bash
 pnpm install
+pnpm download:live2d
 uv sync --directory services/agent
 uv sync --directory evals
 pnpm lint
@@ -48,14 +49,15 @@ pnpm typecheck
 pnpm test
 ```
 
-形象演示还要示例模型（CC0，约 14MB，不入库）：
+`pnpm download:live2d` 从 Live2D 官网下载 Cubism SDK for Web（约 20MB，校验 SHA-256），取出 Framework、Core 和示例模型 Hiyori，都不入库。网页客户端的 lint、类型检查和构建都依赖它，没下载会提示。下载即表示同意 Live2D 的软件许可和示例模型许可，见 `apps/web/public/models/SOURCE.md`。
+
+形象演示：
 
 ```bash
-pnpm download:vrm
 pnpm dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173`。模型来源写在 `apps/web/public/models/SOURCE.md`。
+浏览器打开 `http://127.0.0.1:5173`。
 
 供应商时延和试听从 1Password 注入，不在磁盘上留 `.env`。仓库里的 `.env.tpl` 只有 `op://` 引用。测试机应在中国大陆。
 
@@ -90,7 +92,7 @@ uv sync --directory evals
 ```
 amadeus/
 ├── apps/
-│   └── web/              # 客户端：渲染 + 音频采集/播放 (TypeScript, Three.js, three-vrm)
+│   └── web/              # 客户端：渲染 + 音频采集/播放 (TypeScript, Live2D Cubism SDK for Web)
 ├── services/
 │   └── agent/            # 实时智能体：语音链路 + 大脑 + 记忆 (Python)
 ├── packages/
@@ -99,8 +101,8 @@ amadeus/
 │   ├── persona/          # 人设文件（角色圣经、口癖、观点库）
 │   ├── concept/          # 角色概念与设定图
 │   ├── backgrounds/      # 场景背景
-│   ├── avatar/           # 模型 (VRM)
-│   └── motions/          # 动作库 (VRMA)
+│   ├── avatar/           # 模型 (Live2D)
+│   └── motions/          # 动作 (motion3)
 ├── evals/                # 延迟基准、记忆召回测试、真实感评测脚本
 └── docs/
 ```

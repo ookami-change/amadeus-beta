@@ -41,7 +41,7 @@
 
 ## 技术约定
 
-- 客户端：TypeScript（strict）、Vite、Three.js、three-vrm；包管理用 pnpm workspace
+- 客户端：TypeScript（strict）、Vite、Live2D Cubism SDK for Web（官方 Framework，`pnpm download:live2d` 获取，不入库）；包管理用 pnpm workspace。2026-11-26 起不再用 Three.js 和 three-vrm
 - 服务端：Python 3.12、uv 管理依赖、ruff 格式化与检查、类型标注齐全
 - 密钥存于 1Password，运行时用 `op run --env-file=.env.tpl -- <命令>` 注入；`.env.tpl` 只含 `op://` 引用，可以入库。**任何密钥明文不得进入提交、日志或 PR**，详见 `docs/07-test-server.md` §5
 - 依赖从简：能用标准库或已有依赖解决的不加新包；加新依赖在 PR 里说明理由

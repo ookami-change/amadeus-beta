@@ -27,5 +27,9 @@ services/agent/logs/
 
 # local models and OS noise
 apps/web/public/models/*.vrm
+# Live2D SDK and sample model (pnpm download:live2d); see apps/web/public/models/SOURCE.md
+apps/web/vendor/
+apps/web/public/live2d/
+apps/web/public/models/hiyori/
 .DS_Store
 *.log

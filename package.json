@@ -12,6 +12,6 @@
     "latency:full": "uv run --directory evals python -m latency.run",
     "tts": "uv run --directory evals python -m tts.synthesize",
     "dev": "pnpm --filter @amadeus/web dev",
-    "download:vrm": "bash apps/web/scripts/download-vrm.sh"
+    "download:live2d": "bash apps/web/scripts/download-live2d.sh"
   }
 }

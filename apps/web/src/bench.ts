@@ -1,12 +1,13 @@
 /**
  * Real-device measurement mode (R4). It adds a guided panel on top of the demo
  * and records the demo's own rAF loop; it changes nothing about rendering.
+ * Version 2 is the Live2D demo; version 1 reports came from the VRM demo.
  *
  * Steps: idle 60 s, playback x3, gaze 10 s, three questions, then POST the
  * report to `api/report` next to the page. Field meanings: apps/web/BENCH.md.
  */
 
-export const BENCH_VERSION = 1;
+export const BENCH_VERSION = 2;
 const IDLE_MS = 60_000;
 const GAZE_MS = 10_000;
 const PLAYS = 3;
@@ -21,6 +22,8 @@ export interface BenchHooks {
   /** Largest mouth-shape weight the model has right now (0–1). */
   mouthWeight(): number;
   renderer(): { gpu: string; pixelRatio: number; bufferWidth: number; bufferHeight: number };
+  /** Which avatar is on screen, e.g. { kind: "live2d", model: "Hiyori", sdk: "5-r.5" }. */
+  avatar(): { kind: string; model: string; sdk: string };
 }
 
 interface BenchWindow {
@@ -171,6 +174,7 @@ export class Bench {
       kind: "r4-bench",
       version: BENCH_VERSION,
       page: location.pathname,
+      avatar: this.hooks.avatar(),
       device: await deviceInfo(this.hooks),
       deviceName: value("device"),
       note: value("note"),

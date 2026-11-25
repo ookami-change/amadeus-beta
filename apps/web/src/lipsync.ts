@@ -1,7 +1,4 @@
-import type { VRM } from "@pixiv/three-vrm";
-
-const VOWELS = ["aa", "ih", "ou", "ee", "oh"] as const;
-type Vowel = (typeof VOWELS)[number];
+import { VOWELS, type Pose, type Vowel } from "./pose";
 
 export interface VisemeKey {
   t: number;
@@ -22,7 +19,6 @@ export class LipSync {
   readout = "—";
 
   constructor(
-    private readonly vrm: VRM,
     private readonly analyser: AnalyserNode,
     private readonly audio: HTMLAudioElement,
   ) {
@@ -33,7 +29,7 @@ export class LipSync {
     this.timeline = [...keys].sort((a, b) => a.t - b.t);
   }
 
-  update(delta: number): void {
+  update(pose: Pose, delta: number): void {
     const playing = !this.audio.paused && !this.audio.ended;
     if (!playing) this.readout = "—";
     const targets = playing ? this.targets() : blank();
@@ -41,7 +37,7 @@ export class LipSync {
       const tau = targets[vowel] > this.weights[vowel] ? 0.04 : 0.09;
       const gain = 1 - Math.exp(-delta / tau);
       this.weights[vowel] += (targets[vowel] - this.weights[vowel]) * gain;
-      this.vrm.expressionManager?.setValue(vowel, this.weights[vowel]);
+      pose.vowels[vowel] = this.weights[vowel];
     }
   }
 
