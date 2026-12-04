@@ -1,4 +1,5 @@
 import { VOWELS, type Pose, type Vowel } from "./pose";
+import { estimateVowel } from "./vowel";
 
 export interface VisemeKey {
   t: number;
@@ -7,13 +8,12 @@ export interface VisemeKey {
 }
 
 /**
- * Audio-driven 5-vowel estimate, plus a timestamp player.
+ * Audio-driven 5-vowel estimate (formants, see vowel.ts), plus a timestamp player.
  * Mouth shapes follow the audio element's clock, not Date.now().
  */
 export class LipSync {
   private readonly weights: Record<Vowel, number> = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
-  private readonly time = new Uint8Array(1024);
-  private readonly freq = new Uint8Array(512);
+  private readonly time = new Float32Array(1024);
   private timeline: VisemeKey[] = [];
   mode: "audio" | "timestamp" = "audio";
   readout = "—";
@@ -47,27 +47,16 @@ export class LipSync {
   }
 
   private audioTargets(): Record<Vowel, number> {
-    this.analyser.getByteTimeDomainData(this.time);
-    this.analyser.getByteFrequencyData(this.freq);
-    let energy = 0;
-    for (const sample of this.time) {
-      const centered = (sample - 128) / 128;
-      energy += centered * centered;
-    }
-    const rms = Math.sqrt(energy / this.time.length);
-    const open = clamp((rms - 0.008) * 22, 0, 1);
+    this.analyser.getFloatTimeDomainData(this.time);
+    const estimate = estimateVowel(this.time, this.analyser.context.sampleRate);
     const result = blank();
-    if (open <= 0) return result;
-    const rate = this.analyser.context.sampleRate;
-    const low = band(this.freq, rate, this.analyser.fftSize, 250, 700);
-    const mid = band(this.freq, rate, this.analyser.fftSize, 700, 1800);
-    const high = band(this.freq, rate, this.analyser.fftSize, 1800, 3800);
-    let vowel: Vowel = "aa";
-    if (high > mid * 1.05 && high >= low) vowel = high > mid * 1.35 ? "ih" : "ee";
-    else if (low > mid) vowel = low > high * 1.2 ? "ou" : "oh";
-    result.aa = open;
-    if (vowel !== "aa") result[vowel] = open * 0.45;
-    this.readout = `音频 ${vowel} ${open.toFixed(2)}`;
+    if (!estimate.top) {
+      this.readout = "音频 —";
+      return result;
+    }
+    // Weights sum to 1; scaled by loudness they also say how open the mouth is.
+    for (const vowel of VOWELS) result[vowel] = estimate.weights[vowel] * estimate.level;
+    this.readout = `音频 ${estimate.top} ${estimate.level.toFixed(2)}`;
     return result;
   }
 
@@ -90,16 +79,6 @@ export class LipSync {
 
 function blank(): Record<Vowel, number> {
   return { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
-}
-
-function band(bins: Uint8Array, sampleRate: number, fftSize: number, lowHz: number, highHz: number): number {
-  const hz = sampleRate / fftSize;
-  const start = Math.max(0, Math.floor(lowHz / hz));
-  const end = Math.min(bins.length - 1, Math.ceil(highHz / hz));
-  if (end < start) return 0;
-  let sum = 0;
-  for (let index = start; index <= end; index += 1) sum += bins[index] ?? 0;
-  return sum / (end - start + 1) / 255;
 }
 
 function clamp(value: number, min: number, max: number): number {

@@ -14,11 +14,22 @@ export class Gaze {
   private saccadeX = 0;
   private saccadeY = 0;
   private saccadeIn = 0.4;
+  private originX = 0.5;
+  private originY = 0.5;
 
-  /** Pointer in page pixels. Screen centre is straight ahead. */
+  /**
+   * Where her eyes are on screen, as fractions of the viewport (0,0 = top left).
+   * A pointer there is straight ahead; with knee-up framing that is near the top.
+   */
+  setOrigin(x: number, y: number): void {
+    this.originX = x;
+    this.originY = y;
+  }
+
+  /** Pointer in page pixels. Half the width sideways, or 40% of the height up or down, is full deflection. */
   pointer(clientX: number, clientY: number): void {
-    this.x = clamp((clientX / window.innerWidth) * 2 - 1, -1, 1);
-    this.y = clamp(-((clientY / window.innerHeight) * 2 - 1), -1, 1);
+    this.x = clamp((clientX - this.originX * window.innerWidth) / (0.5 * window.innerWidth), -1, 1);
+    this.y = clamp(-(clientY - this.originY * window.innerHeight) / (0.4 * window.innerHeight), -1, 1);
   }
 
   update(pose: Pose, delta: number): void {
