@@ -21,7 +21,7 @@ export interface BenchHooks {
   mouth(): string;
   /** Largest mouth-shape weight the model has right now (0–1). */
   mouthWeight(): number;
-  renderer(): { gpu: string; pixelRatio: number; bufferWidth: number; bufferHeight: number };
+  renderer(): { gpu: string; webgl: number; pixelRatio: number; bufferWidth: number; bufferHeight: number };
   /** Which avatar is on screen, e.g. { kind: "live2d", model: "Hiyori", sdk: "5-r.5" }. */
   avatar(): { kind: string; model: string; sdk: string };
 }

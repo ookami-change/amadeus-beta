@@ -22,6 +22,12 @@ const MOUTH: Record<Vowel, { open: number; form: number }> = {
   oh: { open: 0.8, form: -0.4 },
 };
 
+/** The renderer takes either; WebGL 1 is the fallback when a browser has no WebGL 2. */
+export type GL = WebGLRenderingContext | WebGL2RenderingContext;
+
+/** Bytes received so far and the expected total, across all of a model's files. */
+export type Progress = (loaded: number, total: number) => void;
+
 export interface Framing {
   /** Model height in view units; the viewport is 2 units tall. */
   height: number;
@@ -58,27 +64,32 @@ export class Live2DAvatar extends CubismUserModel {
     this.name = name;
   }
 
-  /** Load `dir/file` (a .model3.json) and its moc, textures, physics and pose. */
-  static async load(
-    gl: WebGL2RenderingContext,
-    dir: string,
-    file: string,
-    shaderDir: string,
-  ): Promise<Live2DAvatar> {
-    const settingBytes = await fetchBytes(dir + file);
+  /**
+   * Load `dir/file` (a .model3.json) and its moc, textures, physics and pose.
+   * The files download in parallel; on a slow link that download is the whole wait.
+   */
+  static async load(gl: GL, dir: string, file: string, shaderDir: string, onProgress?: Progress): Promise<Live2DAvatar> {
+    const downloads = new Downloads(onProgress);
+    const settingBytes = await downloads.bytes(dir + file);
     const setting = new CubismModelSettingJson(settingBytes, settingBytes.byteLength);
     const avatar = new Live2DAvatar(file.replace(/\.model3\.json$/, ""), shaderDir);
 
-    avatar.loadModel(await fetchBytes(dir + setting.getModelFileName()), true);
+    const optional = (name: string): Promise<ArrayBuffer | null> =>
+      name ? downloads.bytes(dir + name) : Promise.resolve(null);
+    const textureNames = Array.from({ length: setting.getTextureCount() }, (_, index) =>
+      setting.getTextureFileName(index),
+    );
+    const [moc, physics, pose, ...textures] = await Promise.all([
+      downloads.bytes(dir + setting.getModelFileName()),
+      optional(setting.getPhysicsFileName()),
+      optional(setting.getPoseFileName()),
+      ...textureNames.map(optional),
+    ]);
+
+    avatar.loadModel(moc as ArrayBuffer, true);
     if (!avatar.getModel()) throw new Error(`Live2D 模型没有加载：${file}`);
-    if (setting.getPhysicsFileName()) {
-      const bytes = await fetchBytes(dir + setting.getPhysicsFileName());
-      avatar.loadPhysics(bytes, bytes.byteLength);
-    }
-    if (setting.getPoseFileName()) {
-      const bytes = await fetchBytes(dir + setting.getPoseFileName());
-      avatar.loadPose(bytes, bytes.byteLength);
-    }
+    if (physics) avatar.loadPhysics(physics, physics.byteLength);
+    if (pose) avatar.loadPose(pose, pose.byteLength);
     avatar.bindIds();
 
     avatar.createRenderer(gl.drawingBufferWidth, gl.drawingBufferHeight);
@@ -86,10 +97,8 @@ export class Live2DAvatar extends CubismUserModel {
     renderer.startUp(gl);
     renderer.setIsPremultipliedAlpha(true);
     renderer.loadShaders(avatar.shaderDir);
-    for (let index = 0; index < setting.getTextureCount(); index += 1) {
-      const name = setting.getTextureFileName(index);
-      if (!name) continue;
-      renderer.bindTexture(index, await loadTexture(gl, dir + name));
+    for (const [index, bytes] of textures.entries()) {
+      if (bytes) renderer.bindTexture(index, await loadTexture(gl, bytes, textureNames[index]));
     }
     return avatar;
   }
@@ -124,7 +133,7 @@ export class Live2DAvatar extends CubismUserModel {
     return this.mouthOpen;
   }
 
-  draw(gl: WebGL2RenderingContext, framing: Framing): void {
+  draw(gl: GL, framing: Framing): void {
     const width = gl.drawingBufferWidth;
     const height = gl.drawingBufferHeight;
     const matrix = this.getModelMatrix();
@@ -180,16 +189,64 @@ function mouthShape(vowels: Record<Vowel, number>): { open: number; form: number
   return { open: clamp(open, 0, 1), form: total > 0 ? clamp(form / total, -1, 1) : 0 };
 }
 
-async function fetchBytes(url: string): Promise<ArrayBuffer> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`读不到 ${url}（${response.status}）。先运行 pnpm download:live2d`);
-  return response.arrayBuffer();
+/** Fetches files while adding up bytes received for one progress readout. */
+class Downloads {
+  private loaded = 0;
+  private total = 0;
+
+  constructor(private readonly report?: Progress) {}
+
+  async bytes(url: string): Promise<ArrayBuffer> {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`读不到 ${url}（${response.status}）。先运行 pnpm download:live2d`);
+    const size = Number(response.headers.get("Content-Length") ?? 0);
+    this.total += size;
+    this.emit();
+    if (!response.body) {
+      const buffer = await response.arrayBuffer();
+      this.add(buffer.byteLength);
+      return buffer;
+    }
+    const reader = response.body.getReader();
+    const chunks: Uint8Array[] = [];
+    let received = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      received += value.byteLength;
+      this.add(value.byteLength);
+    }
+    // A compressed response's Content-Length is smaller than what it decodes to.
+    if (received > size) this.total += received - size;
+    const out = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      out.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return out.buffer;
+  }
+
+  private add(count: number): void {
+    this.loaded += count;
+    this.emit();
+  }
+
+  private emit(): void {
+    this.report?.(this.loaded, Math.max(this.total, this.loaded));
+  }
 }
 
-async function loadTexture(gl: WebGL2RenderingContext, url: string): Promise<WebGLTexture> {
+async function loadTexture(gl: GL, bytes: ArrayBuffer, name: string): Promise<WebGLTexture> {
+  const url = URL.createObjectURL(new Blob([bytes], { type: name.endsWith(".webp") ? "image/webp" : "image/png" }));
   const image = new Image();
   image.src = url;
-  await image.decode();
+  try {
+    await image.decode();
+  } finally {
+    URL.revokeObjectURL(url);
+  }
   const texture = gl.createTexture();
   if (!texture) throw new Error("WebGL 不能创建纹理");
   gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -198,6 +255,7 @@ async function loadTexture(gl: WebGL2RenderingContext, url: string): Promise<Web
   // The renderer expects premultiplied alpha (as the official sample uses).
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+  // Mipmaps need power-of-two sizes under WebGL 1; Cubism textures are.
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.bindTexture(gl.TEXTURE_2D, null);
   return texture;

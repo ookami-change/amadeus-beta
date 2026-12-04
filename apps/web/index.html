@@ -4,11 +4,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Amadeus · Live2D 形象验证</title>
+    <script>
+      // Fallback for errors the app does not catch (or a script that never loads),
+      // so the status line never sits on a loading message forever.
+      (() => {
+        const show = (text) => {
+          const node = document.getElementById("status");
+          if (node) node.textContent = "出错了：" + text;
+        };
+        addEventListener(
+          "error",
+          (event) => {
+            if (event instanceof ErrorEvent) show(event.error?.message ?? event.message);
+            else if (event.target instanceof HTMLScriptElement) show("页面脚本没有加载（" + event.target.src + "）");
+          },
+          true,
+        );
+        addEventListener("unhandledrejection", (event) => show(String(event.reason?.message ?? event.reason)));
+      })();
+    </script>
   </head>
   <body>
     <canvas id="stage"></canvas>
     <section id="hud" aria-live="polite">
-      <p id="status">正在加载模型…</p>
+      <p id="status">正在加载页面脚本…</p>
       <dl id="perf">
         <div><dt>帧率</dt><dd id="fps">—</dd></div>
         <div><dt>帧耗时</dt><dd id="frame">—</dd></div>

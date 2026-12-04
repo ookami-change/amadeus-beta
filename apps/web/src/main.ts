@@ -1,6 +1,6 @@
 import "./style.css";
 import { startCubism } from "./live2d/core";
-import type { Live2DAvatar, Framing } from "./live2d/avatar";
+import type { Live2DAvatar, Framing, GL } from "./live2d/avatar";
 import { Gaze } from "./gaze";
 import { Idle } from "./idle";
 import { LipSync, type VisemeKey } from "./lipsync";
@@ -57,13 +57,20 @@ const lineAudio = audio;
 const mouthLabel = mouthNode;
 lineAudio.src = asset("audio/sample.wav");
 
-const glContext = stage.getContext("webgl2", { alpha: true, premultipliedAlpha: true, antialias: true });
-if (!glContext) throw new Error("这个浏览器不支持 WebGL 2");
+const glContext = createContext(stage);
+if (!glContext) {
+  const message =
+    "这个浏览器拿不到 WebGL，画不了模型。请确认硬件加速开着（Chrome：设置 → 系统 → 使用图形加速，改完重启浏览器），" +
+    "或者打开 chrome://gpu 看 WebGL 那一项。";
+  status.textContent = message;
+  throw new Error(message);
+}
 const gl = glContext;
+const WEBGL_VERSION = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? 2 : 1;
 resizeCanvas();
 
 const perf = new PerfMonitor(fpsNode, frameNode, gpuNode);
-perf.setGpu(gpuName());
+perf.setGpu(`${gpuName()} · WebGL ${WEBGL_VERSION}`);
 
 const audioContext = new AudioContext();
 const source = audioContext.createMediaElementSource(lineAudio);
@@ -99,10 +106,14 @@ void boot();
 
 async function boot(): Promise<void> {
   try {
+    status.textContent = "正在下载 Live2D 运行库…";
     await startCubism(asset("live2d/live2dcubismcore.min.js"));
     // Imported only now: the Framework reads the Core global at module load.
     const { Live2DAvatar } = await import("./live2d/avatar");
-    avatar = await Live2DAvatar.load(gl, asset(MODEL.dir), MODEL.file, asset("live2d/shaders/"));
+    status.textContent = "正在下载模型…";
+    avatar = await Live2DAvatar.load(gl, asset(MODEL.dir), MODEL.file, asset("live2d/shaders/"), (loaded, total) => {
+      status.textContent = `正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`;
+    });
     lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
     license.textContent =
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
@@ -129,6 +140,7 @@ function startBench(model: Live2DAvatar): Bench {
     mouthWeight: () => model.mouthWeight(),
     renderer: () => ({
       gpu: gpuName(),
+      webgl: WEBGL_VERSION,
       pixelRatio: PIXEL_RATIO,
       bufferWidth: gl.drawingBufferWidth,
       bufferHeight: gl.drawingBufferHeight,
@@ -155,6 +167,18 @@ function clock(model: Live2DAvatar): void {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
+}
+
+/** WebGL 2 unless it is missing or `?gl=1` forces WebGL 1 (for testing the fallback). */
+function createContext(target: HTMLCanvasElement): GL | null {
+  const options: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: true };
+  const forceV1 = new URLSearchParams(location.search).get("gl") === "1";
+  const v2 = forceV1 ? null : target.getContext("webgl2", options);
+  return v2 ?? target.getContext("webgl", options);
+}
+
+function megabytes(bytes: number): string {
+  return (bytes / 1_048_576).toFixed(1);
 }
 
 function gpuName(): string {
