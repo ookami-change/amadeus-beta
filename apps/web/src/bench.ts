@@ -1,13 +1,14 @@
 /**
  * Real-device measurement mode (R4). It adds a guided panel on top of the demo
  * and records the demo's own rAF loop; it changes nothing about rendering.
- * Version 2 is the Live2D demo; version 1 reports came from the VRM demo.
+ * Version 3: Live2D demo after the R4 laptop feedback (livelier idle, gaze from
+ * her eyes, formant mouth shapes). 2: first Live2D demo. 1: the dropped VRM demo.
  *
  * Steps: idle 60 s, playback x3, gaze 10 s, three questions, then POST the
  * report to `api/report` next to the page. Field meanings: apps/web/BENCH.md.
  */
 
-export const BENCH_VERSION = 2;
+export const BENCH_VERSION = 3;
 const IDLE_MS = 60_000;
 const GAZE_MS = 10_000;
 const PLAYS = 3;

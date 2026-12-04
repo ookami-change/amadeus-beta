@@ -21,15 +21,15 @@ HOST=ubuntu@<服务器> evals/listen/deploy/deploy.sh publish apps/web/dist <slu
 3. 用手指或鼠标划动 10 秒，看视线
 4. 回答三个问题，设备名和备注可选，然后提交
 
-## 报告字段（`version: 1`）
+## 报告字段（`version: 3`）
 
 | 字段 | 含义 |
 |---|---|
-| `kind`, `version`, `page` | 固定为 `r4-bench`；格式版本（2 = Live2D 演示，1 = 已作废的 VRM 演示）；页面路径 |
+| `kind`, `version`, `page` | 固定为 `r4-bench`；格式版本（3 = 2026-12-05 按笔记本意见改过待机、视线、口型的 Live2D 演示，2 = 第一版 Live2D 演示，1 = 已作废的 VRM 演示）；页面路径 |
 | `device.userAgent`, `device.uaData` | UA，以及 Chromium 的高熵 UA 数据（机型、系统版本等）。拿不到就是 null |
 | `device.gpu` | WebGL 的 UNMASKED renderer；拿不到时用 RENDERER |
 | `device.webgl` | 实际用的 WebGL 版本：2，或者浏览器没有 WebGL 2 时退到 1。2026-12-04 起才有 |
-| `avatar` | `{ kind, model, sdk }`，例如 `{ "kind": "live2d", "model": "Hiyori", "sdk": "5-r.5" }`。version 2 才有 |
+| `avatar` | `{ kind, model, sdk }`，例如 `{ "kind": "live2d", "model": "Hiyori", "sdk": "5-r.5" }`。version 2 起才有 |
 | `device.pixelRatio`, `bufferWidth/Height` | 画布的像素比（取设备像素比，上限 2），以及实际的绘制缓冲尺寸 |
 | `device.screen`, `devicePixelRatio`, `viewport` | 屏幕、DPR、视口 |
 | `device.hardwareConcurrency`, `deviceMemory`, `localTime`, `timeZone` | CPU 线程数、内存档位（GB，只有 Chromium 有）、本地时间（带偏移）、时区 |
