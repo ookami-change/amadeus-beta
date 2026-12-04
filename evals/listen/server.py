@@ -51,9 +51,13 @@ TYPES = {
     ".woff2": "font/woff2",
     ".vrm": "model/gltf-binary",
     ".glb": "model/gltf-binary",
+    # Live2D: model binary, and the WebGL shaders the Cubism Framework fetches as text
+    ".moc3": "application/octet-stream",
+    ".frag": "text/plain; charset=utf-8",
+    ".vert": "text/plain; charset=utf-8",
 }
 CSP = (
-    "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
     "font-src 'self' https://fonts.gstatic.com; media-src 'self'; connect-src 'self' blob:; "
     "img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"

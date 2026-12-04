@@ -141,6 +141,18 @@ class ServerTests(unittest.TestCase):
         csp = self.get(f"/l/{SLUG}/")[2]["Content-Security-Policy"]
         self.assertIn("connect-src 'self' blob:", csp)
 
+    def test_live2d_files_and_wasm_csp(self) -> None:
+        page = self.root / "pages" / SLUG
+        (page / "Hiyori.moc3").write_bytes(b"MOC3")
+        (page / "copy.frag").write_text("void main() {}")
+        (page / "copy.vert").write_text("void main() {}")
+        self.assertEqual(self.get(f"/l/{SLUG}/Hiyori.moc3")[2]["Content-Type"], "application/octet-stream")
+        self.assertEqual(self.get(f"/l/{SLUG}/copy.frag")[2]["Content-Type"], "text/plain; charset=utf-8")
+        self.assertEqual(self.get(f"/l/{SLUG}/copy.vert")[0], 200)
+        # The Cubism Core instantiates WebAssembly from bytes.
+        csp = self.get(f"/l/{SLUG}/")[2]["Content-Security-Policy"]
+        self.assertIn("'wasm-unsafe-eval'", csp)
+
 
 if __name__ == "__main__":
     unittest.main()

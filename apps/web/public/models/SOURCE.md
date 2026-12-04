@@ -8,7 +8,7 @@
   - Hiyori 的单独条款：**不得对角色设计做任何改动**
   - 用到的作品里必须写版权声明。页面上写的是：「This content uses sample data owned and copyrighted by Live2D Inc.」
   - 条款：<https://www.live2d.com/eula/live2d-free-material-license-agreement_en.html>、<https://www.live2d.com/eula/live2d-sample-model-terms_en.html>
-- **公网托管还没确认**：协议里「Distribute」包括放到公网服务器上，2.1.3 授予了 Distribute；但 4.1.1 禁止未明确许可的「Redistribute」，而它的定义也包括放到服务器上。把测量页发布到公网之前，要负责人决定是否接受这个不确定，或者先问 Live2D。
+- **公网托管的条文不清楚**：协议里「Distribute」包括放到公网服务器上，2.1.3 授予了 Distribute；但 4.1.1 禁止未明确许可的「Redistribute」，而它的定义也包括放到服务器上。负责人 2026-12-04 决定接受这个不确定，把带 Hiyori 的测量页发布到试听服务器上（不公开链接、带 noindex）。正式产品不用示例模型
 
 SDK 本身（Framework、Core、着色器）的许可见 `docs/09-live2d.md` §6。
 
