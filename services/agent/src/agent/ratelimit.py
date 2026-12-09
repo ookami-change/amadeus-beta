@@ -1,8 +1,9 @@
 """Client-side request gate for vendor quotas.
 
-MiniMax's synchronous T2A quota on this account is 10 RPM (console,
-2026-11-25). R6b gated socket opens at 18 and still met 18 RPM errors. Every
-synthesizer socket here goes through one process-wide gate.
+MiniMax's synchronous T2A quota on this account was 10 RPM (console,
+2026-11-25) and is 60 RPM since 2026-12-09. MiniMax counts every synthesis
+request (socket opens and each text send), so every open and every send here
+goes through one process-wide gate.
 """
 
 from __future__ import annotations

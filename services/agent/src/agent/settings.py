@@ -65,8 +65,9 @@ class Settings:
             minimax_base_url=_get("MINIMAX_BASE_URL", "https://api.minimaxi.com").rstrip("/"),
             minimax_model=_get("MINIMAX_TTS_MODEL", "speech-2.8-turbo"),
             minimax_voice=_get("MINIMAX_TTS_VOICE", "Chinese (Mandarin)_IntellectualGirl"),
-            # The account's synchronous T2A quota (console, 2026-11-25): 10 RPM.
-            minimax_rpm=int(_get("MINIMAX_RPM", "10")),
+            # The account's synchronous T2A quota (console, raised 2026-12-09): 60 RPM.
+            # Counted per synthesis request (each open and each send), not per socket.
+            minimax_rpm=int(_get("MINIMAX_RPM", "60")),
             vad_model=Path(
                 _get("AMADEUS_VAD_MODEL", str(AGENT_ROOT / "models" / "silero_vad.onnx"))
             ),

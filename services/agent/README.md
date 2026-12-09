@@ -17,7 +17,7 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `--serial` | No speculative launch; the baseline. |
 | `--log-dir DIR` | Turn reports and errors per session as JSON lines (default `services/agent/logs/`, not in git: they hold transcripts). |
 
-`MINIMAX_RPM` sets the client-side synthesizer gate (default 10, the account's quota for `speech-2.8-turbo`).
+`MINIMAX_RPM` sets the client-side synthesizer gate (default 60, the account's quota for `speech-2.8-turbo` since 2026-12-09; MiniMax counts each open and each text send).
 
 ## Layout
 
