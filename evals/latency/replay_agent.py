@@ -355,6 +355,11 @@ def score_yield(
 ) -> dict[str, Any]:
     """After an early commit: did she stop within 200 ms of the user resuming, and merge?"""
     resume = next((p.end_ms for p in pauses if p.start_ms <= first_commit <= p.end_ms + FRAME_MS), None)
+    if resume is None:
+        # The live VAD's pause did not line up with an annotated one: use the server's onset
+        # of the next turn (speech start, back-dated to the first voiced hop).
+        later = [m for m in run["received"] if m.get("type") == "turn_report"]
+        resume = next((float(m["onset_ms"]) for m in later if m["turn"] == early["turn"] + 1), None)
     first = min(run["first_speech"].items(), key=lambda kv: kv[1], default=None)
     stop_ms = None
     played_before = False
