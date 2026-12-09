@@ -31,8 +31,9 @@ Talking over her (M1-3):
 * **Pause first.** The moment speech is confirmed (~130 ms of voice) while her
   audio is playing, the client pauses it: nothing is decided yet, but she has
   stopped. A new turn starts listening.
-* **Backchannel.** Over within ``backchannel_ms`` and the transcript is empty or
-  only 「嗯」「对」「好的」: she carries on from the paused sample.
+* **Backchannel.** Over within ``backchannel_ms`` and the transcript is only
+  「嗯」「对」「好的」 (or empty, once she is past ``yield_ms``: a cough): she
+  carries on from the paused sample.
 * **Interruption.** Anything longer, or other words: her utterance is dropped,
   the state goes to ``interrupted``, and history keeps only what was played
   (cut by word marks, else by the share of audio played) with a closing 「——」.
@@ -665,7 +666,12 @@ class Engine:
         if overlap.offset_ms - overlap.onset_ms >= self.config.backchannel_ms:
             await self._cut_in(overlap)
         elif now - overlap.offset_ms >= self.config.backchannel_wait_ms:
-            await self._carry_on(overlap)
+            if overlap.early and not text.strip():
+                # A wordless sound just after a commit is the user hesitating (f03: 「呃」),
+                # not a reply to her: yield. Late on it is a cough; carry on.
+                await self._cut_in(overlap)
+            else:
+                await self._carry_on(overlap)
 
     async def _carry_on(self, overlap: Overlap) -> None:
         """A backchannel: resume her where she paused and drop the turn that listened to it."""

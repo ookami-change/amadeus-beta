@@ -289,6 +289,17 @@ class EngineTests(unittest.TestCase):
             [m["content"] for m in rig.engine.history], [joined, self.LONG]
         )  # the half-answer is forgotten
 
+    def test_a_wordless_sound_early_on_is_hesitation_not_a_backchannel(self) -> None:
+        rig = self.overlap_rig((2500, 2800), "早点睡啦。", "")
+        asyncio.run(rig.run(6500, wait_reports=2))
+        self.assertEqual(self.kinds(rig)[:2], ["pause_audio", "stop_audio"])
+        self.assertNotIn("resume_audio", self.kinds(rig))
+
+    def test_a_wordless_sound_late_is_a_cough(self) -> None:
+        rig = self.overlap_rig((3800, 4000), "你好。", "")
+        asyncio.run(rig.run(7000, wait_reports=2))
+        self.assertEqual(self.kinds(rig), ["pause_audio", "resume_audio"])
+
     def test_talking_again_before_she_speaks_yields_too(self) -> None:
         rig = self.overlap_rig(
             (2300, 3000),
