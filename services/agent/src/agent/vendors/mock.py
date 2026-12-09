@@ -102,6 +102,7 @@ class MockVoice:
         self.said.append(text)
         start = self._at_ms
         self._at_ms += 100.0 * len(text)
+        end = self._at_ms
 
         before = self._pending[-1] if self._pending else None
 
@@ -109,7 +110,7 @@ class MockVoice:
             if before is not None:
                 await before
             await asyncio.sleep(self.first_audio_s)
-            self.events.put(WordMark(start, self._at_ms, text))
+            self.events.put(WordMark(start, end, text))
             self.events.put(AudioChunk(b"\x00\x00" * 32 * 100 * len(text), 32000))
 
         self._pending.append(asyncio.create_task(emit()))

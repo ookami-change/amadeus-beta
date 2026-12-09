@@ -14,7 +14,7 @@ import typing
 from dataclasses import asdict, dataclass, fields
 from typing import Any, ClassVar, Literal, Union
 
-PROTOCOL_VERSION = "0.1.0"
+PROTOCOL_VERSION = "0.2.0"
 MIC_TAG = 1
 SPEECH_TAG = 2
 MIC_SAMPLE_RATE = 16000
@@ -149,6 +149,20 @@ class SpeakEnd(Message):
 
 
 @dataclass(frozen=True)
+class PauseAudio(Message):
+    TYPE: ClassVar[str] = "pause_audio"
+    FROM: ClassVar[str] = "server"
+    utterance: int
+
+
+@dataclass(frozen=True)
+class ResumeAudio(Message):
+    TYPE: ClassVar[str] = "resume_audio"
+    FROM: ClassVar[str] = "server"
+    utterance: int
+
+
+@dataclass(frozen=True)
 class StopAudio(Message):
     TYPE: ClassVar[str] = "stop_audio"
     FROM: ClassVar[str] = "server"
@@ -173,6 +187,7 @@ class TurnReport(Message):
     speak_ms: float | None
     sockets: int
     voice_wait_ms: float | None
+    user_text: str
     error: str | None
 
 
@@ -201,6 +216,8 @@ MESSAGES: dict[str, type[Message]] = {
         SpeakText,
         Lipsync,
         SpeakEnd,
+        PauseAudio,
+        ResumeAudio,
         StopAudio,
         TurnReport,
         Error,

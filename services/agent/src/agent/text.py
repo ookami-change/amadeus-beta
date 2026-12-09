@@ -64,3 +64,56 @@ class ClauseBuffer:
             if char in _SOFT and len(self._buf[: index + 1].strip()) >= self._soft_min:
                 return index + 1
         return None
+
+
+# M1-3: short sounds that keep her talking. Single characters may repeat (「嗯嗯」「对对对」).
+BACKCHANNEL_CHARS = frozenset("嗯恩唔哦噢喔啊哈对是好行")
+BACKCHANNEL_WORDS = (
+    "是的", "好的", "对的", "没错", "可以", "明白", "懂了", "了解", "原来", "嗯哼", "这样",
+    "ok", "okay",
+)  # fmt: skip
+
+
+def is_backchannel(text: str) -> bool:
+    """True for 「嗯」「对对」「好的」「嗯，是的」: nothing that asks her to stop.
+
+    An empty transcript also counts: a cough or a sigh is not a request either.
+    """
+    bare = content(text).lower()
+    for word in BACKCHANNEL_WORDS:
+        bare = bare.replace(word, "")
+    return all(char in BACKCHANNEL_CHARS for char in bare)
+
+
+def join_turns(before: str, after: str) -> str:
+    """The user's words before a yield and after it, as one sentence."""
+    head, tail = before.strip(), after.strip()
+    if not head:
+        return tail
+    if not tail:
+        return head
+    if head[-1] in "。.":
+        head = head[:-1].rstrip()
+    if not head:
+        return tail
+    if head[-1] not in "，,、；;：:！!？?…":
+        head += "，"
+    return head + tail
+
+
+def cut_heard(text: str, fraction: float) -> str:
+    """The part of ``text`` a listener heard when playback stopped ``fraction`` of the way in.
+
+    Punctuation takes no time, so the cut counts content characters only.
+    """
+    total = len(content(text))
+    if fraction >= 1.0 or total == 0:
+        return text
+    keep = max(0, round(total * fraction))
+    seen = 0
+    for index, char in enumerate(text):
+        if content(char):
+            if seen == keep:
+                return text[:index].rstrip(STRIP + "。！？!?…") + "——"
+            seen += 1
+    return text

@@ -26,8 +26,21 @@ Everything is timed on the session audio clock: milliseconds of mic audio
 received, extended by wall time since the last frame. ``turn_report`` carries
 those times so a replay can line them up with its annotations.
 
-Interruptions are basic here (stop and listen). Backchannels, yielding after a
-false commit and trimming history to what was heard are M1-3.
+Talking over her (M1-3):
+
+* **Pause first.** The moment speech is confirmed (~130 ms of voice) while her
+  audio is playing, the client pauses it: nothing is decided yet, but she has
+  stopped. A new turn starts listening.
+* **Backchannel.** Over within ``backchannel_ms`` and the transcript is empty or
+  only 「嗯」「对」「好的」: she carries on from the paused sample.
+* **Interruption.** Anything longer, or other words: her utterance is dropped,
+  the state goes to ``interrupted``, and history keeps only what was played
+  (cut by word marks, else by the share of audio played) with a closing 「——」.
+* **Yield.** If the user came back within ``yield_ms`` of her starting, or
+  before she started at all, her commit was early: the user had not finished.
+  Her reply is forgotten (not kept in history) and the next turn answers the
+  user's two halves joined into one sentence (``Turn.carry``). R6b's false
+  barge-ins (f02, f03, f10, f11, f12) and M1-2's f15 are all this case.
 """
 
 from __future__ import annotations
@@ -37,11 +50,19 @@ import time
 from collections.abc import Callable
 from contextlib import aclosing
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Literal, Protocol
 
 from agent import protocol as p
 from agent.streams import Channel
-from agent.text import ClauseBuffer, ends_with_connector, texts_continue
+from agent.text import (
+    ClauseBuffer,
+    content,
+    cut_heard,
+    ends_with_connector,
+    is_backchannel,
+    join_turns,
+    texts_continue,
+)
 from agent.vad import SpeechTracker
 from agent.vendors.types import (
     ASR,
@@ -57,6 +78,10 @@ from agent.voices import Voices
 
 BYTES_PER_MS = 32  # 16 kHz s16le
 FALLBACK_LINE = "嗯？刚才没听清，你再说一遍？"
+TAIL_MS = 300.0
+"""Audio sent but not yet played: the client's jitter buffer and the hop to it."""
+MS_PER_CHAR = 230.0
+"""Her speaking pace, for cutting history while the rest of the reply is still being synthesized."""
 
 
 @dataclass(frozen=True)
@@ -73,6 +98,12 @@ class TurnConfig:
     """Start synthesizing this long before the commit point (MiniMax first audio: P95 ~360 ms)."""
     first_send_chars: int = 8
     """The first synthesis request carries at least this much text (「嗯。」 alone waits)."""
+    backchannel_ms: float = 600.0
+    """Talking over her for longer than this is an interruption, whatever the words."""
+    backchannel_wait_ms: float = 300.0
+    """After a short overlap ends, how long the transcript may take before she carries on."""
+    yield_ms: float = 1500.0
+    """Talking over her this soon after she starts means her commit was early: yield."""
 
 
 class Sink(Protocol):
@@ -91,7 +122,15 @@ class Attempt:
     """Say this instead of asking the LLM (the fallback line)."""
     fate: str = "kept"
     released: bool = False
+    user: str = ""
+    """What the LLM is asked: ``text`` after any carried words."""
+    owner: Turn | None = field(default=None, repr=False)
     utterance: int | None = None
+    audio_ms: float = 0.0
+    """Audio sent to the client so far."""
+    synth_done: bool = False
+    """The synthesizer delivered all of it."""
+    marks: list[WordMark] = field(default_factory=list)
     first_token_ms: float | None = None
     ready_ms: float | None = None
     speak_ms: float | None = None
@@ -124,6 +163,43 @@ class Turn:
     retries: int = 0
     ended: bool = False
     sockets_before: int = 0
+    carry: str = ""
+    """The user's words from a turn she yielded; this turn answers them joined with its own."""
+
+
+@dataclass
+class Speech:
+    """Her utterance as the client plays it, estimated on the session clock."""
+
+    att: Attempt
+    turn: Turn
+    start_ms: float
+    paused_at: float | None = None
+    paused_ms: float = 0.0
+    reported_ms: float | None = None
+    """``played_ms`` from the client's playback report, when it has sent one."""
+    finished: bool = False
+    entries: tuple[dict[str, str], dict[str, str]] | None = None
+    """Its user and assistant entries in history, once written."""
+
+    def played_ms(self, now_ms: float) -> float:
+        if self.reported_ms is not None:
+            return self.reported_ms
+        end = self.paused_at if self.paused_at is not None else now_ms
+        return max(0.0, min(self.att.audio_ms, end - self.start_ms - self.paused_ms))
+
+
+@dataclass
+class Overlap:
+    """The user started talking while she was audible; undecided until it ends or runs long."""
+
+    speech: Speech
+    turn: Turn
+    """The new turn listening to the user."""
+    onset_ms: float
+    early: bool
+    """Within ``yield_ms`` of her starting: a real interruption here is a yield."""
+    offset_ms: float | None = None
 
 
 class Engine:
@@ -155,6 +231,10 @@ class Engine:
         self._turns = 0
         self._utterances = 0
         self.turn: Turn | None = None
+        self.speech: Speech | None = None
+        self.overlap: Overlap | None = None
+        self._cut: Speech | None = None
+        """The last interrupted utterance: a playback report may still correct its history."""
         self._tasks: set[asyncio.Task[None]] = set()
         self.reports: list[p.TurnReport] = []
 
@@ -198,9 +278,28 @@ class Engine:
             await turn.asr.send(pcm)
         if "onset" in events:
             await self._onset()
+        if self.overlap is not None:
+            await self._settle_overlap(self.overlap)
         turn = self.turn
         if turn is not None and not turn.committed:
             await self._listen(turn)
+
+    async def playback(self, report: p.Playback) -> None:
+        """The client's account of what it played. Corrects the history of a cut reply."""
+        speech = self.speech
+        if speech is not None and speech.att.utterance == report.utterance:
+            if report.event == "finished":
+                speech.finished = True
+                self.speech = None
+                if self.turn is None and self.overlap is None:
+                    await self.sink.message(p.State("idle", None))
+            elif report.event == "stopped":
+                speech.reported_ms = report.played_ms
+        cut = self._cut
+        if cut is not None and cut.att.utterance == report.utterance and report.event == "stopped":
+            cut.reported_ms = report.played_ms
+            if cut.entries is not None:
+                cut.entries[1]["content"] = self._heard(cut)
 
     async def _onset(self) -> None:
         turn = self.turn
@@ -210,18 +309,24 @@ class Engine:
             if turn.active is not None:
                 await self._retire(turn, turn.active, "cancelled")
             return
-        if turn is not None:
-            await self._interrupt(turn)
+        speech = self._audible()
+        if speech is not None:
+            await self._pause(speech)
+            return
+        if turn is not None and (turn.active is None or turn.active.utterance is None):
+            # Committed, but nothing played yet: the user had not finished. Answer both halves.
+            await self._yield(turn)
+            return
         await self._begin_turn()
 
-    async def _begin_turn(self) -> None:
+    async def _begin_turn(self, carry: str = "") -> None:
         self._turns += 1
         start = (
             self.tracker.speech_start_ms
             if self.tracker.speech_start_ms is not None
             else self.now_ms()
         )
-        turn = Turn(id=self._turns, onset_ms=start, sockets_before=self.voices.opened)
+        turn = Turn(id=self._turns, onset_ms=start, sockets_before=self.voices.opened, carry=carry)
         self.turn = turn
         await self.voices.refresh()
         await self.sink.message(p.State("listening", turn.id))
@@ -310,7 +415,14 @@ class Engine:
     # ---- attempts ----
 
     def _launch(self, turn: Turn, text: str, reason: str, fixed: str | None = None) -> Attempt:
-        att = Attempt(text=text, reason=reason, launch_ms=self.now_ms(), fixed=fixed)
+        att = Attempt(
+            text=text,
+            reason=reason,
+            launch_ms=self.now_ms(),
+            fixed=fixed,
+            user=join_turns(turn.carry, text),
+            owner=turn,
+        )
         turn.attempts.append(att)
         turn.active = att
         att.task = self._spawn(self._drive(turn, att))
@@ -356,7 +468,7 @@ class Engine:
                 att.first_token_ms = self.now_ms()
                 await say(att.fixed)
             else:
-                stream = self.llm.stream(system=self.system, history=self.history, user=att.text)
+                stream = self.llm.stream(system=self.system, history=self.history, user=att.user)
                 async with aclosing(stream) as tokens:
                     async for token in tokens:
                         if att.first_token_ms is None:
@@ -371,6 +483,7 @@ class Engine:
                 await voice.finish()
                 await asyncio.wait_for(asyncio.shield(reader), timeout=30.0)
                 reader.result()
+                att.synth_done = True
             elif att.error is None:
                 att.error = "the reply was empty"
         except asyncio.CancelledError:
@@ -390,6 +503,8 @@ class Engine:
         async for event in events:
             if isinstance(event, AudioChunk) and att.ready_ms is None:
                 att.ready_ms = self.now_ms()
+            if isinstance(event, WordMark):
+                att.marks.append(event)
             await self._emit(att, event)
 
     async def _emit(self, att: Attempt, item: AudioChunk | WordMark | str) -> None:
@@ -413,14 +528,17 @@ class Engine:
         if att.utterance is None:
             await self._start_utterance(att)
         assert att.utterance is not None
+        att.audio_ms += len(item.pcm) / (item.sample_rate * 2 / 1000.0)
         await self.sink.audio(att.utterance, item.pcm)
 
     async def _start_utterance(self, att: Attempt) -> None:
         self._utterances += 1
         att.utterance = self._utterances
         att.speak_ms = self.now_ms()
-        turn = self.turn
+        turn = att.owner or self.turn
         turn_id = turn.id if turn is not None else 0
+        if turn is not None:
+            self.speech = Speech(att=att, turn=turn, start_ms=att.speak_ms)
         await self.sink.message(p.SpeakStart(att.utterance, turn_id))
         await self.sink.message(p.State("speaking", turn_id))
         held = [one for one in att.held if not isinstance(one, AudioChunk)]
@@ -451,8 +569,14 @@ class Engine:
             except BaseException:
                 pass
         if att.utterance is not None:
-            await self.sink.message(p.StopAudio(att.utterance))
-            await self.sink.message(p.SpeakEnd(att.utterance, "interrupted"))
+            await self._stop(att, "interrupted")
+
+    async def _stop(self, att: Attempt, reason: Literal["interrupted", "error"]) -> None:
+        assert att.utterance is not None
+        if self.speech is not None and self.speech.att is att:
+            self.speech = None
+        await self.sink.message(p.StopAudio(att.utterance))
+        await self.sink.message(p.SpeakEnd(att.utterance, reason))
 
     async def _attempt_over(self, turn: Turn, att: Attempt) -> None:
         if not turn.committed:
@@ -466,16 +590,17 @@ class Engine:
             if reader is not None and reader is not asyncio.current_task() and not reader.done():
                 # Audio is already out; let the final transcript reach history and the report.
                 await asyncio.wait({reader}, timeout=1.0)
-            user = turn.final or turn.commit_text or att.text
-            self.history += [
-                {"role": "user", "content": user},
+            entries = (
+                {"role": "user", "content": _said(turn, att)},
                 {"role": "assistant", "content": "".join(att.clauses)},
-            ]
+            )
+            self.history += entries
+            if self.speech is not None and self.speech.att is att:
+                self.speech.entries = entries  # still playing: an interruption may cut it
             await self._finish_turn(turn, None)
             return
         if att.utterance is not None:
-            await self.sink.message(p.StopAudio(att.utterance))
-            await self.sink.message(p.SpeakEnd(att.utterance, "error"))
+            await self._stop(att, "error")
         att.fate = "failed"
         turn.active = None
         if att.reason == "fallback":
@@ -492,14 +617,122 @@ class Engine:
 
     # ---- turn end ----
 
-    async def _interrupt(self, turn: Turn) -> None:
-        """Basic barge-in: stop whatever is being said and listen. M1-3 refines this."""
-        if turn.active is not None:
-            playing = turn.active.utterance is not None
-            await self._retire(turn, turn.active, "interrupted")
-            if playing:
-                await self.sink.message(p.State("interrupted", turn.id))
-        await self._finish_turn(turn, "interrupted")
+    # ---- talking over her ----
+
+    def _audible(self) -> Speech | None:
+        """Her utterance if the client is still playing it (or holding it paused)."""
+        speech = self.speech
+        if speech is None or speech.finished:
+            return None
+        att = speech.att
+        if (
+            att.synth_done
+            and speech.paused_at is None
+            and speech.played_ms(self.now_ms()) >= att.audio_ms + TAIL_MS
+        ):
+            self.speech = None
+            return None
+        return speech
+
+    async def _pause(self, speech: Speech) -> None:
+        assert speech.att.utterance is not None
+        now = self.now_ms()
+        onset = self.tracker.speech_start_ms if self.tracker.speech_start_ms is not None else now
+        speech.paused_at = now
+        await self.sink.message(p.PauseAudio(speech.att.utterance))
+        early = speech.played_ms(onset) <= self.config.yield_ms
+        await self._begin_turn()
+        assert self.turn is not None
+        self.overlap = Overlap(speech=speech, turn=self.turn, onset_ms=onset, early=early)
+
+    async def _settle_overlap(self, overlap: Overlap) -> None:
+        if self.speech is not overlap.speech or self.turn is not overlap.turn:
+            self.overlap = None  # her reply failed meanwhile: an ordinary turn
+            return
+        now = self.now_ms()
+        text = overlap.turn.partial
+        if text.strip() and not is_backchannel(text):
+            await self._cut_in(overlap)  # words that ask her to stop: no need to wait
+            return
+        if self.tracker.speaking:
+            overlap.offset_ms = None
+            if now - overlap.onset_ms >= self.config.backchannel_ms:
+                await self._cut_in(overlap)
+            return
+        if overlap.offset_ms is None:
+            end = self.tracker.speech_end_ms
+            overlap.offset_ms = end if end is not None else now
+        if overlap.offset_ms - overlap.onset_ms >= self.config.backchannel_ms:
+            await self._cut_in(overlap)
+        elif now - overlap.offset_ms >= self.config.backchannel_wait_ms:
+            await self._carry_on(overlap)
+
+    async def _carry_on(self, overlap: Overlap) -> None:
+        """A backchannel: resume her where she paused and drop the turn that listened to it."""
+        self.overlap = None
+        speech = overlap.speech
+        if speech.paused_at is not None:
+            speech.paused_ms += self.now_ms() - speech.paused_at
+            speech.paused_at = None
+        assert speech.att.utterance is not None
+        await self.sink.message(p.ResumeAudio(speech.att.utterance))
+        heard = overlap.turn
+        self.turn = None if speech.turn.ended else speech.turn
+        if heard.active is not None:
+            await self._retire(heard, heard.active, "cancelled")
+        await self._finish_turn(heard, "backchannel")
+        await self.sink.message(p.State("speaking", speech.turn.id))
+
+    async def _cut_in(self, overlap: Overlap) -> None:
+        """A real interruption: stop her for good. Early on it is a yield."""
+        self.overlap = None
+        speech, before = overlap.speech, overlap.speech.turn
+        att = speech.att
+        if before.active is not None:
+            await self._retire(before, before.active, "yielded" if overlap.early else "interrupted")
+        if self.speech is speech:  # synthesis had finished; the client still held the audio
+            await self._stop(att, "interrupted")
+        if overlap.early:
+            if speech.entries is not None:
+                for entry in speech.entries:
+                    self.history.remove(entry)
+            overlap.turn.carry = join_turns(_said(before, att), overlap.turn.carry)
+            if not before.ended:
+                await self._finish_turn(before, "yielded")
+        else:
+            if speech.entries is not None:
+                speech.entries[1]["content"] = self._heard(speech)
+            else:
+                speech.entries = (
+                    {"role": "user", "content": _said(before, att)},
+                    {"role": "assistant", "content": self._heard(speech)},
+                )
+                self.history += speech.entries
+            self._cut = speech
+            if not before.ended:
+                await self._finish_turn(before, "interrupted")
+        await self.sink.message(p.State("interrupted", overlap.turn.id))
+
+    def _heard(self, speech: Speech) -> str:
+        """Her reply cut where playback stopped."""
+        att = speech.att
+        text = "".join(att.clauses)
+        played = speech.played_ms(self.now_ms())
+        total = len(content(text))
+        if att.marks and total:
+            spoken = sum(len(content(m.text)) for m in att.marks if m.end_ms <= played + 1e-6)
+            return cut_heard(text, spoken / total)
+        length = att.audio_ms if att.synth_done else max(att.audio_ms, total * MS_PER_CHAR)
+        return cut_heard(text, played / length if length > 0 else 0.0)
+
+    async def _yield(self, turn: Turn) -> None:
+        """The user spoke again before she was heard: drop the reply, answer the whole thing."""
+        active = turn.active
+        said = _said(turn, active)
+        if active is not None:
+            await self._retire(turn, active, "yielded")
+        await self._finish_turn(turn, "yielded")
+        await self._begin_turn(carry=said)
 
     async def _abandon(self, turn: Turn, reason: str) -> None:
         if turn.active is not None:
@@ -532,6 +765,7 @@ class Engine:
             speak_ms=_round(kept.speak_ms if kept else None),
             sockets=self.voices.opened - turn.sockets_before,
             voice_wait_ms=_round(kept.voice_wait_ms if kept else None),
+            user_text=kept.user if kept else join_turns(turn.carry, turn.commit_text),
             error=error,
         )
         self.reports.append(report)
@@ -539,6 +773,12 @@ class Engine:
         if self.turn is turn:
             self.turn = None
             await self.sink.message(p.State("idle", None))
+
+
+def _said(turn: Turn, att: Attempt | None) -> str:
+    """Everything the user said for this turn, carried words included."""
+    own = turn.final or turn.commit_text or (att.text if att is not None else "")
+    return join_turns(turn.carry, own)
 
 
 def _round(value: float | None) -> float | None:

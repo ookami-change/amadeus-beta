@@ -1,0 +1,122 @@
+[
+ {
+  "id": "b01",
+  "kind": "backchannel",
+  "text": "嗯。",
+  "note": "轻轻地，像在听她说话时随口应一声。不要拖长。"
+ },
+ {
+  "id": "b02",
+  "kind": "backchannel",
+  "text": "嗯嗯。",
+  "note": "连着两声，短。"
+ },
+ {
+  "id": "b03",
+  "kind": "backchannel",
+  "text": "对。",
+  "note": "短促，表示赞同。"
+ },
+ {
+  "id": "b04",
+  "kind": "backchannel",
+  "text": "对对对。",
+  "note": "连说三个，快。"
+ },
+ {
+  "id": "b05",
+  "kind": "backchannel",
+  "text": "是。",
+  "note": "短。"
+ },
+ {
+  "id": "b06",
+  "kind": "backchannel",
+  "text": "好。",
+  "note": "短，像点头。"
+ },
+ {
+  "id": "b07",
+  "kind": "backchannel",
+  "text": "哦。",
+  "note": "像刚听明白，可以稍微上扬。"
+ },
+ {
+  "id": "b08",
+  "kind": "backchannel",
+  "text": "嗯，对。",
+  "note": "两个字之间不停顿。"
+ },
+ {
+  "id": "b09",
+  "kind": "backchannel",
+  "text": "好的。",
+  "note": "平常语气，不要像要结束对话。"
+ },
+ {
+  "id": "b10",
+  "kind": "backchannel",
+  "text": "是的。",
+  "note": "平常语气。"
+ },
+ {
+  "id": "i01",
+  "kind": "interrupt",
+  "text": "等一下。",
+  "note": "想让她停下来，正常音量。"
+ },
+ {
+  "id": "i02",
+  "kind": "interrupt",
+  "text": "不是，我是说明天。",
+  "note": "纠正她，语气自然。"
+ },
+ {
+  "id": "i03",
+  "kind": "interrupt",
+  "text": "停停停。",
+  "note": "有点急。"
+ },
+ {
+  "id": "i04",
+  "kind": "interrupt",
+  "text": "哎，你先别说了。",
+  "note": "不生气，只是想插话。"
+ },
+ {
+  "id": "i05",
+  "kind": "interrupt",
+  "text": "我想问一下，咖啡还有吗？",
+  "note": "正常说完整句。"
+ },
+ {
+  "id": "i06",
+  "kind": "interrupt",
+  "text": "对了，伞我带了。",
+  "note": "以「对了」开头，像突然想起来。"
+ },
+ {
+  "id": "i07",
+  "kind": "interrupt",
+  "text": "好了好了，我知道了。",
+  "note": "以「好了」开头。"
+ },
+ {
+  "id": "i08",
+  "kind": "interrupt",
+  "text": "嗯……其实我不是这个意思。",
+  "note": "先「嗯」一下再说，中间不要停太久。"
+ },
+ {
+  "id": "i09",
+  "kind": "interrupt",
+  "text": "你刚才说什么？",
+  "note": "没听清，想让她重说。"
+ },
+ {
+  "id": "i10",
+  "kind": "interrupt",
+  "text": "等等，那本书叫什么名字？",
+  "note": "以「等等」开头，接着问。"
+ }
+]

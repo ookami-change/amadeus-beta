@@ -210,7 +210,9 @@
         return tr;
       }
 
-      fetch("list.json")
+      // ?list=overlap loads the M1-3 backchannel and interruption clips instead.
+      const listName = new URLSearchParams(location.search).get("list") === "overlap" ? "overlap.json" : "list.json";
+      fetch(listName)
         .then((response) => {
           if (!response.ok) throw new Error(String(response.status));
           return response.json();

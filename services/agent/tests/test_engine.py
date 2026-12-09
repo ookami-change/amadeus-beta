@@ -11,6 +11,7 @@ from collections.abc import Callable
 from agent import protocol as p
 from agent.engine import FALLBACK_LINE, Engine, TurnConfig
 from agent.ratelimit import RateGate
+from agent.text import cut_heard, is_backchannel, join_turns
 from agent.vad import HOP_MS, SpeechTracker
 from agent.vendors.mock import MockASR, MockLLM, MockVoice
 from agent.voices import Voices
@@ -198,38 +199,128 @@ class EngineTests(unittest.TestCase):
         texts = [e.text for e in rig.sink.of(p.SpeakText) if isinstance(e, p.SpeakText)]
         self.assertEqual("".join(texts), FALLBACK_LINE)
 
-    def test_talking_over_her_stops_the_audio_and_starts_a_turn(self) -> None:
+    # ---- M1-3: talking over her ----
+
+    # 26 characters with punctuation: 2.6 s of mock audio.
+    LONG = "店长，你先坐一下。我去热咖啡。外面下雨了，记得带伞。"
+
+    def overlap_rig(
+        self,
+        second: tuple[float, float],
+        first_text: str,
+        second_text: str,
+        *,
+        llm: MockLLM | None = None,
+    ) -> Rig:
+        """She answers ``first_text`` from ~2008 ms; the user talks again over ``second``."""
+        texts = [first_text, second_text]
+        rig: Rig | None = None
+
+        def script(ms: float) -> str:
+            assert rig is not None
+            return texts[min(rig.asr.started, 2) - 1] if ms > 100 else ""
+
         rig = Rig(
-            [(0, 600), (2200, 2800)],
-            lambda ms: "你好。",
-            llm=MockLLM(reply="店长，你先坐一下。我去热咖啡。"),
-            voice_delay_s=0.6,  # two sends: audio at +0.6 s and +1.2 s
+            [(0, 600), second],
+            script,
+            llm=llm or MockLLM(reply=self.LONG),
             config=TurnConfig(launch_ms=None, retry_wait_s=0.0),
         )
+        return rig
 
-        async def go() -> None:
-            await rig.engine.start()
-            t = 0.0
-            while t < 5000:
-                await rig.engine.feed(FRAME)
-                t += FRAME_MS
-                if 2100 <= t < 2120:
-                    await asyncio.sleep(0.8)  # the first part is playing, the second is not out
-                for _ in range(4):
-                    await asyncio.sleep(0)
-            await asyncio.sleep(1.0)
-            await rig.engine.close()
-            await rig.voices.close()
+    def kinds(self, rig: Rig) -> list[str]:
+        wanted = (p.PauseAudio, p.ResumeAudio, p.StopAudio)
+        return [e.TYPE for e in rig.sink.events if isinstance(e, wanted)]
 
-        asyncio.run(go())
-        reports = rig.sink.of(p.TurnReport)
-        self.assertGreaterEqual(len(reports), 2)
-        first = reports[0]
-        assert isinstance(first, p.TurnReport)
-        self.assertEqual(first.error, "interrupted")
-        self.assertTrue(rig.sink.of(p.StopAudio))
+    def test_a_backchannel_pauses_her_and_she_carries_on(self) -> None:
+        rig = self.overlap_rig((3800, 4100), "你好。", "嗯。")
+        asyncio.run(rig.run(7000, wait_reports=2))
+        self.assertEqual(self.kinds(rig), ["pause_audio", "resume_audio"])
+        reports = [r for r in rig.sink.of(p.TurnReport) if isinstance(r, p.TurnReport)]
+        # Her reply was fully synthesized (and reported) before the user spoke.
+        self.assertEqual([r.error for r in reports], [None, "backchannel"])
+        self.assertEqual(rig.llm.calls, ["你好。"])
+        self.assertEqual(rig.engine.history[-1], {"role": "assistant", "content": self.LONG})
+
+    def test_a_late_interruption_stops_her_and_cuts_history(self) -> None:
+        rig = self.overlap_rig((3800, 4600), "你好。", "等一下，我有话说。")
+        asyncio.run(rig.run(8000, wait_reports=3))
+        self.assertEqual(self.kinds(rig), ["pause_audio", "stop_audio"])
+        reports = [r for r in rig.sink.of(p.TurnReport) if isinstance(r, p.TurnReport)]
         ends = [e.reason for e in rig.sink.of(p.SpeakEnd) if isinstance(e, p.SpeakEnd)]
         self.assertIn("interrupted", ends)
+        # No carry after a real interruption.
+        self.assertEqual(reports[-1].user_text, "等一下，我有话说。")
+        states = [e.state for e in rig.sink.of(p.State) if isinstance(e, p.State)]
+        self.assertIn("interrupted", states)
+        self.assertEqual(rig.llm.calls, ["你好。", "等一下，我有话说。"])
+        cut = rig.engine.history[-3]["content"]  # her first reply, before the second exchange
+        self.assertTrue(cut.endswith("——"), cut)
+        # Paused ~1.9 s in. The mock marks one word per synthesis request (0-0.9 s, 0.9-2.6 s),
+        # so only the first request counts as heard.
+        self.assertEqual(cut, "店长，你先坐一下——")
+        # The client says it had played all of it: history follows the client.
+        stop = next(e for e in rig.sink.of(p.StopAudio) if isinstance(e, p.StopAudio))
+
+        async def report() -> None:
+            await rig.engine.playback(p.Playback(stop.utterance, "stopped", 2600.0, 0.0))
+
+        asyncio.run(report())
+        self.assertEqual(rig.engine.history[-3]["content"], self.LONG)
+
+    def test_talking_again_early_yields_and_joins_the_two_halves(self) -> None:
+        rig = self.overlap_rig((2500, 3300), "我在看书。", "讲的是批判性思考。")
+        asyncio.run(rig.run(6500, wait_reports=2))
+        self.assertEqual(self.kinds(rig)[:2], ["pause_audio", "stop_audio"])
+        pause = rig.sink.index(lambda e: isinstance(e, p.PauseAudio))
+        stop = rig.sink.index(lambda e: isinstance(e, p.StopAudio))
+        listening = [
+            i
+            for i, e in enumerate(rig.sink.events)
+            if isinstance(e, p.State) and e.state == "listening"
+        ]
+        self.assertLess(pause, listening[1])  # paused before anything else, even the new turn
+        self.assertLess(pause, stop)
+        reports = [r for r in rig.sink.of(p.TurnReport) if isinstance(r, p.TurnReport)]
+        joined = "我在看书，讲的是批判性思考。"
+        self.assertEqual(rig.llm.calls, ["我在看书。", joined])
+        self.assertEqual(reports[-1].user_text, joined)
+        self.assertEqual(
+            [m["content"] for m in rig.engine.history], [joined, self.LONG]
+        )  # the half-answer is forgotten
+
+    def test_talking_again_before_she_speaks_yields_too(self) -> None:
+        rig = self.overlap_rig(
+            (2300, 3000),
+            "我在看书。",
+            "讲的是批判性思考。",
+            llm=MockLLM(reply="嗯。", first_token_s=0.3),
+        )
+        asyncio.run(rig.run(6000, wait_reports=2, settle_s=4.0))
+        self.assertFalse(rig.sink.of(p.PauseAudio))  # nothing was playing
+        reports = [r for r in rig.sink.of(p.TurnReport) if isinstance(r, p.TurnReport)]
+        self.assertEqual(reports[0].error, "yielded")
+        self.assertEqual(rig.llm.calls[-1], "我在看书，讲的是批判性思考。")
+
+
+class TextTests(unittest.TestCase):
+    def test_backchannels(self) -> None:
+        for text in ("", "嗯", "嗯嗯。", "对对对", "好的", "嗯，是的。", "哦，原来", "OK"):
+            self.assertTrue(is_backchannel(text), text)
+        for text in ("等一下", "不是", "好了好了", "是吗", "对了，我想问"):
+            self.assertFalse(is_backchannel(text), text)
+
+    def test_join_turns(self) -> None:
+        self.assertEqual(join_turns("我在看书。", "讲的是思考。"), "我在看书，讲的是思考。")
+        self.assertEqual(join_turns("然后，", "饼再转过来"), "然后，饼再转过来")
+        self.assertEqual(join_turns("你吃了吗？", "我吃了。"), "你吃了吗？我吃了。")
+        self.assertEqual(join_turns("", "好。"), "好。")
+
+    def test_cut_heard(self) -> None:
+        self.assertEqual(cut_heard("店长，你先坐一下。", 3 / 7), "店长，你——")
+        self.assertEqual(cut_heard("店长。你好", 0.5), "店长——")
+        self.assertEqual(cut_heard("店长，你先坐一下。", 1.0), "店长，你先坐一下。")
+        self.assertEqual(cut_heard("店长。", 0.0), "——")
 
 
 class TrackerTests(unittest.TestCase):

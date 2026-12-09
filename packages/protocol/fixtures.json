@@ -1,10 +1,10 @@
 [
-  { "type": "hello", "protocol": "0.1.0", "client": "web", "sample_rate": 16000 },
+  { "type": "hello", "protocol": "0.2.0", "client": "web", "sample_rate": 16000 },
   { "type": "ping", "id": 3, "client_ms": 1523.5 },
   { "type": "playback", "utterance": 1, "event": "started", "played_ms": 0, "client_ms": 8812.25 },
   { "type": "playback", "utterance": 1, "event": "stopped", "played_ms": 1460, "client_ms": 10272 },
   { "type": "bye" },
-  { "type": "welcome", "protocol": "0.1.0", "session": "s-7f3a", "speech_rate": 32000 },
+  { "type": "welcome", "protocol": "0.2.0", "session": "s-7f3a", "speech_rate": 32000 },
   { "type": "pong", "id": 3, "client_ms": 1523.5, "server_ms": 1480 },
   { "type": "transcript", "turn": 1, "text": "杯子我都擦过了，然后", "final": false },
   { "type": "transcript", "turn": 1, "text": "杯子我都擦过了，然后饼再转到同一边。", "final": true },
@@ -22,6 +22,8 @@
     ]
   },
   { "type": "speak_end", "utterance": 1, "reason": "done" },
+  { "type": "pause_audio", "utterance": 1 },
+  { "type": "resume_audio", "utterance": 1 },
   { "type": "stop_audio", "utterance": 1 },
   {
     "type": "turn_report",
@@ -39,6 +41,7 @@
     "speak_ms": 6560,
     "sockets": 1,
     "voice_wait_ms": 0.4,
+    "user_text": "杯子我都擦过了，然后饼再转到同一边。",
     "error": null
   },
   { "type": "error", "code": "tts", "message": "rate limit exceeded(RPM)", "retryable": true }

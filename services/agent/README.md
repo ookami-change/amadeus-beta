@@ -23,7 +23,7 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 
 | File | What |
 |---|---|
-| `engine.py` | Turn engine: VAD silence, adaptive commit 1400/1800, speculative launch at 400 ms, hold until commit, same-turn restarts, retries and the fallback line |
+| `engine.py` | Turn engine: VAD silence, adaptive commit 1400/1800, speculative launch at 400 ms, hold until commit, same-turn restarts, retries and the fallback line; talking over her (pause, then backchannel / interruption / yield) and history cut to what was played |
 | `server.py` | WebSocket server, one engine per connection |
 | `protocol.py` | Python binding of the protocol spec |
 | `vad.py` | Streaming Silero with the offline segment rules (≥ 100 ms speech, < 80 ms gaps merged) |
@@ -31,10 +31,16 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `ratelimit.py` | Process-wide MiniMax gate |
 | `vendors/` | Doubao ASR, Qwen (one shared HTTP client), MiniMax TTS, mocks |
 
-## Acceptance replay (M1-2)
+## Acceptance replay (M1-2, M1-3)
 
 On the test machine, with the server running:
 
 ```bash
 cd evals && .venv/bin/python -m latency.replay_agent --url ws://127.0.0.1:8765
+```
+
+The same run scores M1-3's yields on the false barge-ins (`summary.yield`). For backchannels and interruptions, record the clips in `evals/latency/turns/record/index.html?list=overlap` and splice them into her replies:
+
+```bash
+cd evals && .venv/bin/python -m latency.replay_agent --overlay /var/lib/amadeus/overlap --out latency/results/m1-overlay.json
 ```

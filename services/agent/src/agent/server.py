@@ -166,7 +166,8 @@ async def session(
                 )
             elif isinstance(message, p.Bye):
                 break
-            # Playback reports feed history trimming in M1-3; they are accepted and ignored here.
+            elif isinstance(message, p.Playback):
+                await engine.playback(message)
     except p.ProtocolError as exc:
         await sink.message(p.Error("protocol", str(exc), False))
     except ConnectionClosed:

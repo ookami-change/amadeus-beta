@@ -7,7 +7,7 @@
  */
 import spec from "../spec.json" with { type: "json" };
 
-export const PROTOCOL_VERSION = "0.1.0" as const;
+export const PROTOCOL_VERSION = "0.2.0" as const;
 export const MIC_TAG = 1;
 export const SPEECH_TAG = 2;
 export const MIC_SAMPLE_RATE = 16000;
@@ -89,6 +89,16 @@ export interface SpeakEnd {
   utterance: number;
   reason: "done" | "interrupted" | "error";
 }
+/** Stop playing now but keep the queue: the user may only be saying 「嗯」. */
+export interface PauseAudio {
+  type: "pause_audio";
+  utterance: number;
+}
+/** It was a backchannel: carry on from the paused sample. */
+export interface ResumeAudio {
+  type: "resume_audio";
+  utterance: number;
+}
 export interface StopAudio {
   type: "stop_audio";
   utterance: number;
@@ -111,6 +121,9 @@ export interface TurnReport {
   sockets: number;
   /** How long the kept reply waited for a synthesizer socket after its first clause. */
   voice_wait_ms: number | null;
+  /** What the reply answered; after a yield, the earlier turn's words joined with this one's. */
+  user_text: string;
+  /** null when she answered in full; otherwise interrupted, yielded, backchannel or the failure. */
   error: string | null;
 }
 export interface ErrorMessage {
@@ -131,6 +144,8 @@ export type ServerMessage =
   | SpeakText
   | Lipsync
   | SpeakEnd
+  | PauseAudio
+  | ResumeAudio
   | StopAudio
   | TurnReport
   | ErrorMessage;

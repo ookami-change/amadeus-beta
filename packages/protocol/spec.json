@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "transport": "WebSocket. Text frames carry one JSON message each; binary frames carry audio.",
   "binary": {
     "mic": {
@@ -99,6 +99,16 @@
         "reason": "enum:done|interrupted|error"
       }
     },
+    "pause_audio": {
+      "from": "server",
+      "doc": "The user started talking over her: stop playing this utterance now but keep its queue (and keep queueing what arrives). resume_audio continues from the same sample; stop_audio drops it.",
+      "fields": { "utterance": "int" }
+    },
+    "resume_audio": {
+      "from": "server",
+      "doc": "It was only a backchannel: carry on playing the paused utterance where it stopped.",
+      "fields": { "utterance": "int" }
+    },
     "stop_audio": {
       "from": "server",
       "doc": "Drop any queued audio of this utterance now.",
@@ -106,7 +116,7 @@
     },
     "turn_report": {
       "from": "server",
-      "doc": "Timings of a finished turn on the session audio clock (ms of mic audio received). For logs and replays.",
+      "doc": "Timings of a finished turn on the session audio clock (ms of mic audio received). For logs and replays. user_text is what the reply answered: after a yield it is the earlier turn's words joined with this one's. error is null for a turn she answered in full, otherwise interrupted, yielded, backchannel or what went wrong.",
       "fields": {
         "turn": "int",
         "onset_ms": "number",
@@ -122,6 +132,7 @@
         "speak_ms": "number?",
         "sockets": "int",
         "voice_wait_ms": "number?",
+        "user_text": "string",
         "error": "string?"
       }
     },
