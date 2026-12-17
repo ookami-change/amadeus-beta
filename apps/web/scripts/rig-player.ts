@@ -25,10 +25,29 @@ async function start() {
   const detail = document.querySelector<HTMLButtonElement>("#focus")!;
   const slow = document.querySelector<HTMLInputElement>("#slow")!;
   const blink = document.querySelector<HTMLButtonElement>("#blink")!;
+  const wind = document.querySelector<HTMLInputElement>("#wind")!;
+  const mode = document.querySelector<HTMLSelectElement>("#pose")!;
+  const torso = document.querySelector<HTMLButtonElement>("#torso")!;
+  document.querySelector<HTMLElement>("#outfit")!.hidden = !rig.outfitProfile;
+  torso.hidden = rig.outfitProfile !== "book";
   let inspection: number | null = null;
+  let cycle = 0;
+  let upperBody = false;
+  wind.onchange = () => { rig.setWind(wind.checked); };
+  mode.onchange = () => {
+    cycle = 0;
+    dirty = true;
+    if (paused) controls.click();
+  };
+  torso.onclick = () => {
+    upperBody = !upperBody;
+    zoom.value = upperBody ? "3.25" : zoom.min;
+    dirty = true;
+  };
   detail.hidden = !focus;
   detail.onclick = () => {
-    zoom.value = Number(zoom.value) > 1.96 ? zoom.min : String(focus.height);
+    zoom.value = !upperBody && Number(zoom.value) > 1.96 ? zoom.min : String(focus.height);
+    upperBody = false;
     dirty = true;
   };
   slow.onchange = () => { audio.playbackRate = slow.checked ? 0.5 : 1; };
@@ -38,7 +57,7 @@ async function start() {
   };
   let paused = false;
   let dirty = true;
-  zoom.oninput = () => { dirty = true; };
+  zoom.oninput = () => { upperBody = false; dirty = true; };
   audio.onseeked = () => { dirty = true; };
   controls.onclick = () => {
     paused = !paused;
@@ -60,8 +79,18 @@ async function start() {
     const pose = neutralPose();
     // Pausing or scrubbing here intentionally holds a pose for inspection.
     if (!audio.ended && audio.currentTime > 0) sampleMouth(audio.currentTime, pose.vowels);
-    idle.update(pose, dt, audio.paused || audio.seeking ? undefined : audio.currentTime);
-    gaze.update(pose, dt);
+    if (mode.value === "idle") {
+      idle.update(pose, dt, audio.paused || audio.seeking ? undefined : audio.currentTime);
+      gaze.update(pose, dt);
+    } else if (mode.value === "tilt") {
+      cycle += dt;
+      const turn = Math.sin(cycle * Math.PI / 3.2);
+      pose.headRoll = 15 * turn;
+      pose.headYaw = 12 * turn;
+      pose.bodyRoll = 3 * turn;
+      pose.bodyYaw = 5 * turn;
+    }
+    canvas.dataset.roll = String(pose.headRoll);
     if (inspection !== null) {
       Object.assign(pose, blinkAt(inspection));
       inspection += dt / 4;
@@ -75,9 +104,10 @@ async function start() {
     const height = Number(zoom.value);
     const factor = focus ? Math.min(height / focus.height,
       (height - 1.95) / Math.max(0.01, focus.height - 1.95)) : 0;
-    rig.draw(gl!, { height, x: focus ? focus.x * factor : 0,
+    rig.draw(gl!, upperBody ? { height, x: 0, y: -0.66 } : { height, x: focus ? focus.x * factor : 0,
       y: focus ? focus.y * factor : -(height - 1.95) * 0.46 });
-    detail.textContent = height > 1.96 ? "全图" : "面部特写";
+    detail.textContent = !upperBody && height > 1.96 ? "全图" : "面部特写";
+    torso.textContent = upperBody ? "全图" : "上半身";
     canvas.dataset.focused = String(height > 1.96);
     canvas.dataset.eyes = String(pose.eyeOpen);
     canvas.dataset.mouth = String(rig.mouthWeight());

@@ -1,4 +1,5 @@
 // Independent stills. No animation clock, sound, microphone or pointer events.
+import { checkOutfit } from "./check-outfit";
 import { startCubism } from "../src/live2d/core";
 import { estimateVowel } from "../src/vowel";
 import { blinkAt } from "../src/idle";
@@ -165,9 +166,10 @@ export async function measure(custom = false) {
     }
     stills.face = strip.toDataURL("image/png");
   }
-  const passed = checks.every(c => c.changedPixels >= 8 && c.returnPixels <= 2
+  const outfit = checkOutfit(rig, canvas, render, stills);
+  const passed = (outfit?.passed ?? true) && checks.every(c => c.changedPixels >= 8 && c.returnPixels <= 2
     && c.mouthWeight === (c.channel === "mouth" ? 1 : 0))
     && trackPixels >= 4 && finalPixels <= 2 && peakWeight <= 1 + 1e-9
     && active >= 2 && audio.mouthWeight > 0 && audio.changedPixels >= 4 && audio.returnPixels <= 2;
-  return { passed, audio, playback, focus, model: rig.name, width: canvas.width, height: canvas.height, visible, checks, stills };
+  return { passed, audio, playback, focus, outfit, model: rig.name, width: canvas.width, height: canvas.height, visible, checks, stills };
 }

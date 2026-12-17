@@ -28,9 +28,16 @@ export async function playerPage(browser, assets, wav, dir, focus) {
     <style>body{margin:0;background:#f1eee7;color:#392f2a;font:15px system-ui;text-align:center}
     canvas{display:block;max-width:100%;height:auto;width:min(100vw,76vh);margin:auto}
     footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:15px;padding:10px}
+    [hidden]{display:none}select{border:1px solid #bfae9f;border-radius:12px;padding:7px;background:#fffaf3;color:inherit;font:inherit}
     button{border:0;background:#45352d;color:white;padding:10px 18px;border-radius:18px}
     input{accent-color:#934227;vertical-align:middle}output{display:block;margin:.7rem}</style>
     <canvas width="960" height="960" data-focus='${JSON.stringify(focus ?? null)}'></canvas><output>正在加载本地模型…</output>
+    <footer id="outfit" hidden>
+    <select id="pose" aria-label="检查动作">
+      <option value="idle">自然待机</option><option value="tilt">左右歪头</option>
+      <option value="still">固定姿势看风动</option>
+    </select><label><input id="wind" type="checkbox" checked>微风</label>
+    <button id="torso">上半身</button></footer>
     <footer><button id="pause">暂停动作</button><button id="blink">慢放眨眼</button>
     <button id="focus">面部特写</button><label>放大 <input type="range" min="1.95" max="14" step=".01" value="1.95"></label>
     <label><input type="checkbox" id="slow">语音半速</label>
@@ -51,6 +58,15 @@ export async function playerPage(browser, assets, wav, dir, focus) {
   try {
     await page.goto(pathToFileURL(file).href);
     await page.waitForSelector("canvas[data-mouth]", { timeout: 12000 });
+    if (await page.isVisible("#outfit")) {
+      await page.selectOption("#pose", "tilt");
+      await page.waitForFunction(() => Math.abs(Number(document.querySelector("canvas").dataset.roll)) > 8);
+      await page.selectOption("#pose", "still");
+      await page.uncheck("#wind");
+      await page.waitForFunction(() => document.querySelector("canvas").dataset.roll === "0");
+      await page.check("#wind");
+      await page.selectOption("#pose", "idle");
+    }
     if (focus) {
       await page.click("#focus");
       await page.waitForFunction(() => document.querySelector("canvas").dataset.focused === "true");

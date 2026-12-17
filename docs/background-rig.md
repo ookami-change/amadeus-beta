@@ -32,6 +32,20 @@ uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/layered.p
 - `--guide-mouth` 只对扁平图层列表中的单个可见 mouth 图层生效。由深色唇线估计位置、宽度和倾斜，在独立绑定输入中以参数化的唇缘、口腔、牙齿和舌面占位替代闭嘴线。占位层不是原稿，不用于正式交付。已有完整嘴部素材时省略全部试验选项。
 - 不论采用哪个方案，原 PSD 均不被改写。脚本拒绝无法可靠定位的特殊输入，请保留报错并复核图层。
 
+### 持书全身稿和发带头像稿
+
+已知图层布局的试绑副本可以显式启用两套配置。以下命令从仓库根目录执行，输入路径替换为本地文件。
+
+```bash
+uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/normal.psd --guide-mouth --double-resolution --mesh 48 --outfit book
+uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/head.psd --guide-mouth --split-eyes --clean-lashes --outfit portrait
+```
+
+- `book` 的披肩边缘使用当前 1280 × 1280 全身稿的坐标。试绑前沿披肩的下缘修整袖子蒙版。渲染时肩部跟随披肩附近的网格，手腕和指尖跟随书，肘部平滑过渡。两只手保持持书姿势，暂不支持松手和翻页。
+- `portrait` 的白色发带和衣服共用一层，发带位于该网格上方的独立区域。发带和花饰使用前发根部的平移和旋转。耳坠与后发重叠处共用局部约束。
+- 两套配置都衰减远端后发对头部的跟随。独立微风使用三段阻尼弹簧，长发比刘海更容易被风吹动。切到「固定姿势看风动」后开关「微风」观察收敛，切到「左右歪头」复查遮挡。全身版可以选择「上半身」。
+- 生成的 `model3.json` 增加 `AmadeusOutfit` 字段。只有标记过的模型在 Amadeus Web 运行时和离线预览中启用这些约束。单独用第三方播放器打开 moc3 不包含这部分行为。更换立绘、构图或分层后需要重新校准袖口、发带和耳坠的位置，其他稿件请省略 `--outfit`。
+
 ## 查看结果
 
 每次独立建目录 `autorig/jobs/bind-*/`，命令成功后打印离线预览位置。
@@ -44,6 +58,7 @@ uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/layered.p
 | `model/avatar.model3.json` | 运行时入口。保留同目录的 moc3、纹理、物理和其他资源 |
 | `cubism-*/index.html` | 六个姿势、面部特写对照与检查报告 |
 | `cubism-*/face.png` | 由眼睑和嘴部的实际变化定位并重新渲染。上排为眨眼的五个时刻，下排为五个独立元音 |
+| `cubism-*/tilt.png` | 启用服饰配置时渲染左右歪头和中立姿势。报告同时记录后发位移、饰物或持书锚点间距变化 |
 | `cubism-*/report.json`、`report.md` | 姿势及语音轨迹的像素变化与复位结果 |
 | `cubism-*/player.html` | 离线 WebGL 预览。默认静音。可切到面部特写、四分之一速看眨眼、半速播放语音或拖动音轨停在指定口型 |
 

@@ -106,6 +106,38 @@ const parts = psd.children.filter(l => /mouth|lip|tooth|teeth|tongue|嘴|唇|口
 if (psd.children.some(l => l.children) || parts.length !== 1 || parts[0].name !== "mouth" ||
     !parts[0].imageData || parts[0].hidden || parts[0].clipping)
   throw Error("Only flat PSDs with one visible 'mouth' layer are supported.");
+// The cape and bodice share one raster. Draw order alone cannot put the
+// sleeve behind the hem but in front of the waist. Trace the lower piping
+// in this outfit's 1280px artboard, before any supersampling.
+function fitCape(psd) {
+  const seams = [
+    ["handwear-r", 500, 348, [[500,401],[522,396],[540,390],[558,382],[576,372],[592,360]]],
+    ["handwear-l", 653, 377, [[682,354],[704,369],[720,379],[738,389],[756,395],[784,402]]],
+  ];
+  if (psd.width !== 1280 || psd.height !== 1280 ||
+      !["objects", "topwear"].every(name => psd.children.some(l => l.name === name)))
+    throw Error("Expected the 1280px book and cape guide");
+  for (const [name, left, top, knots] of seams) {
+    const layer = psd.children.find(l => l.name === name);
+    const mask = layer?.mask;
+    if (!mask?.imageData || mask.disabled || layer.left !== left || layer.top !== top ||
+        mask.left !== left || mask.top !== top || mask.imageData.width !== layer.imageData.width ||
+        mask.imageData.height !== layer.imageData.height) throw Error("Unexpected sleeve layout");
+    const { width, height, data } = mask.imageData;
+    for (let x = 0; x < width; x++) {
+      const px = x + left + 0.5;
+      const k = knots.findIndex(([u]) => u >= px);
+      if (k < 1) continue;
+      const [x0,y0] = knots[k-1], [x1,y1] = knots[k];
+      const edge = y0 + (px - x0) * (y1 - y0) / (x1 - x0);
+      for (let y = 0; y < height && y + top <= edge; y++) {
+        const i = (y * width + x) * 4;
+        data[i] = data[i+1] = data[i+2] = data[i] * Math.max(0, y + top + 1 - edge);
+      }
+    }
+  }
+}
+if (process.argv.includes("--cape")) fitCape(psd);
 if (process.argv.includes("--double-resolution")) doubleGuide(psd);
 psd.children[psd.children.indexOf(parts[0])] = aperture(parts[0]);
 // The head-only See-through preset stores both eyes in the same layer.

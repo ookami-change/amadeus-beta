@@ -11,7 +11,7 @@ function raster(width, height) {
 }
 initializeCanvas(() => { throw Error("Unexpected canvas"); }, raster);
 
-function fixture(t) {
+function fixture(t, book = false) {
   const dir = mkdtempSync(join(tmpdir(), "amadeus-guide-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const source = join(dir, "source.psd"), output = join(dir, "guide.psd");
@@ -31,7 +31,16 @@ function fixture(t) {
     children.push({ name: "eyelash-" + side, left, top: 10, imageData: lash,
       mask: { left, top: 10, imageData: mask, defaultColor: 0 } });
   }
-  const bytes = writePsdBuffer({ width: 220, height: 108, children });
+  if (book) {
+    for (const [name, left, top] of [["handwear-r",500,348], ["handwear-l",653,377]]) {
+      const imageData = raster(132, 120);
+      imageData.data.fill(255);
+      children.push({ name, left, top, imageData,
+        mask: { left, top, imageData, defaultColor: 0 } });
+    }
+    for (const name of ["topwear", "objects"]) children.push({ name, imageData: mouth });
+  }
+  const bytes = writePsdBuffer({ width: book ? 1280 : 220, height: book ? 1280 : 108, children });
   writeFileSync(source, bytes);
   return (...flags) => {
     const result = spawnSync(process.execPath, [join(__dirname, "mouth-guide.cjs"), source, output, ...flags]);
@@ -56,5 +65,16 @@ test("lash cleanup retains the main stroke and lower lash even with a dark creas
     assert.equal(alpha(2), 0);
     assert.equal(alpha(12), 255);
     assert.equal(alpha(28), 255);
+  }
+});
+
+test("the cape covers the proximal sleeve while both forearms remain visible", t => {
+  const psd = fixture(t, true)("--cape");
+  for (const [name, x] of [["handwear-r", 540], ["handwear-l", 756]]) {
+    const layer = psd.children.find(l => l.name === name);
+    const { data, width } = layer.mask.imageData;
+    const alpha = y => data[4 * ((y-layer.top)*width + x-layer.left)];
+    assert.equal(alpha(380), 0);
+    assert.equal(alpha(416), 255);
   }
 });

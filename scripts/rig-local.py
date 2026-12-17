@@ -114,6 +114,8 @@ def bind(args: argparse.Namespace) -> None:
     export = work / "avatar.psd"
     if args.guide_mouth:
         flags = ["--split-eyes"] if args.split_eyes else []
+        if args.outfit == "book":
+            flags.append("--cape")
         if args.double_resolution:
             flags.append("--double-resolution")
         if args.clean_lashes:
@@ -173,7 +175,13 @@ def bind(args: argparse.Namespace) -> None:
         )
     summary = json.loads((model / "avatar.psd2live.json").read_text())
     manifest = model / "avatar.model3.json"
+    if args.outfit:
+        # Explicit opt-in for the Amadeus Web rig, never inferred for other models.
+        settings = json.loads(manifest.read_text())
+        settings["AmadeusOutfit"] = args.outfit
+        manifest.write_text(json.dumps(settings, indent=2) + "\n")
     inputs = {
+        "outfit": args.outfit,
         "sourceSha256": sha(source),
         "bindingInputSha256": sha(export),
         "syntheticMouth": args.guide_mouth,
@@ -226,11 +234,16 @@ def main() -> None:
         action="store_true",
         help="Double the fitting grid on small cropped raster guides",
     )
+    parser.add_argument(
+        "--outfit",
+        choices=["portrait", "book"],
+        help="Apply the Amadeus portrait or full-body book rig profile",
+    )
     parser.add_argument("--mesh", type=int, default=64, choices=[48, 64])
     parser.add_argument("--wav", type=Path, default=WEB / "public/audio/sample.wav")
     args = parser.parse_args()
     if args.setup == bool(args.psd) or (
-        (args.split_eyes or args.clean_lashes or args.double_resolution)
+        (args.split_eyes or args.clean_lashes or args.double_resolution or args.outfit)
         and not args.guide_mouth
     ):
         parser.error("Choose --setup or one PSD. Guide options require --guide-mouth")

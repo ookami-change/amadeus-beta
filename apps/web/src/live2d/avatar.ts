@@ -11,7 +11,8 @@ import { CubismFramework } from "@framework/live2dcubismframework";
 import { CubismMatrix44 } from "@framework/math/cubismmatrix44";
 import { CubismUserModel } from "@framework/model/cubismusermodel";
 import type { CubismIdHandle } from "@framework/id/cubismid";
-import { clamp, type Pose } from "../pose";
+import { OutfitRig } from "./outfit";
+import { clamp, neutralPose, type Pose } from "../pose";
 import { mouthShape } from "../facial";
 
 /** The renderer takes either; WebGL 1 is the fallback when a browser has no WebGL 2. */
@@ -47,6 +48,15 @@ export class Live2DAvatar extends CubismUserModel {
     CubismIdHandle
   >;
   private mouthOpen = 0;
+  private outfit?: OutfitRig;
+
+  setWind(enabled: boolean): void {
+    if (this.outfit) this.outfit.wind = enabled;
+  }
+
+  get outfitProfile() {
+    return this.outfit?.profile;
+  }
   private guide?: { width: number; funnel: number; smileL: number; smileR: number };
 
   private constructor(
@@ -64,6 +74,7 @@ export class Live2DAvatar extends CubismUserModel {
   static async load(gl: GL, dir: string, file: string, shaderDir: string, onProgress?: Progress): Promise<Live2DAvatar> {
     const downloads = new Downloads(onProgress);
     const settingBytes = await downloads.bytes(dir + file);
+    const { AmadeusOutfit } = JSON.parse(new TextDecoder().decode(settingBytes));
     const setting = new CubismModelSettingJson(settingBytes, settingBytes.byteLength);
     const avatar = new Live2DAvatar(file.replace(/\.model3\.json$/, ""), shaderDir);
 
@@ -84,6 +95,17 @@ export class Live2DAvatar extends CubismUserModel {
     if (physics) avatar.loadPhysics(physics, physics.byteLength);
     if (pose) avatar.loadPose(pose, pose.byteLength);
     avatar.bindIds();
+    if (AmadeusOutfit === "portrait" || AmadeusOutfit === "book") {
+      avatar.apply(neutralPose(), 0);
+      const model = avatar.getModel();
+      const { ids, vertexPositions } = model.getModel().drawables;
+      const outfit = new OutfitRig(AmadeusOutfit, ids, vertexPositions);
+      avatar.outfit = outfit;
+      // Supply corrected positions only at the renderer boundary. Core
+      // still computes the original pose and physics afresh every frame.
+      const original = model.getDrawableVertices.bind(model);
+      model.getDrawableVertices = index => outfit.vertices.get(index) ?? original(index);
+    }
 
     avatar.createRenderer(gl.drawingBufferWidth, gl.drawingBufferHeight);
     const renderer = avatar.getRenderer();
@@ -131,6 +153,7 @@ export class Live2DAvatar extends CubismUserModel {
     this._physics?.evaluate(model, delta);
     this._pose?.updateParameters(model, delta);
     model.update();
+    this.outfit?.update(delta);
   }
 
   /** The mouth-open value last written to the model (0–1). */
