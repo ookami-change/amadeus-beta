@@ -1,0 +1,4 @@
+{
+  "extends": "../tsconfig.json",
+  "include": ["pose-check.ts", "../vendor/live2d/Core/live2dcubismcore.d.ts"]
+}
