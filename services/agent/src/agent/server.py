@@ -18,7 +18,7 @@ import os
 import time
 import uuid
 from collections.abc import Callable
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import TextIO
 
@@ -41,6 +41,19 @@ from agent.voices import Voices
 PERSONAS = AGENT_ROOT / "src" / "agent" / "prompts" / "personas"
 # xiaoman (2026-12-17) matches the Live2D model; kelaode is persona v1, the maid.
 DEFAULT_PERSONA = "xiaoman"
+
+
+def persona_settings(settings: Settings, name: str) -> Settings:
+    """The persona's own voice from ``personas/voices.json``, if it has one."""
+    voices = json.loads((PERSONAS / "voices.json").read_text(encoding="utf-8"))
+    own = voices.get(name)
+    if not isinstance(own, dict):
+        return settings
+    return replace(
+        settings,
+        minimax_voice=own.get("voice") or settings.minimax_voice,
+        minimax_emotion=own.get("emotion", settings.minimax_emotion),
+    )
 
 
 def persona_path(name: str) -> Path:
@@ -200,7 +213,7 @@ async def session(
 
 async def main_async(args: argparse.Namespace) -> None:
     load_dotenv()
-    settings = Settings.from_environ()
+    settings = persona_settings(Settings.from_environ(), args.persona)
     if not args.mock:
         missing = settings.missing()
         if missing:
@@ -212,7 +225,12 @@ async def main_async(args: argparse.Namespace) -> None:
     vendors = Vendors(settings, mock=args.mock)
     await vendors.warm()
     system = persona_path(args.persona).read_text(encoding="utf-8")
-    log.info("persona %s", args.persona)
+    log.info(
+        "persona %s, voice %s (%s)",
+        args.persona,
+        settings.minimax_voice,
+        settings.minimax_emotion or "any emotion",
+    )
     history: list[dict[str, str]] = []
     if args.history:
         history = json.loads(Path(args.history).read_text(encoding="utf-8"))

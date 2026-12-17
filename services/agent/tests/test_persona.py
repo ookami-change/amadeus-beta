@@ -5,7 +5,8 @@ from __future__ import annotations
 import unittest
 
 from agent.persona import TagRation, display, sentences, speakable, violations
-from agent.server import PERSONAS
+from agent.server import PERSONAS, persona_settings
+from agent.settings import Settings
 
 
 class Speakable(unittest.TestCase):
@@ -78,6 +79,13 @@ class Checks(unittest.TestCase):
             self.assertNotIn("称他为", text)  # the user's gender is unknown (product, 2026-12-17)
             self.assertIn("最多三句", text)
             self.assertIn("只叫店长", text)
+
+    def test_every_persona_has_a_voice(self) -> None:
+        base = Settings.from_environ()
+        for path in PERSONAS.glob("*.md"):
+            settings = persona_settings(base, path.stem)
+            self.assertTrue(settings.minimax_voice, path.stem)
+        self.assertIs(persona_settings(base, "nobody"), base)
 
 
 if __name__ == "__main__":
