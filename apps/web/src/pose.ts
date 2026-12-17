@@ -7,7 +7,15 @@
 export const VOWELS = ["aa", "ih", "ou", "ee", "oh"] as const;
 export type Vowel = (typeof VOWELS)[number];
 
+export interface Wave {
+  lift: number;
+  swing: number;
+  wrist: number;
+}
+
 export interface Pose {
+  /** One-shot greeting, absent while holding the resting pose. */
+  wave?: Wave;
   /** Head turn in degrees: yaw (+ = her left on screen), pitch (+ = up), roll. */
   headYaw: number;
   headPitch: number;

@@ -2,6 +2,7 @@
 import { CubismFramework } from "@framework/live2dcubismframework";
 import { Live2DAvatar } from "../src/live2d/avatar";
 import { Idle, blinkAt, BLINK_DURATION } from "../src/idle";
+import { applyGesture, durations, type Gesture } from "../src/gestures";
 import { Gaze } from "../src/gaze";
 import { neutralPose } from "../src/pose";
 import { speechTrack } from "../src/facial";
@@ -30,6 +31,25 @@ async function start() {
   const torso = document.querySelector<HTMLButtonElement>("#torso")!;
   document.querySelector<HTMLElement>("#outfit")!.hidden = !rig.outfitProfile;
   torso.hidden = rig.outfitProfile !== "book";
+  let action: { kind: Gesture; time: number } | undefined;
+  const actions = new Map<Gesture, HTMLButtonElement>();
+  for (const kind of Object.keys(durations) as Gesture[]) {
+    const button = document.querySelector<HTMLButtonElement>("#" + kind)!;
+    actions.set(kind, button);
+    button.onclick = () => {
+      if (paused) controls.click();
+      if (action) return;
+      if (kind === "wave" && Number(zoom.value) > (upperBody ? 3.25 : 1.96)) {
+        upperBody = rig.outfitProfile === "book";
+        zoom.value = upperBody ? "3.25" : zoom.min;
+      }
+      action = { kind, time: 0 };
+      for (const [key, btn] of actions) {
+        btn.disabled = true;
+        btn.setAttribute("aria-pressed", String(key === kind));
+      }
+    };
+  }
   let inspection: number | null = null;
   let cycle = 0;
   let upperBody = false;
@@ -82,6 +102,9 @@ async function start() {
     if (mode.value === "idle") {
       idle.update(pose, dt, audio.paused || audio.seeking ? undefined : audio.currentTime);
       gaze.update(pose, dt);
+    } else if (mode.value === "turn") {
+      cycle += dt;
+      pose.headYaw = 26 * Math.sin(cycle * Math.PI / 3.2);
     } else if (mode.value === "tilt") {
       cycle += dt;
       const turn = Math.sin(cycle * Math.PI / 3.2);
@@ -90,6 +113,20 @@ async function start() {
       pose.bodyRoll = 3 * turn;
       pose.bodyYaw = 5 * turn;
     }
+    if (action) {
+      action.time += dt;
+      applyGesture(pose, action.kind, action.time);
+      if (action.time >= durations[action.kind]) {
+        action = undefined;
+        for (const btn of actions.values()) {
+          btn.disabled = false;
+          btn.setAttribute("aria-pressed", "false");
+        }
+      }
+    }
+    canvas.dataset.gesture = action?.kind ?? "";
+    canvas.dataset.lift = String(pose.wave?.lift ?? 0);
+    canvas.dataset.yaw = String(pose.headYaw);
     canvas.dataset.roll = String(pose.headRoll);
     if (inspection !== null) {
       Object.assign(pose, blinkAt(inspection));

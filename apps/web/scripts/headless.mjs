@@ -84,14 +84,20 @@ try {
     `| 播放轨迹 | ${report.playback.trackPixels} | ${report.playback.finalPixels} |`, "",
     "播放轨迹对比元音总权重峰值帧与结束帧。像素变化只能验证通道响应，表情需人工复看。", "",
     ...(fit ? [
-      "左右歪头 18° 并转身，取两侧最大值。单位为 1280 画布像素。", "",
+      "左右歪头 18° 并转身。侧转时按相同转角比较发带与花饰，挥手时检查托书手。单位为 1280 画布像素。", "",
       "| 后发根部位移 | 后发末端位移 | " + (fit.profile === "portrait" ? "发带与花饰" : "手指与书角") + "间距变化 | 袖口与披肩间距变化 |",
       "|---:|---:|---:|---:|",
       `| ${fit.root.toFixed(2)} | ${fit.tip.toFixed(2)} | ${fit.gripOrBand.toFixed(4)} | ${fit.seam?.toFixed(4) ?? "—"} |`,
-      "", "测量取指定区域的网格顶点。间距稳定不能替代对贴图边界和穿模的目视检查。", "",
+      "", ...(fit.bowWidth ? [
+        "| 花饰横向跨度 | 左转 26° | 正面 | 右转 26° |", "|---|---:|---:|---:|",
+        "| 画布像素 | " + fit.bowWidth.map(n => n.toFixed(1)).join(" | ") + " |", "",
+      ] : []),
+      "| 挥手时手掌区域变化像素 | 放下后复位偏差像素 |", "|---:|---:|",
+      `| ${fit.palmPixels} | ${fit.returnPixels} |`, "",
+      "测量取指定区域的网格顶点。间距稳定不能替代对贴图边界和穿模的目视检查。", "",
     ] : []),
   ].join("\n"));
-  const labels = { tilt: "左右歪头 · 头发、饰物与衣袖接触检查", face: "上排为眨眼过程（0、46、115、190、250 ms） · 下排为 A、I、U、E、O", neutral: "中立", mouth: "张嘴", blink: "闭眼", gaze: "视线", yaw: "转头", speech: "语音口型" };
+  const labels = { turn: "左右转脸 · 发带透视与花饰转向", wave: "挥手 · 抬手、向内、向外", tilt: "左右歪头 · 头发、饰物与衣袖接触检查", face: "上排为眨眼过程（0、46、115、190、250 ms） · 下排为 A、I、U、E、O", neutral: "中立", mouth: "张嘴", blink: "闭眼", gaze: "视线", yaw: "转头", speech: "语音口型" };
   let cards = "";
   for (const [key, image] of Object.entries(stills)) {
     if (!Object.hasOwn(labels, key)) throw Error("Unexpected frame");
@@ -104,7 +110,7 @@ try {
     <style>body{background:#eeeae4;color:#342f2b;max-width:1300px;margin:4vh auto;padding:16px;font:16px system-ui}
     main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
     figure{margin:0;padding:12px;background:#fff;border-radius:12px;text-align:center}
-    .face,.tilt{grid-column:1/-1;order:-1}.tilt{order:-2}img{width:100%}figcaption{padding:10px}a{color:#80513c}</style>
+    .face,.tilt,.turn,.wave{grid-column:1/-1;order:-1}.turn{order:-3}.wave{order:-2}img{width:100%}figcaption{padding:10px}a{color:#80513c}</style>
     <h1>${copyright}</h1><p>${report.passed ? "像素检查通过" : "有项目未通过，请复核"} · 点击画面查看原图
     ${model ? '<a href="player.html">播放本地模型</a>' : ""} · <a href="report.md">测量表</a> · <a href="report.json">检查记录</a></p><main>${cards}</main></html>`);
   console.log(dir, json);

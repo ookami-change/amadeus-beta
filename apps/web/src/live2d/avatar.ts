@@ -11,6 +11,7 @@ import { CubismFramework } from "@framework/live2dcubismframework";
 import { CubismMatrix44 } from "@framework/math/cubismmatrix44";
 import { CubismUserModel } from "@framework/model/cubismusermodel";
 import type { CubismIdHandle } from "@framework/id/cubismid";
+import { GreetingLayer } from "./greeting";
 import { OutfitRig } from "./outfit";
 import { clamp, neutralPose, type Pose } from "../pose";
 import { mouthShape } from "../facial";
@@ -49,6 +50,8 @@ export class Live2DAvatar extends CubismUserModel {
   >;
   private mouthOpen = 0;
   private outfit?: OutfitRig;
+  private greeting?: GreetingLayer;
+  private textureCount = 0;
 
   setWind(enabled: boolean): void {
     if (this.outfit) this.outfit.wind = enabled;
@@ -115,6 +118,7 @@ export class Live2DAvatar extends CubismUserModel {
     for (const [index, bytes] of textures.entries()) {
       if (bytes) renderer.bindTexture(index, await loadTexture(gl, bytes, textureNames[index]));
     }
+    avatar.textureCount = textures.length;
     return avatar;
   }
 
@@ -153,7 +157,7 @@ export class Live2DAvatar extends CubismUserModel {
     this._physics?.evaluate(model, delta);
     this._pose?.updateParameters(model, delta);
     model.update();
-    this.outfit?.update(delta);
+    this.outfit?.update(delta, pose);
   }
 
   /** The mouth-open value last written to the model (0–1). */
@@ -177,6 +181,17 @@ export class Live2DAvatar extends CubismUserModel {
     renderer.setMvpMatrix(projection);
     renderer.setRenderState(gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer, [0, 0, width, height]);
     renderer.drawModel(this.shaderDir);
+    const hand = this.outfit?.greeting;
+    if (hand?.open) {
+      this.greeting ??= new GreetingLayer(gl, this, this.textureCount);
+      this.greeting.draw(hand);
+    }
+  }
+
+  override release(): void {
+    this.greeting?.release();
+    this.greeting = undefined;
+    super.release();
   }
 
   resize(width: number, height: number): void {
