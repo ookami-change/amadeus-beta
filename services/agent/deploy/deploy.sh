@@ -66,7 +66,6 @@ install)
 	remote "$(envs PY_MIRROR PYPI_MIRROR CADDYFILE VOLUME IMPORT_LINE CADDY_CONTAINER) bash -s" <<'REMOTE'
 set -euo pipefail
 id amadeus >/dev/null 2>&1 || useradd --system --home-dir /opt/amadeus --shell /sbin/nologin amadeus
-mkdir -p /var/lib/amadeus/logs && chown amadeus:amadeus /var/lib/amadeus/logs && chmod 700 /var/lib/amadeus/logs
 
 # Python 3.12 where the service user can read it (root's own copy is under /root).
 export UV_PYTHON_INSTALL_DIR=/opt/amadeus/python UV_PYTHON_INSTALL_MIRROR="$PY_MIRROR"
@@ -131,7 +130,7 @@ keys)
 	unset env_text
 	;;
 status)
-	remote 'systemctl is-active amadeus-agent; journalctl -u amadeus-agent -n 20 --no-pager -o cat; ls -1t /var/lib/amadeus/logs | head -3'
+	remote 'systemctl is-active amadeus-agent; journalctl -u amadeus-agent -n 20 --no-pager -o cat; ls -1t /var/lib/amadeus-agent/logs 2>/dev/null | head -3'
 	;;
 uninstall)
 	need_caddy
@@ -152,7 +151,7 @@ with open(path, "r+", encoding="utf-8") as handle:
 PY
 docker exec "$CADDY_CONTAINER" caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
 rm -rf "$VOLUME/amadeus"
-echo "removed (code in /opt/amadeus and logs in /var/lib/amadeus are kept)"
+echo "removed (code in /opt/amadeus and logs in /var/lib/amadeus-agent are kept)"
 REMOTE
 	;;
 *)

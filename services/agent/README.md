@@ -37,7 +37,7 @@ The session log also gets the web client's `client_turn` rows (its own T1, M1-5)
 
 ## Test machine (M1-5)
 
-`deploy/deploy.sh` puts the server and the web page on the shared test machine: the server as the systemd unit `amadeus-agent` on the Docker bridge (`172.18.0.1:3140`, one session at a time), the page and a WebSocket route under a random path behind the machine's existing Caddy (one `import` line in its Caddyfile, validated before reload). Dependencies come from a domestic PyPI mirror with the lock file's versions and hashes. Vendor keys go from the local 1Password CLI straight into `/dev/shm` (`deploy.sh keys`); after a reboot the service stays down until they are injected again. `deploy.sh uninstall` takes it all out. The address, the path and the machine's other names are not in this repository.
+`deploy/deploy.sh` puts the server and the web page on the shared test machine: the server as the systemd unit `amadeus-agent` on the Docker bridge (`172.18.0.1:3140`, one session at a time), the page and a WebSocket route under a random path behind the machine's existing Caddy (one `import` line in its Caddyfile, validated before reload). Dependencies come from a domestic PyPI mirror with the lock file's versions and hashes. Vendor keys go from the local 1Password CLI straight into `/dev/shm` (`deploy.sh keys`); after a reboot the service stays down until they are injected again. Session logs go to `/var/lib/amadeus-agent/logs` (a systemd state directory owned by the service user). `deploy.sh uninstall` takes it all out. The address, the path and the machine's other names are not in this repository.
 
 ## Persona eval (M1-4)
 

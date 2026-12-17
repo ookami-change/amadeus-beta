@@ -262,25 +262,30 @@ timeMode.addEventListener("change", () => {
 
 void boot();
 
+/** Loading messages; once the user has walked in, the conversation owns the status line. */
+function bootStatus(text: string): void {
+  if (talk === null && !enterBtn.disabled) status.textContent = text;
+}
+
 async function boot(): Promise<void> {
   try {
-    status.textContent = "正在下载 Live2D 运行库…";
+    bootStatus("正在下载 Live2D 运行库…");
     await startCubism(asset("live2d/live2dcubismcore.min.js"));
     // Imported only now: the Framework reads the Core global at module load.
     const { Live2DAvatar } = await import("./live2d/avatar");
-    status.textContent = "正在下载模型…";
+    bootStatus("正在下载模型…");
     avatar = await Live2DAvatar.load(gl, asset(MODEL.dir), MODEL.file, asset("live2d/shaders/"), (loaded, total) => {
-      status.textContent = `正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`;
+      bootStatus(`正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`);
     });
     lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
     license.textContent =
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
-    status.textContent = demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。";
+    bootStatus(demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
     clock(avatar);
     if (benchOn) bench = startBench(avatar);
   } catch (error) {
-    status.textContent = error instanceof Error ? error.message : "模型没有加载";
+    bootStatus(error instanceof Error ? error.message : "模型没有加载");
   }
 }
 
