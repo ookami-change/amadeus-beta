@@ -204,10 +204,21 @@ async def main_async(args: argparse.Namespace) -> None:
         history = json.loads(Path(args.history).read_text(encoding="utf-8"))
     config = TurnConfig(launch_ms=None if args.serial else args.launch_ms)
 
+    active = 0
+
     async def handler(ws: ServerConnection) -> None:
-        await session(
-            ws, vendors, system=system, history=history, config=config, log_dir=args.log_dir
-        )
+        nonlocal active
+        # A public test page must not let a leaked link run up the vendors' bills.
+        if args.max_sessions and active >= args.max_sessions:
+            await ws.close(1013, "busy")
+            return
+        active += 1
+        try:
+            await session(
+                ws, vendors, system=system, history=history, config=config, log_dir=args.log_dir
+            )
+        finally:
+            active -= 1
 
     async with serve(handler, args.host, args.port, max_size=1 << 20) as server:
         log.info("listening on %s:%s (%s)", args.host, args.port, "mock" if args.mock else "live")
@@ -226,6 +237,9 @@ def main() -> None:
     parser.add_argument("--launch-ms", type=float, default=400.0)
     parser.add_argument("--serial", action="store_true", help="no speculative launch (baseline)")
     parser.add_argument("--log-dir", type=Path, default=AGENT_ROOT / "logs")
+    parser.add_argument(
+        "--max-sessions", type=int, default=0, help="refuse more at once (close 1013); 0 = no cap"
+    )
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     asyncio.run(main_async(args))

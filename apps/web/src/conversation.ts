@@ -87,6 +87,10 @@ export class Conversation {
         window.clearTimeout(timer);
         reject(new Error(`连不上对话服务（${this.url}）`));
       };
+      ws.onclose = (event) => {
+        window.clearTimeout(timer);
+        reject(new Error(closeText(event)));
+      };
       ws.onopen = () => {
         this.send({ type: "hello", protocol: PROTOCOL_VERSION, client: "web", sample_rate: MIC_SAMPLE_RATE });
       };
@@ -105,7 +109,7 @@ export class Conversation {
     });
     ws.onclose = (event) => {
       window.clearInterval(this.pingTimer);
-      this.hooks.closed(event.reason || `连接断开（${event.code}）`);
+      this.hooks.closed(closeText(event));
     };
     ws.onerror = null;
     this.io.onMic = (frame) => {
@@ -219,6 +223,11 @@ export class Conversation {
     });
     this.hooks.t1(t1, turn);
   }
+}
+
+function closeText(event: CloseEvent): string {
+  if (event.code === 1013) return "她现在在和别人说话，过一会儿再来。";
+  return event.reason || `连接断开（${event.code}）`;
 }
 
 function round(value: number): number {

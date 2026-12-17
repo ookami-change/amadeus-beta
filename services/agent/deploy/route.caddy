@@ -1,0 +1,29 @@
+# Amadeus (M1-5): the conversation page and its WebSocket, under a random path.
+# Rendered and installed by services/agent/deploy/deploy.sh; the shared Caddyfile
+# only imports it. __HOST__, __SLUG__ and __SCRIPT_HASH__ are filled in there.
+@amadeus_agent {
+  path /amadeus/__SLUG__/agent
+  host __HOST__
+}
+handle @amadeus_agent {
+  reverse_proxy 172.18.0.1:3140
+}
+
+@amadeus_root path /amadeus/__SLUG__
+redir @amadeus_root /amadeus/__SLUG__/ 308
+
+@amadeus path /amadeus/__SLUG__/*
+handle @amadeus {
+  @amadeus_other_host not host __HOST__
+  redir @amadeus_other_host https://__HOST__{uri} 307
+  header X-Robots-Tag "noindex, nofollow"
+  header Cache-Control "no-cache"
+  header Permissions-Policy "microphone=(self)"
+  header Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' '__SCRIPT_HASH__'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss://__HOST__; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  uri strip_prefix /amadeus/__SLUG__
+  root * /config/amadeus/web
+  file_server
+}
+
+@amadeus_unknown path /amadeus /amadeus/*
+respond @amadeus_unknown 404

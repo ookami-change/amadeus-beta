@@ -18,10 +18,15 @@ const benchOn = import.meta.env.VITE_BENCH === "1" || params.has("bench");
 /** The old demo (a recorded line, no server) stays for the bench and for `?demo`. */
 const demoOn = benchOn || params.has("demo");
 const debugOn = demoOn || params.has("debug");
-/** `?agent=wss://…`; by default the agent on this host, port 8765 (or /agent behind HTTPS). */
+/**
+ * `?agent=wss://…`. By default: behind HTTPS, `agent` next to the page (the proxy forwards it);
+ * on plain HTTP (local development), port 8765 on this host.
+ */
 const AGENT_URL =
   params.get("agent") ??
-  (location.protocol === "https:" ? `wss://${location.host}/agent` : `ws://${location.hostname || "127.0.0.1"}:8765`);
+  (location.protocol === "https:"
+    ? `wss://${location.host}${new URL("agent", new URL(import.meta.env.BASE_URL, location.href)).pathname}`
+    : `ws://${location.hostname || "127.0.0.1"}:8765`);
 
 /**
  * Sample model for development; Claude's own model replaces it. See public/models/SOURCE.md.

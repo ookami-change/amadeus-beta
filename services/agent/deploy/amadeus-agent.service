@@ -1,0 +1,27 @@
+# The conversation server on the test machine (M1-5). Installed by deploy.sh.
+# Vendor keys live only in /dev/shm (deploy.sh keys): after a reboot the service
+# will not start until they are injected again, which is intended.
+[Unit]
+Description=Amadeus conversation server
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=amadeus
+Group=amadeus
+WorkingDirectory=/opt/amadeus/agent
+EnvironmentFile=/dev/shm/amadeus-agent.env
+Environment=PYTHONPATH=/opt/amadeus/agent/src
+# 172.18.0.1 is the Docker bridge the shared Caddy reaches host services on.
+ExecStart=/opt/amadeus/agent/.venv/bin/python -m agent.server --host 172.18.0.1 --port 3140 --max-sessions 1 --log-dir /var/lib/amadeus/logs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/amadeus/logs
+MemoryMax=800M
+
+[Install]
+WantedBy=multi-user.target
