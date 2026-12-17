@@ -21,7 +21,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from agent.persona import display, sentences, speakable, violations
+from agent.persona import ALLOWED_TAGS, display, sentences, speakable, violations
 from agent.server import PERSONA
 from agent.settings import Settings, load_dotenv
 from agent.vendors.llm_qwen import QwenLLM, http_client
@@ -64,11 +64,15 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
 
     async def one(case: dict[str, Any]) -> dict[str, Any]:
         async with gate:
-            try:
-                raw, first_ms, total_ms = await reply(llm, system, case["user"])
-                error = None
-            except Exception as exc:  # recorded, the run goes on
-                raw, first_ms, total_ms, error = "", 0.0, 0.0, str(exc)[:300]
+            error: str | None = None
+            for attempt in range(2):  # one retry: a dropped connection is not a persona result
+                try:
+                    raw, first_ms, total_ms = await reply(llm, system, case["user"])
+                    error = None
+                    break
+                except Exception as exc:  # recorded, the run goes on
+                    raw, first_ms, total_ms, error = "", 0.0, 0.0, str(exc)[:300]
+                    await asyncio.sleep(1.0 + attempt)
         spoken = speakable(raw)
         return {
             **case,
@@ -87,6 +91,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         if http is not None:
             await http.aclose()
     clean = [row for row in rows if not row["violations"]]
+    # Run-level habits a single reply cannot show: a tic in every other line reads as a bot.
+    tagged = sum(1 for row in rows if any(tag in row["raw"].lower() for tag in ALLOWED_TAGS))
+    forget = sum(1 for row in rows if "忘掉吧" in row["raw"])
+    recalled = sum(1 for row in rows if "我记得" in row["raw"] or "上次" in row["raw"])
     short = [row for row in rows if not row["explain"]]
     return {
         "run": args.run,
@@ -95,6 +103,9 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         "cases": len(rows),
         "passed_checks": len(clean),
         "non_explain_over_3": sum(1 for row in short if row["sentences"] > 3),
+        "tagged": tagged,
+        "forget_line": forget,
+        "claimed_memory": recalled,
         "rows": rows,
     }
 
@@ -106,6 +117,10 @@ def markdown(result: dict[str, Any]) -> str:
         f"模型 `{result['model']}`，人设 {result['persona_chars']} 字。"
         f"30 条里 {result['passed_checks']} 条没有违规；非讲解类超过 3 句的 "
         f"{result['non_explain_over_3']} 条。",
+        "",
+        f"整轮：带声音记号的 {result['tagged']} 条（目标 ≤ 3），"
+        f"「忘掉吧」{result['forget_line']} 条（目标 ≤ 1），"
+        f"声称记得以前的事 {result['claimed_memory']} 条（没有记忆时应为 0）。",
         "",
         "| 编号 | 类别 | 用户 | 她 | 句数 | 违规 |",
         "|---|---|---|---|---|---|",
@@ -148,7 +163,9 @@ def main() -> None:
     page.write_text(review_page(result, args.seed), encoding="utf-8")
     print(
         f"{result['passed_checks']}/{result['cases']} passed the checks; "
-        f"non-explain over 3 sentences: {result['non_explain_over_3']}",
+        f"non-explain over 3 sentences: {result['non_explain_over_3']}; "
+        f"tagged {result['tagged']}, forget line {result['forget_line']}, "
+        f"claimed memory {result['claimed_memory']}",
         file=sys.stderr,
     )
     print(page)

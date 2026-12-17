@@ -19,15 +19,18 @@ display:flex;gap:12px;justify-content:center;align-items:center}
 <h1>__TITLE__</h1>
 <p class="note">每条是店长说的一句话和她的回答，顺序已打乱。只凭感觉判断「像不像她」：
 克劳德话少、较真、克制，被夸会别扭，不顺着说，没把握就说没把握。不像的可以写一句为什么。
-结果自动存在这个浏览器里，评完点「导出」把文件发给架构师。目标：30 条里像她 ≥ 24。</p>
+结果会存在这个浏览器里（打开方式不允许存储时只在本页有效，别刷新）。评完点「导出结果」，把下载的文件或页面底部出现的文字发给架构师。目标：30 条里像她 ≥ 24。</p>
 <div id="list"></div>
+<textarea id="out" hidden rows="8" style="width:100%;font:12px ui-monospace,monospace"></textarea>
 <div id="bar"><span id="count"></span><button id="export">导出结果</button></div>
 <script>
 const DATA = __DATA__;
 const KEY = "persona-review-" + DATA.run;
-const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+// Some viewers (sandboxed previews, file:// in strict modes) refuse storage: keep it in memory then.
+const store = (() => { try { const s = window.localStorage; s.getItem(KEY); return s; } catch { return null; } })();
+const saved = JSON.parse(store?.getItem(KEY) || "{}");
 const list = document.getElementById("list");
-function save(){localStorage.setItem(KEY, JSON.stringify(saved)); count();}
+function save(){ try { store?.setItem(KEY, JSON.stringify(saved)); } catch {} count(); }
 function count(){
   const v = Object.values(saved);
   const yes = v.filter(x => x.verdict === "yes").length, done = v.filter(x => x.verdict).length;
@@ -53,6 +56,8 @@ document.getElementById("export").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([body], {type: "application/json"}));
   a.download = `persona-review-${DATA.run}.json`; a.click();
+  // Downloads can be blocked too; the same text is shown to copy.
+  const out = document.getElementById("out"); out.hidden = false; out.value = body; out.select();
 };
 count();
 </script></body></html>

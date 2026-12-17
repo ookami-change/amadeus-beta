@@ -54,7 +54,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
 from agent import protocol as p
-from agent.persona import speakable
+from agent.persona import TagRation, speakable
 from agent.streams import Channel
 from agent.text import (
     ClauseBuffer,
@@ -241,6 +241,7 @@ class Engine:
         """The last interrupted utterance: a playback report may still correct its history."""
         self._tasks: set[asyncio.Task[None]] = set()
         self.reports: list[p.TurnReport] = []
+        self.tags = TagRation()
 
     # ---- clock and lifecycle ----
 
@@ -465,6 +466,11 @@ class Engine:
                     voice, _how = await self.voices.take()
                     att.voice_wait_ms = self.now_ms() - asked
                     reader = asyncio.create_task(self._read_voice(att, voice.events))
+                # Rationed only once the reply is being spoken, so a cancelled speculation
+                # does not use up her one sigh.
+                clause = self.tags.clause(att, clause)
+                if not clause:
+                    return
                 att.spoke = True
                 att.clauses.append(clause)
                 await self._emit(att, clause)

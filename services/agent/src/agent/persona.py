@@ -55,6 +55,39 @@ def speakable(text: str) -> str:
     return out.strip()
 
 
+_TAG = re.compile(r"\((?:sighs|breath)\)\s*", re.IGNORECASE)
+
+
+class TagRation:
+    """At most one voice tag every ``every`` replies of a conversation.
+
+    The first real run of the eval (2026-12-17) had a sigh or a breath on 14 of 30
+    replies, and 8 after the prompt said "rarely". A tic on every other line is
+    what makes her sound scripted, so the engine enforces the rate.
+    """
+
+    def __init__(self, every: int = 5) -> None:
+        self.every = every
+        self._replies = 0
+        self._last = -every
+        self._current: object | None = None
+        self._tagged = False
+
+    def clause(self, reply: object, text: str) -> str:
+        """``text`` as it may be spoken in ``reply`` (any object that identifies the reply)."""
+        if reply is not self._current:
+            self._current = reply
+            self._replies += 1
+            self._tagged = False
+        if not _TAG.search(text):
+            return text
+        if self._tagged or self._replies - self._last < self.every:
+            return _TAG.sub("", text).strip()
+        self._tagged = True
+        self._last = self._replies
+        return text
+
+
 def display(text: str) -> str:
     """Subtitle text: the voice tags are for the synthesizer, not for reading."""
     for tag in ALLOWED_TAGS:
@@ -82,8 +115,9 @@ def sentences(text: str) -> int:
 def violations(reply: str, *, explain: bool = False) -> list[str]:
     """Rule breaks in a raw model reply (before ``speakable``). Empty means it passes."""
     found: list[str] = []
-    if _BULLET.search(reply) or "\n" in reply.strip():
-        found.append("分点或换行")
+    # Line breaks alone are harmless: speakable() joins them before synthesis.
+    if _BULLET.search(reply):
+        found.append("分点")
     for phrase in BANNED:
         if phrase in reply:
             found.append(f"禁用语「{phrase}」")

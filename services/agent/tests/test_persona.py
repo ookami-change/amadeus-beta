@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from agent.persona import display, sentences, speakable, violations
+from agent.persona import TagRation, display, sentences, speakable, violations
 from agent.server import PERSONA
 
 
@@ -32,6 +32,22 @@ class Speakable(unittest.TestCase):
         self.assertEqual(display("(sighs)好吧。"), "好吧。")
 
 
+class Ration(unittest.TestCase):
+    def test_one_tag_every_five_replies(self) -> None:
+        ration = TagRation(every=5)
+        kept = []
+        for reply in range(12):
+            first = ration.clause(reply, "(breath)好。")
+            second = ration.clause(reply, "(sighs)算了。")
+            kept.append((first, second))
+        self.assertEqual(kept[0], ("(breath)好。", "算了。"))  # one per reply
+        self.assertEqual(kept[1], ("好。", "算了。"))
+        self.assertEqual([i for i, (a, _) in enumerate(kept) if a.startswith("(")], [0, 5, 10])
+
+    def test_untagged_text_passes(self) -> None:
+        self.assertEqual(TagRation().clause(1, "嗯。"), "嗯。")
+
+
 class Checks(unittest.TestCase):
     def test_counts_sentences(self) -> None:
         self.assertEqual(sentences("嗯。"), 1)
@@ -47,7 +63,8 @@ class Checks(unittest.TestCase):
         self.assertIn("禁用语「首先」", violations("首先，烧水。"))
         self.assertTrue(any("句" in v for v in violations("一。二。三。四。")))
         self.assertEqual(violations("一。二。三。四。", explain=True), [])
-        self.assertIn("分点或换行", violations("要这样：\n- 烧水\n- 磨豆"))
+        self.assertIn("分点", violations("要这样：\n- 烧水\n- 磨豆"))
+        self.assertEqual(violations("嗯……不会。\n\n这种安静，我挺喜欢的。"), [])
         self.assertIn("感叹号连用", violations("好的！！"))
         self.assertTrue(any("旁白" in v for v in violations("（笑）嗯。")))
         self.assertTrue(any("声音记号" in v for v in violations("(sighs)嗯。(breath)好。")))
