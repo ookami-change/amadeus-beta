@@ -158,7 +158,7 @@ async function enter(): Promise<void> {
   try {
     io = new VoiceIO(audioContext);
     await io.start();
-    lips = new LipSync(io.analyser, { playing: () => io?.playing() ?? false, time: () => 0 });
+    lips = new LipSync(io.analyser, { playing: () => io?.playing() ?? false, time: () => audioContext.currentTime });
     status.textContent = "正在连接…";
     talk = new Conversation(AGENT_URL, io, {
       state: (state) => {
@@ -317,9 +317,9 @@ function clock(model: Live2DAvatar): void {
     const delta = perf.tick(now);
     bench?.frame(now);
     const pose = neutralPose();
-    idle.update(pose, delta);
+    const audioTime = lips.update(pose);
+    idle.update(pose, delta, audioTime);
     gaze.update(pose, delta);
-    lips.update(pose, delta);
     mouthLabel.textContent = lips.readout;
     model.apply(pose, delta);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
