@@ -160,9 +160,9 @@ function clock(model: Live2DAvatar): void {
     const delta = perf.tick(now);
     bench?.frame(now);
     const pose = neutralPose();
-    idle.update(pose, delta);
+    lips.update(pose);
+    idle.update(pose, delta, lineAudio.paused || lineAudio.seeking ? undefined : lineAudio.currentTime);
     gaze.update(pose, delta);
-    lips.update(pose, delta);
     mouthLabel.textContent = lips.readout;
     model.apply(pose, delta);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

@@ -34,26 +34,70 @@ function aperture(layer) {
   const cy = sy/n + slope*(cx - sx/n);
   const x0 = Math.round(cx - size/2), y0 = Math.round(cy - size/2);
   const cos = 1 / Math.hypot(1, slope);
+  const samples = 6;
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let count = 0, r = 0, g = 0, b = 0;
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-      const dx = x0 + x + (i + 0.5)/4 - cx, dy = y0 + y + (j + 0.5)/4 - cy;
+    for (let j = 0; j < samples; j++) for (let i = 0; i < samples; i++) {
+      const dx = x0 + x + (i + 0.5)/samples - cx, dy = y0 + y + (j + 0.5)/samples - cy;
       const u = cos*(dx + dy*slope)/(span * 0.49);
       const v = cos*(dy - dx*slope)/span;
       const arc = 1 - u*u;
       if (arc <= 0) continue;
-      const top = -0.05*arc, bottom = 0.32*arc;
+      // Keep some height near each corner so the fitted lips don't pinch
+      // into a triangle. A shallow dip breaks up the straight upper edge.
+      const top = -0.094*arc + 0.016*Math.exp(-19*u*u);
+      const bottom = 0.306*arc**0.84;
       if (v < top || v > bottom) continue;
-      const edge = Math.min(v - top, bottom - v);
-      const color = edge < 0.022 ? [85, 45, 49]
-        : v < top + 0.052*arc ? [254, 235, 221]
-        : v > 0.145 + 0.13*u*u ? [227, 132, 135] : [133, 56, 69];
+      const depth = (v - top) / (bottom - top);
+      const light = arc * depth;
+      const tongue = v - (0.114 + 0.165*(u - 0.045)**2);
+      const shine = Math.exp(-32*tongue) * arc;
+      const color = v - top < 0.022 || bottom - v < 0.017 ? [86, 45, 53]
+        : v - top < 0.022 + 0.049*(1 - 1.55*u*u) ? [255, 231 + 13*arc, 223 + 12*arc]
+        : tongue > 0 ? [199 + 34*arc + 12*shine, 88 + 38*arc + 31*shine, 105 + 32*arc + 22*shine]
+        : [102 + 103*light, 37 + 50*light, 57 + 48*light];
       r += color[0]; g += color[1]; b += color[2]; count++;
     }
-    if (count) pixels.set([r/count, g/count, b/count, 255*count/16], (y*size + x)*4);
+    if (count) pixels.set([r/count, g/count, b/count, 255*count/(samples*samples)], (y*size + x)*4);
   }
   return { name: "mouth", left: layer.left + x0, top: layer.top + y0,
     imageData: { width: size, height: size, data: pixels } };
+}
+
+// Double the coordinate grid before fitting small facial features. The
+// binder emits lip ribbons and mesh spacing in pixels. Only resample flat
+// raster guides, with premultiplied filtering around transparent edges.
+function doubleRaster(image) {
+  const { width, height, data } = image;
+  const out = new Uint8ClampedArray(data.length * 4);
+  for (let y = 0; y < height * 2; y++) for (let x = 0; x < width * 2; x++) {
+    const x0 = x >> 1, y0 = y >> 1;
+    const x1 = Math.min(width-1, Math.max(0, x0 + (x % 2 ? 1 : -1)));
+    const y1 = Math.min(height-1, Math.max(0, y0 + (y % 2 ? 1 : -1)));
+    const a = (y0*width+x0)*4, b = (y0*width+x1)*4;
+    const c = (y1*width+x0)*4, d = (y1*width+x1)*4;
+    const i = (y*width*2+x)*4;
+    const wa = 9*data[a+3], wb = 3*data[b+3], wc = 3*data[c+3], wd = data[d+3];
+    const alpha = wa + wb + wc + wd;
+    if (!alpha) continue;
+    out[i+3] = alpha / 16;
+    for (let k = 0; k < 3; k++)
+      out[i+k] = (wa*data[a+k] + wb*data[b+k] + wc*data[c+k] + wd*data[d+k]) / alpha;
+  }
+  return { width: width * 2, height: height * 2, data: out };
+}
+
+function doubleGuide(psd) {
+  const layers = psd.children.flatMap(l => l.mask ? [l, l.mask] : [l]);
+  if (Math.max(psd.width, psd.height) > 1600 || layers.some(l => !l.imageData) ||
+      layers.reduce((sum,l) => sum + l.imageData.data.length, 0) > 80_000_000)
+    throw Error("Only small, cropped raster guides support double resolution.");
+  psd.width *= 2;
+  psd.height *= 2;
+  for (const l of layers) {
+    l.imageData = doubleRaster(l.imageData);
+    for (const k of ["left","right","top","bottom"]) l[k] *= 2;
+  }
 }
 
 const psd = readPsd(readFileSync(process.argv[2]),
@@ -62,6 +106,7 @@ const parts = psd.children.filter(l => /mouth|lip|tooth|teeth|tongue|嘴|唇|口
 if (psd.children.some(l => l.children) || parts.length !== 1 || parts[0].name !== "mouth" ||
     !parts[0].imageData || parts[0].hidden || parts[0].clipping)
   throw Error("Only flat PSDs with one visible 'mouth' layer are supported.");
+if (process.argv.includes("--double-resolution")) doubleGuide(psd);
 psd.children[psd.children.indexOf(parts[0])] = aperture(parts[0]);
 // The head-only See-through preset stores both eyes in the same layer.
 // Separate the two islands across the low-opacity gap to avoid ambiguous eyelid ownership.
@@ -89,4 +134,51 @@ function paired(layer) {
   });
 }
 if (process.argv.includes("--split-eyes")) psd.children = psd.children.flatMap(paired);
+
+// Some raster exports put a grey lid fold and opaque skin on the moving
+// lash. Keep the ink and its antialiasing, leaving the lower lash alone.
+function trimFold(layer) {
+  const { width, height, data } = layer.imageData;
+  const mask = layer.mask?.imageData;
+  if (!mask || layer.mask.disabled || mask.width !== width || mask.height !== height ||
+      layer.mask.left !== layer.left || layer.mask.top !== layer.top)
+    throw Error("Lash cleanup requires aligned masks");
+  const edge = new Int32Array(width).fill(height);
+  const length = new Int32Array(width);
+  const run = new Int32Array(width);
+  let first = width, last = 0, top = height, bottom = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const x = i/4 % width, y = Math.floor(i/4 / width);
+    if (data[i+3] < 128 || mask.data[i] < 128 || data[i] > 54) {
+      run[x] = 0;
+      continue;
+    }
+    first = Math.min(first, x); last = Math.max(last, x);
+    top = Math.min(top, y); bottom = Math.max(bottom, y);
+    // The crease may itself be black. Follow the thickest continuous
+    // stroke, rather than the first dark pixel in the column.
+    if (++run[x] > length[x]) {
+      length[x] = run[x];
+      edge[x] = y - run[x] + 1;
+    }
+  }
+  const span = last - first + 1;
+  if (span < 70 || bottom - top < 15) return false;
+  const feather = Math.max(2, span * 0.023);
+  for (let x = 0; x < width; x++) {
+    let start = Math.min(edge[x-1] ?? height, edge[x], edge[x+1] ?? height);
+    if (start > top + (bottom - top)*0.7) start = Math.floor(top + (bottom - top)*0.38);
+    for (let y = 0; y < start; y++) {
+      const i = (y*width + x)*4;
+      const alpha = Math.max(0, 1 - (start - y) / feather);
+      mask.data[i] = mask.data[i+1] = mask.data[i+2] = mask.data[i] * alpha;
+    }
+  }
+  return true;
+}
+if (process.argv.includes("--clean-lashes")) {
+  const lashes = psd.children.filter(l => /^eyelash-[lr]$/.test(l.name));
+  if (lashes.length !== 2 || !lashes.every(trimFold))
+    throw Error("Expected two high-resolution dark lash layers. Omit --clean-lashes.");
+}
 writeFileSync(process.argv[3], writePsdBuffer(psd), { flag: "wx", mode: 0o600 });

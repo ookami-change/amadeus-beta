@@ -71,16 +71,24 @@ try {
   }, { name: entry, custom: !!model });
   if (failures.length) throw Error(failures.join("\n"));
   const dir = await mkdtemp(join(resolve(out), "cubism-"));
-  if (model) await playerPage(browser, assets, wav, dir);
+  if (model) await playerPage(browser, assets, wav, dir, report.focus);
   const copyright = model ? "Amadeus · 本地绑定测试" : "This content uses sample data owned and copyrighted by Live2D Inc.";
   const json = JSON.stringify({ copyright, wavHash, sdk: version, chrome: browser.version(), ...report }, null, 2);
   await writeFile(join(dir, "report.json"), json + "\n");
-  const labels = { neutral: "中立", mouth: "张嘴", blink: "闭眼", gaze: "视线", yaw: "转头", speech: "语音口型" };
+  await writeFile(join(dir, "report.md"), [
+    "# Cubism 姿势与播放检查", "", copyright, "",
+    "| 通道 | 变化像素 | 复位偏差像素 |", "|---|---:|---:|",
+    ...report.checks.map(c => `| ${c.channel} | ${c.changedPixels} | ${c.returnPixels} |`),
+    `| 独立语音帧 | ${report.audio.changedPixels} | ${report.audio.returnPixels} |`,
+    `| 播放轨迹 | ${report.playback.trackPixels} | ${report.playback.finalPixels} |`, "",
+    "播放轨迹对比元音总权重峰值帧与结束帧。像素变化只能验证通道响应，表情需人工复看。", "",
+  ].join("\n"));
+  const labels = { face: "上排为眨眼过程（0、46、115、190、250 ms） · 下排为 A、I、U、E、O", neutral: "中立", mouth: "张嘴", blink: "闭眼", gaze: "视线", yaw: "转头", speech: "语音口型" };
   let cards = "";
   for (const [key, image] of Object.entries(stills)) {
     if (!Object.hasOwn(labels, key)) throw Error("Unexpected frame");
     await writeFile(join(dir, key + ".png"), Buffer.from(image.split(",")[1], "base64"));
-    cards += `<figure><a href="${key}.png"><img src="${key}.png" alt="${labels[key]}"></a>
+    cards += `<figure class="${key}"><a href="${key}.png"><img src="${key}.png" alt="${labels[key]}"></a>
       <figcaption>${labels[key]}</figcaption></figure>`;
   }
   await writeFile(join(dir, "index.html"), `<!doctype html><html lang="zh"><meta charset="utf-8">
@@ -88,9 +96,9 @@ try {
     <style>body{background:#eeeae4;color:#342f2b;max-width:1300px;margin:4vh auto;padding:16px;font:16px system-ui}
     main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
     figure{margin:0;padding:12px;background:#fff;border-radius:12px;text-align:center}
-    img{width:100%}figcaption{padding:10px}a{color:#80513c}</style>
+    .face{grid-column:1/-1;order:-1}img{width:100%}figcaption{padding:10px}a{color:#80513c}</style>
     <h1>${copyright}</h1><p>${report.passed ? "像素检查通过" : "有项目未通过，请复核"} · 点击画面查看原图
-    ${model ? '<a href="player.html">播放本地模型</a>' : ""} · <a href="report.json">检查记录</a></p><main>${cards}</main></html>`);
+    ${model ? '<a href="player.html">播放本地模型</a>' : ""} · <a href="report.md">测量表</a> · <a href="report.json">检查记录</a></p><main>${cards}</main></html>`);
   console.log(dir, json);
   if (!report.passed) throw Error("Pose or speech check failed. See " + dir);
 } finally {

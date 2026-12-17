@@ -114,6 +114,10 @@ def bind(args: argparse.Namespace) -> None:
     export = work / "avatar.psd"
     if args.guide_mouth:
         flags = ["--split-eyes"] if args.split_eyes else []
+        if args.double_resolution:
+            flags.append("--double-resolution")
+        if args.clean_lashes:
+            flags.append("--clean-lashes")
         subprocess.run(
             [*LOW, "node", "scripts/mouth-guide.cjs", source, export, *flags],
             cwd=WEB,
@@ -174,6 +178,8 @@ def bind(args: argparse.Namespace) -> None:
         "bindingInputSha256": sha(export),
         "syntheticMouth": args.guide_mouth,
         "splitEyes": args.split_eyes,
+        "cleanLashes": args.clean_lashes,
+        "doubleResolution": args.double_resolution,
         "meshSpacing": args.mesh,
         "generator": summary["generator"],
         "summary": summary["summary"],
@@ -210,11 +216,24 @@ def main() -> None:
         action="store_true",
         help="Separate paired eye artwork on a guide rig",
     )
+    parser.add_argument(
+        "--clean-lashes",
+        action="store_true",
+        help="Trim the attached grey fold on high-resolution dark lash guides",
+    )
+    parser.add_argument(
+        "--double-resolution",
+        action="store_true",
+        help="Double the fitting grid on small cropped raster guides",
+    )
     parser.add_argument("--mesh", type=int, default=64, choices=[48, 64])
     parser.add_argument("--wav", type=Path, default=WEB / "public/audio/sample.wav")
     args = parser.parse_args()
-    if args.setup == bool(args.psd) or (args.split_eyes and not args.guide_mouth):
-        parser.error("Choose --setup or one PSD. --split-eyes requires --guide-mouth")
+    if args.setup == bool(args.psd) or (
+        (args.split_eyes or args.clean_lashes or args.double_resolution)
+        and not args.guide_mouth
+    ):
+        parser.error("Choose --setup or one PSD. Guide options require --guide-mouth")
     if platform.system() != "Darwin" or platform.machine() != "arm64":
         parser.error("This runner requires Apple Silicon macOS")
     if ROOT.is_relative_to(REPO) or any(c in str(ROOT) for c in '"\\\n'):

@@ -1,4 +1,5 @@
-import { VOWELS, type Pose, type Vowel } from "./pose";
+import { type Pose, type Vowel, clamp } from "./pose";
+import { SpeechEnvelope, weightedVowels } from "./facial";
 import { estimateVowel } from "./vowel";
 
 export interface VisemeKey {
@@ -12,7 +13,7 @@ export interface VisemeKey {
  * Mouth shapes follow the audio element's clock, not Date.now().
  */
 export class LipSync {
-  private readonly weights: Record<Vowel, number> = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
+  private readonly envelope = new SpeechEnvelope();
   private readonly time = new Float32Array(1024);
   private timeline: VisemeKey[] = [];
   mode: "audio" | "timestamp" = "audio";
@@ -29,16 +30,14 @@ export class LipSync {
     this.timeline = [...keys].sort((a, b) => a.t - b.t);
   }
 
-  update(pose: Pose, delta: number): void {
-    const playing = !this.audio.paused && !this.audio.ended;
-    if (!playing) this.readout = "—";
-    const targets = playing ? this.targets() : blank();
-    for (const vowel of VOWELS) {
-      const tau = targets[vowel] > this.weights[vowel] ? 0.04 : 0.09;
-      const gain = 1 - Math.exp(-delta / tau);
-      this.weights[vowel] += (targets[vowel] - this.weights[vowel]) * gain;
-      pose.vowels[vowel] = this.weights[vowel];
+  update(pose: Pose): void {
+    if (this.audio.paused || this.audio.ended || this.audio.seeking) {
+      this.readout = "—";
+      this.envelope.reset();
+      Object.assign(pose.vowels, blank());
+      return;
     }
+    this.envelope.sample(this.audio.currentTime, this.targets(), pose.vowels);
   }
 
   private targets(): Record<Vowel, number> {
@@ -49,15 +48,8 @@ export class LipSync {
   private audioTargets(): Record<Vowel, number> {
     this.analyser.getFloatTimeDomainData(this.time);
     const estimate = estimateVowel(this.time, this.analyser.context.sampleRate);
-    const result = blank();
-    if (!estimate.top) {
-      this.readout = "音频 —";
-      return result;
-    }
-    // Weights sum to 1; scaled by loudness they also say how open the mouth is.
-    for (const vowel of VOWELS) result[vowel] = estimate.weights[vowel] * estimate.level;
-    this.readout = `音频 ${estimate.top} ${estimate.level.toFixed(2)}`;
-    return result;
+    this.readout = estimate.top ? `音频 ${estimate.top} ${estimate.level.toFixed(2)}` : "音频 —";
+    return weightedVowels(estimate);
   }
 
   private timestampTargets(time: number): Record<Vowel, number> {
@@ -79,8 +71,4 @@ export class LipSync {
 
 function blank(): Record<Vowel, number> {
   return { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }

@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build } from "vite";
 
-export async function playerPage(browser, assets, wav, dir) {
+export async function playerPage(browser, assets, wav, dir, focus) {
   const result = await build({
     logLevel: "error", envFile: false,
     build: {
@@ -30,8 +30,10 @@ export async function playerPage(browser, assets, wav, dir) {
     footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:15px;padding:10px}
     button{border:0;background:#45352d;color:white;padding:10px 18px;border-radius:18px}
     input{accent-color:#934227;vertical-align:middle}output{display:block;margin:.7rem}</style>
-    <canvas width="960" height="960"></canvas><output>正在加载本地模型…</output>
-    <footer><button>暂停动作</button><label>放大 <input type="range" min="1.95" max="5" step=".05" value="1.95"></label>
+    <canvas width="960" height="960" data-focus='${JSON.stringify(focus ?? null)}'></canvas><output>正在加载本地模型…</output>
+    <footer><button id="pause">暂停动作</button><button id="blink">慢放眨眼</button>
+    <button id="focus">面部特写</button><label>放大 <input type="range" min="1.95" max="14" step=".01" value="1.95"></label>
+    <label><input type="checkbox" id="slow">语音半速</label>
     <audio controls muted></audio></footer><small>Amadeus · 本机试绑 · 仅供内部预览</small>
     <script>const files=${JSON.stringify(files)};
       window.fetch = async path => {
@@ -49,6 +51,13 @@ export async function playerPage(browser, assets, wav, dir) {
   try {
     await page.goto(pathToFileURL(file).href);
     await page.waitForSelector("canvas[data-mouth]", { timeout: 12000 });
+    if (focus) {
+      await page.click("#focus");
+      await page.waitForFunction(() => document.querySelector("canvas").dataset.focused === "true");
+      await page.click("#blink");
+      await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) < 0.04);
+      await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) > 0.98);
+    }
     await page.evaluate(async () => {
       const audio = document.querySelector("audio");
       if (!audio.paused || !audio.muted) throw Error("Unexpected audio state");
