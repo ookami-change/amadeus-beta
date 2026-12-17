@@ -1,7 +1,7 @@
-"""M1-4 persona eval: the 30 lines in ``evals/persona/cases.json`` through the fast brain.
+"""M1-4 persona eval: the lines in ``evals/persona/cases.json`` through the fast brain.
 
     pnpm persona --mock                                        # no keys, checks the plumbing
-    op run --env-file=.env.tpl -- pnpm persona                 # qwen3.8-flash, about 30 calls
+    op run --env-file=.env.tpl -- pnpm persona                 # qwen3.8-flash, one call per line
 
 Writes ``evals/persona/results/<run>.json`` and ``.md`` (replies plus the
 automatic checks) and ``evals/persona/review/<run>.html``, a blind review page
@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from agent.persona import ALLOWED_TAGS, display, sentences, speakable, violations
-from agent.server import PERSONA
+from agent.server import DEFAULT_PERSONA, persona_path
 from agent.settings import Settings, load_dotenv
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockLLM
@@ -46,7 +46,7 @@ async def reply(llm: LLM, system: str, user: str) -> tuple[str, float, float]:
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:
     cases = json.loads((EVAL / "cases.json").read_text(encoding="utf-8"))["cases"]
-    system = PERSONA.read_text(encoding="utf-8")
+    system = persona_path(args.persona).read_text(encoding="utf-8")
     http = None
     llm: LLM
     if args.mock:
@@ -99,6 +99,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     return {
         "run": args.run,
         "model": model,
+        "persona": args.persona,
         "persona_chars": len(system),
         "cases": len(rows),
         "passed_checks": len(clean),
@@ -114,8 +115,8 @@ def markdown(result: dict[str, Any]) -> str:
     lines = [
         f"# 人设 v1 自动检查：{result['run']}",
         "",
-        f"模型 `{result['model']}`，人设 {result['persona_chars']} 字。"
-        f"30 条里 {result['passed_checks']} 条没有违规；非讲解类超过 3 句的 "
+        f"模型 `{result['model']}`，人设 `{result['persona']}` {result['persona_chars']} 字。"
+        f"{result['cases']} 条里 {result['passed_checks']} 条没有违规；非讲解类超过 3 句的 "
         f"{result['non_explain_over_3']} 条。",
         "",
         f"整轮：带声音记号的 {result['tagged']} 条（目标 ≤ 3），"
@@ -138,7 +139,7 @@ def review_page(result: dict[str, Any], seed: int) -> str:
     items = [{"id": row["id"], "user": row["user"], "her": row["spoken"]} for row in result["rows"]]
     random.Random(seed).shuffle(items)
     data = json.dumps({"run": result["run"], "items": items}, ensure_ascii=False)
-    title = html.escape(f"克劳德人设 v1 盲评 · {result['run']}")
+    title = html.escape(f"人设盲评 · {result['persona']} · {result['run']}")
     template = (EVAL / "review_template.html").read_text(encoding="utf-8")
     return template.replace("__TITLE__", title).replace("__DATA__", data.replace("</", "<\\/"))
 
@@ -147,9 +148,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="M1-4 persona eval")
     parser.add_argument("--mock", action="store_true", help="no vendor calls")
     parser.add_argument("--parallel", type=int, default=4)
-    parser.add_argument("--run", default=time.strftime("v1-%Y%m%d-%H%M"))
+    parser.add_argument("--persona", default=DEFAULT_PERSONA, help="prompts/personas/<name>.md")
+    parser.add_argument("--run", help="default: <persona>-<yyyymmdd-hhmm>")
     parser.add_argument("--seed", type=int, default=17)
     args = parser.parse_args()
+    args.run = args.run or time.strftime(f"{args.persona}-%Y%m%d-%H%M")
     result = asyncio.run(run(args))
     out = EVAL / "results"
     out.mkdir(parents=True, exist_ok=True)

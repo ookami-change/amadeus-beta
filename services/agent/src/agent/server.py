@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import json
 import logging
+import os
 import time
 import uuid
 from collections.abc import Callable
@@ -37,7 +38,19 @@ from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
 
-PERSONA = AGENT_ROOT / "src" / "agent" / "prompts" / "persona.md"
+PERSONAS = AGENT_ROOT / "src" / "agent" / "prompts" / "personas"
+# xiaoman (2026-12-17) matches the Live2D model; kelaode is persona v1, the maid.
+DEFAULT_PERSONA = "xiaoman"
+
+
+def persona_path(name: str) -> Path:
+    path = PERSONAS / f"{name}.md"
+    if not path.is_file():
+        known = ", ".join(sorted(p.stem for p in PERSONAS.glob("*.md")))
+        raise SystemExit(f"unknown persona {name!r} (have: {known})")
+    return path
+
+
 log = logging.getLogger("agent")
 
 
@@ -198,7 +211,8 @@ async def main_async(args: argparse.Namespace) -> None:
             )
     vendors = Vendors(settings, mock=args.mock)
     await vendors.warm()
-    system = PERSONA.read_text(encoding="utf-8")
+    system = persona_path(args.persona).read_text(encoding="utf-8")
+    log.info("persona %s", args.persona)
     history: list[dict[str, str]] = []
     if args.history:
         history = json.loads(Path(args.history).read_text(encoding="utf-8"))
@@ -231,6 +245,11 @@ async def main_async(args: argparse.Namespace) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Amadeus conversation server")
     parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument(
+        "--persona",
+        default=os.environ.get("AGENT_PERSONA") or DEFAULT_PERSONA,
+        help="prompts/personas/<name>.md (env AGENT_PERSONA)",
+    )
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--mock", action="store_true", help="in-process vendors; costs nothing")
     parser.add_argument("--history", help="JSON list of prior messages to start every session with")

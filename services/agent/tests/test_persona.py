@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from agent.persona import TagRation, display, sentences, speakable, violations
-from agent.server import PERSONA
+from agent.server import PERSONAS
 
 
 class Speakable(unittest.TestCase):
@@ -71,9 +71,13 @@ class Checks(unittest.TestCase):
         self.assertIn("禁用语「还有什么可以帮」", violations("还有什么可以帮你的吗？"))
 
     def test_persona_prompt_obeys_its_own_rules(self) -> None:
-        text = PERSONA.read_text(encoding="utf-8")
-        self.assertNotIn("称他为", text)  # the user's gender is unknown (product, 2026-12-17)
-        self.assertIn("最多三句", text)
+        paths = sorted(PERSONAS.glob("*.md"))
+        self.assertGreaterEqual(len(paths), 2)
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("称他为", text)  # the user's gender is unknown (product, 2026-12-17)
+            self.assertIn("最多三句", text)
+            self.assertIn("只叫店长", text)
 
 
 if __name__ == "__main__":

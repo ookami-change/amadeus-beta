@@ -30,7 +30,7 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `voices.py` | Warm synthesizer socket per session, reused when unspoken, refreshed when stale |
 | `ratelimit.py` | Process-wide MiniMax gate |
 | `persona.py` | M1-4: `speakable` strips markdown, emoji and stage directions from every clause before synthesis (keeps `(sighs)` / `(breath)`); `violations` is the eval's rule check |
-| `prompts/persona.md` | Persona v1, the system prompt |
+| `prompts/personas/` | System prompts, one per character: `xiaoman` (default, 2026-12-17, a twelve-year-old who matches the sample Live2D model) and `kelaode` (persona v1, the maid). Pick with `--persona` or `AGENT_PERSONA`; `pnpm persona --persona <name>` evaluates one |
 | `vendors/` | Doubao ASR, Qwen (one shared HTTP client), MiniMax TTS, mocks |
 
 The session log also gets the web client's `client_turn` rows (its own T1, M1-5) next to each `turn_report`; the server's T1 is `speak_ms − speech_end_ms`.

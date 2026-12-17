@@ -1,0 +1,126 @@
+{
+ "run": "v1-20261217b",
+ "at": "2026-12-17T15:00:12.579Z",
+ "ratings": {
+  "i02": {
+   "verdict": "no",
+   "note": "店长听了啥，这不是店长说的话么，正常应该是“店长不要说这种话”或者“说了就忘掉吧”（也很奇怪..）"
+  },
+  "e02": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "q06": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "q01": {
+   "verdict": "no",
+   "note": "改成“看不到，长城太窄了，在太空肉眼是看不到的。”"
+  },
+  "r04": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "r01": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "g02": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "q05": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "g03": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c01": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c05": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "e04": {
+   "verdict": "yes",
+   "note": "语气没问题，但是你这数算错了呀，第一年不应该是一百一十么，然后第二年利息怎么变一万一千了什么乱七八糟的"
+  },
+  "e01": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "q02": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "g05": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "i01": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c07": {
+   "verdict": "no",
+   "note": "语境不清晰，店长说嗯是啥意思"
+  },
+  "c02": {
+   "verdict": "no",
+   "note": "前面没问题，最后一句“这句话，你听了就忘掉吧”莫名其妙"
+  },
+  "g01": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "g04": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c03": {
+   "verdict": "yes",
+   "note": "和18一样的问题"
+  },
+  "q04": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "e03": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "g06": {
+   "verdict": "yes",
+   "note": "去掉“嗯”"
+  },
+  "r03": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c06": {
+   "verdict": "no",
+   "note": "“嗯……”太多了，减少；克劳德靠谱，“嗯……”显得没底气"
+  },
+  "c04": {
+   "verdict": "yes",
+   "note": "同26的问题"
+  },
+  "r02": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "c08": {
+   "verdict": "yes",
+   "note": ""
+  },
+  "q03": {
+   "verdict": "no",
+   "note": "克劳德应该有记忆"
+  }
+ }
+}
