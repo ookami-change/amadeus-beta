@@ -76,7 +76,7 @@ class Vendors:
     def voice(self) -> Voice:
         if self.mock:
             return MockVoice(first_audio_s=0.15)
-        return MiniMaxVoice(self.settings)
+        return MiniMaxVoice(self.settings, emotion=self.settings.minimax_emotion or None)
 
     def probability(self) -> Callable[[bytes], float]:
         if self.mock:
@@ -98,11 +98,15 @@ class WsSink:
         self.ws = ws
         self.log_file = log_file
 
-    async def message(self, message: p.Message) -> None:
-        if self.log_file is not None and isinstance(message, (p.TurnReport, p.Error)):
+    def log(self, message: p.Message) -> None:
+        if self.log_file is not None:
             row = {"type": message.TYPE, "at": time.time(), **asdict(message)}
             self.log_file.write(json.dumps(row, ensure_ascii=False) + "\n")
             self.log_file.flush()
+
+    async def message(self, message: p.Message) -> None:
+        if isinstance(message, (p.TurnReport, p.Error)):
+            self.log(message)
         try:
             await self.ws.send(message.to_json())
         except ConnectionClosed:
@@ -168,6 +172,8 @@ async def session(
                 break
             elif isinstance(message, p.Playback):
                 await engine.playback(message)
+            elif isinstance(message, p.ClientTurn):
+                sink.log(message)  # M1-5: the client's T1, next to the turn report
     except p.ProtocolError as exc:
         await sink.message(p.Error("protocol", str(exc), False))
     except ConnectionClosed:

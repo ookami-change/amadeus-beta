@@ -5,7 +5,7 @@ The conversation server: Doubao streaming ASR, `qwen3.8-flash`, MiniMax `speech-
 ```bash
 uv sync --directory services/agent
 services/agent/scripts/download_models.sh      # Silero VAD, about 2 MB
-pnpm agent -- --mock                           # in-process vendors, costs nothing
+pnpm agent --mock                              # in-process vendors, costs nothing
 op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Password
 ```
 
@@ -17,7 +17,7 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `--serial` | No speculative launch; the baseline. |
 | `--log-dir DIR` | Turn reports and errors per session as JSON lines (default `services/agent/logs/`, not in git: they hold transcripts). |
 
-`MINIMAX_RPM` sets the client-side synthesizer gate (default 60, the account's quota for `speech-2.8-turbo` since 2026-12-09; MiniMax counts each open and each text send).
+`MINIMAX_TTS_EMOTION` is the voice's emotion, `calm` by default (02 §3.2, R8c); set it empty to let MiniMax pick per request, which R8c found can change her timbre. `MINIMAX_RPM` sets the client-side synthesizer gate (default 60, the account's quota for `speech-2.8-turbo` since 2026-12-09; MiniMax counts each open and each text send).
 
 ## Layout
 
@@ -29,7 +29,20 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `vad.py` | Streaming Silero with the offline segment rules (≥ 100 ms speech, < 80 ms gaps merged) |
 | `voices.py` | Warm synthesizer socket per session, reused when unspoken, refreshed when stale |
 | `ratelimit.py` | Process-wide MiniMax gate |
+| `persona.py` | M1-4: `speakable` strips markdown, emoji and stage directions from every clause before synthesis (keeps `(sighs)` / `(breath)`); `violations` is the eval's rule check |
+| `prompts/persona.md` | Persona v1, the system prompt |
 | `vendors/` | Doubao ASR, Qwen (one shared HTTP client), MiniMax TTS, mocks |
+
+The session log also gets the web client's `client_turn` rows (its own T1, M1-5) next to each `turn_report`; the server's T1 is `speak_ms − speech_end_ms`.
+
+## Persona eval (M1-4)
+
+```bash
+pnpm persona --mock                               # plumbing only
+op run --env-file=.env.tpl -- pnpm persona        # the 30 lines through qwen3.8-flash
+```
+
+Replies and the rule checks go to `evals/persona/results/<run>.md` / `.json`; the owner's blind review page is `evals/persona/review/<run>.html` (works from disk, exports a JSON of ratings).
 
 ## Acceptance replay (M1-2, M1-3)
 

@@ -45,6 +45,7 @@ class Settings:
     minimax_base_url: str
     minimax_model: str
     minimax_voice: str
+    minimax_emotion: str
     minimax_rpm: int
     vad_model: Path
 
@@ -65,6 +66,9 @@ class Settings:
             minimax_base_url=_get("MINIMAX_BASE_URL", "https://api.minimaxi.com").rstrip("/"),
             minimax_model=_get("MINIMAX_TTS_MODEL", "speech-2.8-turbo"),
             minimax_voice=_get("MINIMAX_TTS_VOICE", "Chinese (Mandarin)_IntellectualGirl"),
+            # 02 §3.2 / R8c: calm by default. Left unset, MiniMax picks an emotion per
+            # request, and happy or angry can change her timbre. Empty means "let it pick".
+            minimax_emotion=os.environ.get("MINIMAX_TTS_EMOTION", "calm").strip(),
             # The account's synchronous T2A quota (console, raised 2026-12-09): 60 RPM.
             # Counted per synthesis request (each open and each send), not per socket.
             minimax_rpm=int(_get("MINIMAX_RPM", "60")),

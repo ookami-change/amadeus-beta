@@ -3,14 +3,25 @@ import { startCubism } from "./live2d/core";
 import type { Live2DAvatar, Framing, GL } from "./live2d/avatar";
 import { Gaze } from "./gaze";
 import { Idle } from "./idle";
-import { LipSync, type VisemeKey } from "./lipsync";
+import { LipSync, elementSource, type VisemeKey } from "./lipsync";
+import { VoiceIO } from "./audio/voice-io";
+import { Conversation } from "./conversation";
+import type { DirectorState } from "@amadeus/protocol";
 import { neutralPose } from "./pose";
 import { PerfMonitor } from "./perf";
 import { Bench } from "./bench";
 
 // Public files resolve against the page, so the build also works under /l/<slug>/.
 const asset = (path: string): string => `${import.meta.env.BASE_URL}${path}`;
-const benchOn = import.meta.env.VITE_BENCH === "1" || new URLSearchParams(location.search).has("bench");
+const params = new URLSearchParams(location.search);
+const benchOn = import.meta.env.VITE_BENCH === "1" || params.has("bench");
+/** The old demo (a recorded line, no server) stays for the bench and for `?demo`. */
+const demoOn = benchOn || params.has("demo");
+const debugOn = demoOn || params.has("debug");
+/** `?agent=wss://…`; by default the agent on this host, port 8765 (or /agent behind HTTPS). */
+const AGENT_URL =
+  params.get("agent") ??
+  (location.protocol === "https:" ? `wss://${location.host}/agent` : `ws://${location.hostname || "127.0.0.1"}:8765`);
 
 /**
  * Sample model for development; Claude's own model replaces it. See public/models/SOURCE.md.
@@ -35,6 +46,13 @@ const playButton = document.querySelector<HTMLButtonElement>("#play");
 const stopButton = document.querySelector<HTMLButtonElement>("#stop");
 const audioMode = document.querySelector<HTMLInputElement>("#mode-audio");
 const timeMode = document.querySelector<HTMLInputElement>("#mode-time");
+const talkNode = document.querySelector<HTMLElement>("#talk");
+const enterButton = document.querySelector<HTMLButtonElement>("#enter");
+const leaveButton = document.querySelector<HTMLButtonElement>("#leave");
+const captionNode = document.querySelector<HTMLElement>("#caption");
+const heardNode = document.querySelector<HTMLElement>("#heard");
+const t1Node = document.querySelector<HTMLElement>("#t1");
+const rttNode = document.querySelector<HTMLElement>("#rtt");
 
 if (
   !canvas ||
@@ -48,7 +66,14 @@ if (
   !playButton ||
   !stopButton ||
   !audioMode ||
-  !timeMode
+  !timeMode ||
+  !talkNode ||
+  !enterButton ||
+  !leaveButton ||
+  !captionNode ||
+  !heardNode ||
+  !t1Node ||
+  !rttNode
 ) {
   throw new Error("demo markup is missing a node");
 }
@@ -58,7 +83,14 @@ const status = statusNode;
 const license = licenseNode;
 const lineAudio = audio;
 const mouthLabel = mouthNode;
+const caption = captionNode;
+const heard = heardNode;
+const enterBtn = enterButton;
+const t1Label = t1Node;
+const rttLabel = rttNode;
 lineAudio.src = asset("audio/sample.wav");
+document.body.classList.toggle("demo", demoOn);
+document.body.classList.toggle("debug", debugOn);
 
 const glContext = createContext(stage);
 if (!glContext) {
@@ -86,11 +118,126 @@ const gaze = new Gaze();
 // She is centred horizontally. The view is 2 units tall (+1 at the top), so this is
 // her eye line as a fraction from the top, whatever the screen's aspect.
 gaze.setOrigin(0.5, (1 - (FRAMING.y + MODEL.eyes * FRAMING.height)) / 2);
-const lips = new LipSync(analyser, lineAudio);
+let lips = new LipSync(analyser, elementSource(lineAudio));
 let avatar: Live2DAvatar | null = null;
 let bench: Bench | null = null;
 
 window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
+
+// ---- Conversation (M1-5) -------------------------------------------------------------
+
+let io: VoiceIO | null = null;
+let talk: Conversation | null = null;
+/** Her clauses by utterance; shown once that utterance is audible, so the text never runs ahead. */
+const lines = new Map<number, { text: string; audible: boolean }>();
+
+const STATE_TEXT = { idle: "在听。", listening: "在听你说。", thinking: "在想。", speaking: "在说话。", interrupted: "停下了。" };
+/** Utterances of hers coming out of the speaker now. The server's state runs ahead of playback. */
+const audibleNow = new Set<number>();
+let serverState: DirectorState = "idle";
+let captionTimer = 0;
+
+/** She is speaking while her voice plays, whatever the server has moved on to, unless the user took the turn. */
+function showState(): void {
+  const state = audibleNow.size > 0 && (serverState === "idle" || serverState === "speaking") ? "speaking" : serverState;
+  gaze.setAttention(state);
+  status.textContent = STATE_TEXT[state];
+}
+
+enterButton.addEventListener("click", () => void enter());
+leaveButton.addEventListener("click", () => leave("你离开了。"));
+
+async function enter(): Promise<void> {
+  enterBtn.disabled = true;
+  status.textContent = "正在请求麦克风…";
+  try {
+    io = new VoiceIO(audioContext);
+    await io.start();
+    lips = new LipSync(io.analyser, { playing: () => io?.playing() ?? false, time: () => 0 });
+    status.textContent = "正在连接…";
+    talk = new Conversation(AGENT_URL, io, {
+      state: (state) => {
+        serverState = state;
+        showState();
+      },
+      prepare: () => gaze.cue(),
+      heard: (text, final) => {
+        heard.textContent = text ? `你：${text}${final ? "" : "…"}` : "";
+      },
+      said: (utterance, text) => {
+        const line = lines.get(utterance) ?? { text: "", audible: false };
+        line.text += text.replace(/\((sighs|breath)\)/gi, "");
+        lines.set(utterance, line);
+        if (line.audible) caption.textContent = line.text;
+      },
+      audible: (utterance) => {
+        const line = lines.get(utterance) ?? { text: "", audible: true };
+        line.audible = true;
+        lines.set(utterance, line);
+        window.clearTimeout(captionTimer);
+        caption.textContent = line.text;
+        audibleNow.add(utterance);
+        showState();
+      },
+      quiet: (utterance) => {
+        lines.delete(utterance);
+        audibleNow.delete(utterance);
+        showState();
+        // Her words stay up a moment after she stops, as a subtitle would.
+        window.clearTimeout(captionTimer);
+        captionTimer = window.setTimeout(() => {
+          if (audibleNow.size === 0) caption.textContent = "";
+        }, 3000);
+      },
+      t1: (ms, turn) => {
+        t1Label.textContent = `${Math.round(ms)} ms（第 ${turn} 轮）`;
+      },
+      report: (report) => {
+        if (report.speak_ms !== null && report.speech_end_ms !== null) {
+          const server = Math.round(report.speak_ms - report.speech_end_ms);
+          t1Label.textContent += ` · 服务端 ${server} ms`;
+        }
+      },
+      rtt: (ms) => {
+        rttLabel.textContent = `${Math.round(ms)} ms`;
+      },
+      problem: (text) => {
+        status.textContent = text;
+      },
+      closed: (reason) => leave(reason),
+    });
+    await talk.open();
+    gaze.converse(true);
+    document.body.classList.add("talking");
+    status.textContent = "在听。直接说话就可以。";
+  } catch (error) {
+    const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
+    leave(denied ? "没有拿到麦克风权限。请在浏览器地址栏旁边允许麦克风，再点一次。" : errorText(error));
+  }
+}
+
+function leave(reason: string): void {
+  const conversation = talk;
+  talk = null;
+  conversation?.close();
+  io?.stop();
+  io = null;
+  lines.clear();
+  audibleNow.clear();
+  serverState = "idle";
+  window.clearTimeout(captionTimer);
+  lips = new LipSync(analyser, elementSource(lineAudio));
+  gaze.converse(false);
+  document.body.classList.remove("talking");
+  enterBtn.disabled = false;
+  caption.textContent = "";
+  heard.textContent = "";
+  status.textContent = reason;
+}
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 playButton.addEventListener("click", () => {
   void audioContext.resume();
@@ -124,7 +271,7 @@ async function boot(): Promise<void> {
     license.textContent =
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
-    status.textContent = "待机。鼠标会带动视线，头部跟得慢一些。";
+    status.textContent = demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。";
     clock(avatar);
     if (benchOn) bench = startBench(avatar);
   } catch (error) {

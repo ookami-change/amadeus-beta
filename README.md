@@ -52,13 +52,15 @@ pnpm test
 
 `pnpm download:live2d` 从 Live2D 官网下载 Cubism SDK for Web（约 20MB，校验 SHA-256），取出 Framework、Core 和示例模型 Hiyori，都不入库。网页客户端的 lint、类型检查和构建都依赖它，没下载会提示。下载即表示同意 Live2D 的软件许可和示例模型许可，见 `apps/web/public/models/SOURCE.md`。
 
-形象演示：
+和她对话（M1-5）：一个终端起对话服务，另一个起网页。
 
 ```bash
+pnpm agent --mock                               # 模拟供应商，不用密钥、不花钱
+op run --env-file=.env.tpl -- pnpm agent        # 真供应商，密钥从 1Password 注入
 pnpm dev
 ```
 
-浏览器打开 `http://127.0.0.1:5173`。
+浏览器打开 `http://127.0.0.1:5173`，点「进店」，允许麦克风，直接说话。地址加 `?debug` 显示识别文字、T1 和往返时间；`?agent=wss://…` 指定对话服务；`?demo` 是原来的形象演示（播放录好的台词，不连服务）。
 
 供应商时延和试听从 1Password 注入，不在磁盘上留 `.env`。仓库里的 `.env.tpl` 只有 `op://` 引用。测试机应在中国大陆。
 

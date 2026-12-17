@@ -54,6 +54,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
 from agent import protocol as p
+from agent.persona import speakable
 from agent.streams import Channel
 from agent.text import (
     ClauseBuffer,
@@ -154,6 +155,8 @@ class Turn:
     final: str | None = None
     committed: bool = False
     commit_ms: float | None = None
+    speech_end_ms: float | None = None
+    """Where the VAD last heard the user before the commit; T1 runs from here (M1-5)."""
     commit_text: str = ""
     asr: ASRStream | None = None
     asr_task: asyncio.Task[None] | None = None
@@ -377,6 +380,7 @@ class Engine:
     async def _commit(self, turn: Turn, text: str) -> None:
         turn.committed = True
         turn.commit_ms = self.now_ms()
+        turn.speech_end_ms = self.tracker.speech_end_ms
         turn.commit_text = text
         await self.sink.message(p.Prepare(turn.id))
         await self.sink.message(p.State("thinking", turn.id))
@@ -450,8 +454,11 @@ class Engine:
                 sends += 1
                 await voice.say(text)
 
-            async def say(clause: str) -> None:
+            async def say(raw: str) -> None:
                 nonlocal voice, reader
+                clause = speakable(raw)
+                if not clause:
+                    return
                 if voice is None:
                     await att.may_speak.wait()
                     asked = self.now_ms()
@@ -760,6 +767,7 @@ class Engine:
             turn=turn.id,
             onset_ms=round(turn.onset_ms, 1),
             commit_ms=None if turn.commit_ms is None else round(turn.commit_ms, 1),
+            speech_end_ms=_round(turn.speech_end_ms),
             commit_text=turn.commit_text,
             final_text=turn.final or "",
             launches=len(turn.attempts),

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Amadeus · Live2D 形象验证</title>
+    <title>Amadeus · 打烊之后</title>
     <script>
       // Fallback for errors the app does not catch (or a script that never loads),
       // so the status line never sits on a loading message forever.
@@ -33,7 +33,17 @@
         <div><dt>帧耗时</dt><dd id="frame">—</dd></div>
         <div><dt>渲染器</dt><dd id="gpu">—</dd></div>
         <div><dt>口型</dt><dd id="mouth">—</dd></div>
+        <div><dt>T1</dt><dd id="t1">—</dd></div>
+        <div><dt>往返</dt><dd id="rtt">—</dd></div>
       </dl>
+      <p id="heard"></p>
+    </section>
+    <section id="talk">
+      <p id="caption" aria-live="polite"></p>
+      <div class="row">
+        <button id="enter" type="button">进店</button>
+        <button id="leave" type="button">离开</button>
+      </div>
     </section>
     <section id="controls">
       <p id="license"></p>

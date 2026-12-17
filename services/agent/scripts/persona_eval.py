@@ -1,0 +1,158 @@
+"""M1-4 persona eval: the 30 lines in ``evals/persona/cases.json`` through the fast brain.
+
+    pnpm persona --mock                                        # no keys, checks the plumbing
+    op run --env-file=.env.tpl -- pnpm persona                 # qwen3.8-flash, about 30 calls
+
+Writes ``evals/persona/results/<run>.json`` and ``.md`` (replies plus the
+automatic checks) and ``evals/persona/review/<run>.html``, a blind review page
+for the owner: her replies in random order, without the category, the
+expectation or the check results. It works from disk (double-click).
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import html
+import json
+import random
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+from agent.persona import display, sentences, speakable, violations
+from agent.server import PERSONA
+from agent.settings import Settings, load_dotenv
+from agent.vendors.llm_qwen import QwenLLM, http_client
+from agent.vendors.mock import MockLLM
+from agent.vendors.types import LLM
+
+REPO = Path(__file__).resolve().parents[3]
+EVAL = REPO / "evals" / "persona"
+
+
+async def reply(llm: LLM, system: str, user: str) -> tuple[str, float, float]:
+    started = time.perf_counter()
+    first: float | None = None
+    parts: list[str] = []
+    async for token in llm.stream(system=system, history=[], user=user):
+        if first is None:
+            first = time.perf_counter()
+        parts.append(token)
+    done = time.perf_counter()
+    return "".join(parts), ((first or done) - started) * 1000, (done - started) * 1000
+
+
+async def run(args: argparse.Namespace) -> dict[str, Any]:
+    cases = json.loads((EVAL / "cases.json").read_text(encoding="utf-8"))["cases"]
+    system = PERSONA.read_text(encoding="utf-8")
+    http = None
+    llm: LLM
+    if args.mock:
+        llm = MockLLM("嗯……店长，你来了。")
+        model = "mock"
+    else:
+        load_dotenv()
+        settings = Settings.from_environ()
+        if not settings.dashscope_key:
+            raise SystemExit("missing DASHSCOPE_API_KEY (op run --env-file=.env.tpl -- ...)")
+        http = http_client()
+        llm = QwenLLM(settings, http)
+        model = settings.qwen_model
+    gate = asyncio.Semaphore(args.parallel)
+
+    async def one(case: dict[str, Any]) -> dict[str, Any]:
+        async with gate:
+            try:
+                raw, first_ms, total_ms = await reply(llm, system, case["user"])
+                error = None
+            except Exception as exc:  # recorded, the run goes on
+                raw, first_ms, total_ms, error = "", 0.0, 0.0, str(exc)[:300]
+        spoken = speakable(raw)
+        return {
+            **case,
+            "raw": raw,
+            "spoken": display(spoken),
+            "sentences": sentences(raw),
+            "violations": violations(raw, explain=case["explain"]) if not error else ["出错"],
+            "first_token_ms": round(first_ms),
+            "total_ms": round(total_ms),
+            "error": error,
+        }
+
+    try:
+        rows = await asyncio.gather(*(one(case) for case in cases))
+    finally:
+        if http is not None:
+            await http.aclose()
+    clean = [row for row in rows if not row["violations"]]
+    short = [row for row in rows if not row["explain"]]
+    return {
+        "run": args.run,
+        "model": model,
+        "persona_chars": len(system),
+        "cases": len(rows),
+        "passed_checks": len(clean),
+        "non_explain_over_3": sum(1 for row in short if row["sentences"] > 3),
+        "rows": rows,
+    }
+
+
+def markdown(result: dict[str, Any]) -> str:
+    lines = [
+        f"# 人设 v1 自动检查：{result['run']}",
+        "",
+        f"模型 `{result['model']}`，人设 {result['persona_chars']} 字。"
+        f"30 条里 {result['passed_checks']} 条没有违规；非讲解类超过 3 句的 "
+        f"{result['non_explain_over_3']} 条。",
+        "",
+        "| 编号 | 类别 | 用户 | 她 | 句数 | 违规 |",
+        "|---|---|---|---|---|---|",
+    ]
+    for row in result["rows"]:
+        said = row["raw"].replace("|", "｜").replace("\n", " ⏎ ")
+        lines.append(
+            f"| {row['id']} | {row['category']} | {row['user']} | {said} | "
+            f"{row['sentences']} | {'；'.join(row['violations']) or '—'} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def review_page(result: dict[str, Any], seed: int) -> str:
+    items = [{"id": row["id"], "user": row["user"], "her": row["spoken"]} for row in result["rows"]]
+    random.Random(seed).shuffle(items)
+    data = json.dumps({"run": result["run"], "items": items}, ensure_ascii=False)
+    title = html.escape(f"克劳德人设 v1 盲评 · {result['run']}")
+    template = (EVAL / "review_template.html").read_text(encoding="utf-8")
+    return template.replace("__TITLE__", title).replace("__DATA__", data.replace("</", "<\\/"))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="M1-4 persona eval")
+    parser.add_argument("--mock", action="store_true", help="no vendor calls")
+    parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--run", default=time.strftime("v1-%Y%m%d-%H%M"))
+    parser.add_argument("--seed", type=int, default=17)
+    args = parser.parse_args()
+    result = asyncio.run(run(args))
+    out = EVAL / "results"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{args.run}.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8"
+    )
+    (out / f"{args.run}.md").write_text(markdown(result), encoding="utf-8")
+    review = EVAL / "review"
+    review.mkdir(parents=True, exist_ok=True)
+    page = review / f"{args.run}.html"
+    page.write_text(review_page(result, args.seed), encoding="utf-8")
+    print(
+        f"{result['passed_checks']}/{result['cases']} passed the checks; "
+        f"non-explain over 3 sentences: {result['non_explain_over_3']}",
+        file=sys.stderr,
+    )
+    print(page)
+
+
+if __name__ == "__main__":
+    main()

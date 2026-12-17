@@ -14,7 +14,7 @@ import typing
 from dataclasses import asdict, dataclass, fields
 from typing import Any, ClassVar, Literal, Union
 
-PROTOCOL_VERSION = "0.2.0"
+PROTOCOL_VERSION = "0.3.0"
 MIC_TAG = 1
 SPEECH_TAG = 2
 MIC_SAMPLE_RATE = 16000
@@ -66,6 +66,19 @@ class Playback(Message):
     event: Literal["started", "stopped", "finished"]
     played_ms: float
     client_ms: float
+
+
+@dataclass(frozen=True)
+class ClientTurn(Message):
+    """The client's own T1 for a reply (M1-5), on the client clock."""
+
+    TYPE: ClassVar[str] = "client_turn"
+    FROM: ClassVar[str] = "client"
+    turn: int
+    utterance: int
+    speech_end_ms: float
+    audible_ms: float
+    t1_ms: float
 
 
 @dataclass(frozen=True)
@@ -176,6 +189,7 @@ class TurnReport(Message):
     turn: int
     onset_ms: float
     commit_ms: float | None
+    speech_end_ms: float | None
     commit_text: str
     final_text: str
     launches: int
@@ -206,6 +220,7 @@ MESSAGES: dict[str, type[Message]] = {
         Hello,
         Ping,
         Playback,
+        ClientTurn,
         Bye,
         Welcome,
         Pong,

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+body{font:16px/1.6 system-ui,-apple-system,"PingFang SC",sans-serif;max-width:760px;margin:0 auto;
+padding:24px 16px 96px;color:#222;background:#faf8f5}
+h1{font-size:20px}.note{color:#666;font-size:14px}
+.item{background:#fff;border:1px solid #e5e0d8;border-radius:10px;padding:14px 16px;margin:14px 0}
+.user{color:#666}.her{font-size:17px;margin:6px 0 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;padding:4px 14px;border-radius:6px;border:1px solid #bbb;background:#fff;cursor:pointer}
+button.on.yes{background:#2f7d4f;color:#fff;border-color:#2f7d4f}
+button.on.no{background:#b5453a;color:#fff;border-color:#b5453a}
+input{flex:1;min-width:160px;font:inherit;padding:4px 8px;border:1px solid #ccc;border-radius:6px}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ddd;padding:10px 16px;
+display:flex;gap:12px;justify-content:center;align-items:center}
+</style></head><body>
+<h1>__TITLE__</h1>
+<p class="note">每条是店长说的一句话和她的回答，顺序已打乱。只凭感觉判断「像不像她」：
+克劳德话少、较真、克制，被夸会别扭，不顺着说，没把握就说没把握。不像的可以写一句为什么。
+结果自动存在这个浏览器里，评完点「导出」把文件发给架构师。目标：30 条里像她 ≥ 24。</p>
+<div id="list"></div>
+<div id="bar"><span id="count"></span><button id="export">导出结果</button></div>
+<script>
+const DATA = __DATA__;
+const KEY = "persona-review-" + DATA.run;
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+const list = document.getElementById("list");
+function save(){localStorage.setItem(KEY, JSON.stringify(saved)); count();}
+function count(){
+  const v = Object.values(saved);
+  const yes = v.filter(x => x.verdict === "yes").length, done = v.filter(x => x.verdict).length;
+  document.getElementById("count").textContent = `已评 ${done} / ${DATA.items.length}，像她 ${yes}`;
+}
+DATA.items.forEach((item, i) => {
+  const box = document.createElement("div"); box.className = "item";
+  const s = saved[item.id] || (saved[item.id] = {verdict: null, note: ""});
+  box.innerHTML = `<div class="user">${i + 1}. 店长：</div><div class="her"></div>
+  <div class="row"><button class="yes">像她</button><button class="no">不像</button>
+  <input placeholder="哪里不像（可空）"></div>`;
+  box.querySelector(".user").textContent = `${i + 1}. 店长：${item.user}`;
+  box.querySelector(".her").textContent = "她：" + (item.her || "（没有回答）");
+  const yes = box.querySelector(".yes"), no = box.querySelector(".no"), note = box.querySelector("input");
+  const paint = () => { yes.classList.toggle("on", s.verdict === "yes"); no.classList.toggle("on", s.verdict === "no"); };
+  yes.onclick = () => { s.verdict = "yes"; paint(); save(); };
+  no.onclick = () => { s.verdict = "no"; paint(); save(); };
+  note.value = s.note; note.oninput = () => { s.note = note.value; save(); };
+  paint(); list.appendChild(box);
+});
+document.getElementById("export").onclick = () => {
+  const body = JSON.stringify({run: DATA.run, at: new Date().toISOString(), ratings: saved}, null, 1);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([body], {type: "application/json"}));
+  a.download = `persona-review-${DATA.run}.json`; a.click();
+};
+count();
+</script></body></html>

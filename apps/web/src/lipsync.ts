@@ -7,9 +7,20 @@ export interface VisemeKey {
   w: number;
 }
 
+/** What the lip sync listens to: an audio element in the demo, the voice player in conversation. */
+export interface VoiceSource {
+  playing(): boolean;
+  /** Seconds into the current line, for the timestamp mode. */
+  time(): number;
+}
+
+export function elementSource(audio: HTMLAudioElement): VoiceSource {
+  return { playing: () => !audio.paused && !audio.ended, time: () => audio.currentTime };
+}
+
 /**
  * Audio-driven 5-vowel estimate (formants, see vowel.ts), plus a timestamp player.
- * Mouth shapes follow the audio element's clock, not Date.now().
+ * Mouth shapes follow the audio clock, not Date.now().
  */
 export class LipSync {
   private readonly weights: Record<Vowel, number> = { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 };
@@ -20,9 +31,13 @@ export class LipSync {
 
   constructor(
     private readonly analyser: AnalyserNode,
-    private readonly audio: HTMLAudioElement,
+    private source: VoiceSource,
   ) {
     this.analyser.fftSize = 1024;
+  }
+
+  listen(source: VoiceSource): void {
+    this.source = source;
   }
 
   setTimeline(keys: VisemeKey[]): void {
@@ -30,7 +45,7 @@ export class LipSync {
   }
 
   update(pose: Pose, delta: number): void {
-    const playing = !this.audio.paused && !this.audio.ended;
+    const playing = this.source.playing();
     if (!playing) this.readout = "—";
     const targets = playing ? this.targets() : blank();
     for (const vowel of VOWELS) {
@@ -42,7 +57,7 @@ export class LipSync {
   }
 
   private targets(): Record<Vowel, number> {
-    if (this.mode === "timestamp") return this.timestampTargets(this.audio.currentTime);
+    if (this.mode === "timestamp") return this.timestampTargets(this.source.time());
     return this.audioTargets();
   }
 

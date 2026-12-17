@@ -19,7 +19,9 @@
       "@framework/*": [
         "./vendor/live2d/Framework/types/*"
       ]
-    }
+    },
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "src",

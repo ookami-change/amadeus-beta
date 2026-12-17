@@ -83,6 +83,64 @@ button {
   opacity: 0.85;
 }
 
+/* Conversation (M1-5). The demo controls only show with ?demo or the bench. */
+body:not(.demo) #controls,
+body.demo #talk,
+body:not(.debug) #perf,
+body:not(.debug) #heard {
+  display: none;
+}
+
+#talk {
+  position: fixed;
+  z-index: 2;
+  left: 16px;
+  right: 16px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#caption {
+  min-height: 1.6em;
+  max-width: 34em;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 19px;
+  line-height: 1.6;
+  text-align: center;
+  background: rgb(22 17 15 / 55%);
+  border-radius: 6px;
+}
+
+#caption:empty {
+  visibility: hidden;
+}
+
+#heard {
+  max-width: 28em;
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+#leave,
+body.talking #enter {
+  display: none;
+}
+
+body.talking #leave {
+  display: inline-block;
+  opacity: 0.7;
+}
+
+#enter {
+  min-width: 120px;
+  min-height: 44px;
+  font-size: 17px;
+}
+
 /* Measurement mode (bench.ts). The demo controls stay hidden so taps reach the stage. */
 body.bench {
   touch-action: none;

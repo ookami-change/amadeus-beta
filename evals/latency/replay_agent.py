@@ -63,7 +63,7 @@ MIC_TAG = 1
 SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
-PROTOCOL = "0.2.0"
+PROTOCOL = "0.3.0"
 RECORD_LIST = Path(__file__).resolve().parent / "turns" / "record" / "overlap.json"
 _NOT_CONTENT = re.compile(r"[\s\W_]+", re.UNICODE)
 

@@ -14,7 +14,9 @@ import httpx
 from agent.settings import Settings
 from agent.vendors.types import VendorError, redact
 
-MAX_TOKENS = 80
+# Room for an explanation when one is asked for (M1-4); the prompt keeps the rest to 1-3
+# sentences, and a reply cut off at the cap would stop mid-word.
+MAX_TOKENS = 200
 
 
 def http_client() -> httpx.AsyncClient:

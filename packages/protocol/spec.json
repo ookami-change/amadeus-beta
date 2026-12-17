@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "transport": "WebSocket. Text frames carry one JSON message each; binary frames carry audio.",
   "binary": {
     "mic": {
@@ -41,6 +41,17 @@
         "event": "enum:started|stopped|finished",
         "played_ms": "number",
         "client_ms": "number"
+      }
+    },
+    "client_turn": {
+      "from": "client",
+      "doc": "The client's own T1 for a reply, for comparing with the server's (M1-5). speech_end_ms is when the client's voice detector last heard the user before the reply; audible_ms is when the reply's first sample reached the speaker (output latency included). Both on the client clock, like client_ms elsewhere.",
+      "fields": {
+        "turn": "int",
+        "utterance": "int",
+        "speech_end_ms": "number",
+        "audible_ms": "number",
+        "t1_ms": "number"
       }
     },
     "bye": {
@@ -116,11 +127,12 @@
     },
     "turn_report": {
       "from": "server",
-      "doc": "Timings of a finished turn on the session audio clock (ms of mic audio received). For logs and replays. user_text is what the reply answered: after a yield it is the earlier turn's words joined with this one's. error is null for a turn she answered in full, otherwise interrupted, yielded, backchannel or what went wrong.",
+      "doc": "Timings of a finished turn on the session audio clock (ms of mic audio received). For logs and replays. user_text is what the reply answered: after a yield it is the earlier turn's words joined with this one's. error is null for a turn she answered in full, otherwise interrupted, yielded, backchannel or what went wrong. speech_end_ms is where the voice detector last heard the user before the commit: the server's T1 is speak_ms minus it.",
       "fields": {
         "turn": "int",
         "onset_ms": "number",
         "commit_ms": "number?",
+        "speech_end_ms": "number?",
         "commit_text": "string",
         "final_text": "string",
         "launches": "int",

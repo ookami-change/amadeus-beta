@@ -7,7 +7,7 @@
  */
 import spec from "../spec.json" with { type: "json" };
 
-export const PROTOCOL_VERSION = "0.2.0" as const;
+export const PROTOCOL_VERSION = "0.3.0" as const;
 export const MIC_TAG = 1;
 export const SPEECH_TAG = 2;
 export const MIC_SAMPLE_RATE = 16000;
@@ -37,6 +37,15 @@ export interface Playback {
   event: "started" | "stopped" | "finished";
   played_ms: number;
   client_ms: number;
+}
+/** The client's own T1 for a reply (M1-5), on the client clock. */
+export interface ClientTurn {
+  type: "client_turn";
+  turn: number;
+  utterance: number;
+  speech_end_ms: number;
+  audible_ms: number;
+  t1_ms: number;
 }
 export interface Bye {
   type: "bye";
@@ -108,6 +117,8 @@ export interface TurnReport {
   turn: number;
   onset_ms: number;
   commit_ms: number | null;
+  /** Where the voice detector last heard the user before the commit; server T1 = speak_ms − this. */
+  speech_end_ms: number | null;
   commit_text: string;
   final_text: string;
   launches: number;
@@ -133,7 +144,7 @@ export interface ErrorMessage {
   retryable: boolean;
 }
 
-export type ClientMessage = Hello | Ping | Playback | Bye;
+export type ClientMessage = Hello | Ping | Playback | ClientTurn | Bye;
 export type ServerMessage =
   | Welcome
   | Pong

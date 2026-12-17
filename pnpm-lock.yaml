@@ -9,6 +9,10 @@ importers:
   .: {}
 
   apps/web:
+    dependencies:
+      '@amadeus/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
     devDependencies:
       typescript:
         specifier: ^5.6.3
