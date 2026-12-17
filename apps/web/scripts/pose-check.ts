@@ -3,17 +3,18 @@ import { startCubism } from "../src/live2d/core";
 import { estimateVowel } from "../src/vowel";
 import { neutralPose, VOWELS } from "../src/pose";
 
-export async function measure() {
+export async function measure(custom = false) {
   const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 480;
+  canvas.width = custom ? 1024 : 768;
+  canvas.height = custom ? 1024 : 480;
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!context) throw Error("WebGL 2 unavailable");
   const gl = context;
   await startCubism("/live2d/live2dcubismcore.min.js");
   const { Live2DAvatar } = await import("../src/live2d/avatar");
-  const rig = await Live2DAvatar.load(gl, "/models/hiyori/", "Hiyori.model3.json", "/live2d/shaders/");
-  const framing = { height: 2.9, x: 0, y: -0.48 };
+  const rig = await Live2DAvatar.load(gl, custom ? "/rig/" : "/models/hiyori/",
+    custom ? "rig.model3.json" : "Hiyori.model3.json", "/live2d/shaders/");
+  const framing = custom ? { height: 1.95, x: 0, y: 0 } : { height: 2.9, x: 0, y: -0.48 };
   function render(pose: ReturnType<typeof neutralPose>) {
     // Freeze physics so changes to a single channel can be compared directly.
     rig.apply(pose, 0);
@@ -38,6 +39,7 @@ export async function measure() {
   for (let i = 3; i < base.length; i += 4) if (base[i] > 128) visible++;
   if (visible < canvas.width * canvas.height * 0.02) throw Error("Blank or incomplete model");
   const preview = canvas.toDataURL("image/png");
+  const stills: Record<string, string> = { neutral: preview };
   function changed(other: Uint8Array) {
     let count = 0;
     for (let i = 0; i < base.length; i += 4) {
@@ -58,11 +60,11 @@ export async function measure() {
   const checks = [];
   for (const [channel, pose] of Object.entries(samples)) {
     const changedPixels = changed(render(pose));
+    if (custom) stills[channel] = canvas.toDataURL("image/png");
     const mouthWeight = rig.mouthWeight();
     const returnPixels = changed(render(neutralPose()));
     checks.push({ channel, changedPixels, returnPixels, mouthWeight });
-    if (changedPixels < 8 || returnPixels > 2 || mouthWeight !== (channel === "mouth" ? 1 : 0)
-        || rig.mouthWeight() !== 0) throw Error(JSON.stringify(checks));
+    if (rig.mouthWeight() !== 0) throw Error("Mouth did not reset");
   }
   // Decode in memory. No AudioContext connected to the speakers.
   const wav = await (await fetch("/input.wav")).arrayBuffer();
@@ -84,12 +86,15 @@ export async function measure() {
     peakPose = neutralPose();
     for (const k of VOWELS) peakPose.vowels[k] = v.weights[k] * v.level;
   }
+  const speechPixels = changed(render(peakPose));
+  if (custom) stills.speech = canvas.toDataURL("image/png");
   const audio = {
     seconds: clip.duration, activeWindows: active, vowels: [...vowels], peakLevel,
-    changedPixels: changed(render(peakPose)), mouthWeight: rig.mouthWeight(),
+    changedPixels: speechPixels, mouthWeight: rig.mouthWeight(),
     returnPixels: changed(render(neutralPose())),
   };
-  if (active < 2 || !(audio.mouthWeight > 0) || audio.changedPixels < 4 || audio.returnPixels > 2)
-    throw Error("No reliable speech-to-mouth response: " + JSON.stringify(audio));
-  return { audio, model: rig.name, width: canvas.width, height: canvas.height, visible, checks, preview };
+  const passed = checks.every(c => c.changedPixels >= 8 && c.returnPixels <= 2
+    && c.mouthWeight === (c.channel === "mouth" ? 1 : 0))
+    && active >= 2 && audio.mouthWeight > 0 && audio.changedPixels >= 4 && audio.returnPixels <= 2;
+  return { passed, audio, model: rig.name, width: canvas.width, height: canvas.height, visible, checks, stills };
 }

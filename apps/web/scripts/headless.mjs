@@ -1,7 +1,8 @@
+import { playerPage } from "./player-page.mjs";
 // Run from apps/web. All HTTP requests are intercepted. No listening socket or user profile.
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, stat, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { mkdtemp, readFile, realpath, stat, writeFile } from "node:fs/promises";
+import { dirname, join, resolve, sep } from "node:path";
 import { chromium } from "playwright-core";
 import { build } from "vite";
 
@@ -14,6 +15,21 @@ const wav = await readFile(file);
 if (wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE")
   throw Error("Expected RIFF WAV");
 const wavHash = createHash("sha256").update(wav).digest("hex");
+// Only expose the declared assets from a trusted local export. Never serve a directory.
+const model = process.env.AMADEUS_MODEL;
+const assets = new Map();
+if (model) {
+  const root = dirname(await realpath(model));
+  assets.set("/rig/rig.model3.json", await realpath(model));
+  const refs = JSON.parse(await readFile(model, "utf8")).FileReferences;
+  for (const name of [refs.Moc, ...refs.Textures, refs.Physics, refs.Pose].filter(Boolean)) {
+    if (!/^[\w./-]+\.(moc3|png|physics3\.json|pose3\.json)$/i.test(name) || name.includes(".."))
+      throw Error("Unexpected asset name");
+    const path = await realpath(resolve(root, name));
+    if (!path.startsWith(root + sep) || !(await stat(path)).isFile()) throw Error("Invalid rig path");
+    assets.set("/rig/" + name, path);
+  }
+}
 const version = (await readFile("vendor/live2d/VERSION", "utf8")).trim();
 const result = await build({
   logLevel: "error", envFile: false,
@@ -39,6 +55,7 @@ try {
     if (url.origin !== origin) return route.abort();
     if (path === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><body>" });
     if (path === "/input.wav") return route.fulfill({ contentType: "audio/wav", body: wav });
+    if (assets.has(path)) return route.fulfill({ path: assets.get(path) });
     if (chunks.has(path)) return route.fulfill({ contentType: "text/javascript", body: chunks.get(path).code });
     if (/^\/(live2d|models\/hiyori)\/[a-z0-9_./-]+$/i.test(path) && !path.includes("..")) {
       return route.fulfill({ path: resolve("public" + path) });
@@ -46,22 +63,36 @@ try {
     return route.abort();
   });
   await page.goto(origin);
-  const { preview, ...report } = await page.evaluate(async name => {
+  const { stills, ...report } = await page.evaluate(async ({ name, custom }) => {
     return Promise.race([
-      import(name).then(mod => mod.measure()),
+      import(name).then(mod => mod.measure(custom)),
       new Promise((_, reject) => setTimeout(() => reject(Error("Pose check timeout")), 45000)),
     ]);
-  }, entry);
+  }, { name: entry, custom: !!model });
   if (failures.length) throw Error(failures.join("\n"));
   const dir = await mkdtemp(join(resolve(out), "cubism-"));
-  const copyright = "This content uses sample data owned and copyrighted by Live2D Inc.";
+  if (model) await playerPage(browser, assets, wav, dir);
+  const copyright = model ? "Amadeus · 本地绑定测试" : "This content uses sample data owned and copyrighted by Live2D Inc.";
   const json = JSON.stringify({ copyright, wavHash, sdk: version, chrome: browser.version(), ...report }, null, 2);
   await writeFile(join(dir, "report.json"), json + "\n");
-  await writeFile(join(dir, "neutral.png"), Buffer.from(preview.split(",")[1], "base64"));
-  await writeFile(join(dir, "index.html"), '<!doctype html><meta charset="utf-8"><title>Live2D</title>' +
-    '<body style="background:#ece9e2;text-align:center"><img src="neutral.png" alt="Neutral pose"><p>' +
-    copyright + '</p><a href="report.json">Pixel checks</a>');
+  const labels = { neutral: "中立", mouth: "张嘴", blink: "闭眼", gaze: "视线", yaw: "转头", speech: "语音口型" };
+  let cards = "";
+  for (const [key, image] of Object.entries(stills)) {
+    if (!Object.hasOwn(labels, key)) throw Error("Unexpected frame");
+    await writeFile(join(dir, key + ".png"), Buffer.from(image.split(",")[1], "base64"));
+    cards += `<figure><a href="${key}.png"><img src="${key}.png" alt="${labels[key]}"></a>
+      <figcaption>${labels[key]}</figcaption></figure>`;
+  }
+  await writeFile(join(dir, "index.html"), `<!doctype html><html lang="zh"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><title>Amadeus · 绑定检查</title>
+    <style>body{background:#eeeae4;color:#342f2b;max-width:1300px;margin:4vh auto;padding:16px;font:16px system-ui}
+    main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:20px}
+    figure{margin:0;padding:12px;background:#fff;border-radius:12px;text-align:center}
+    img{width:100%}figcaption{padding:10px}a{color:#80513c}</style>
+    <h1>${copyright}</h1><p>${report.passed ? "像素检查通过" : "有项目未通过，请复核"} · 点击画面查看原图
+    ${model ? '<a href="player.html">播放本地模型</a>' : ""} · <a href="report.json">检查记录</a></p><main>${cards}</main></html>`);
   console.log(dir, json);
+  if (!report.passed) throw Error("Pose or speech check failed. See " + dir);
 } finally {
   await browser.close();
 }
