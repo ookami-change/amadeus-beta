@@ -1,4 +1,4 @@
-import { clamp, damp, type Pose } from "./pose";
+import { clamp, damp, VOWELS, type Pose } from "./pose";
 
 /**
  * Procedural idle. There is no clip, and every cycle re-rolls its period,
@@ -13,10 +13,12 @@ export class Idle {
   private breathPeriod = 3.6;
   private swayPhase = Math.random();
   private swayPeriod = 9;
-  private blinkIn = 1.5 + Math.random() * 2;
-  private blinkLeft = 0;
-  private blinkPhase: "wait" | "close" | "hold" | "open" = "wait";
-  private wantDouble = false;
+  private blinkAge = -(1.5 + Math.random() * 2);
+  private blinkSpeed = 1;
+  private blinkLead = 1;
+  private secondBlink = false;
+  private phraseStart?: number;
+  private lastVoiced?: number;
   private shiftIn = 4 + Math.random() * 4;
   private shiftFrom = 0;
   private shiftTo = 0;
@@ -29,19 +31,18 @@ export class Idle {
   private headPitchTarget = 0;
   private headRollTarget = 0;
   private headIn = 1.2;
-  private eyelid = 1;
   private gestureIn = 3 + Math.random() * 3;
   private gesture: Gesture | null = null;
   private lastGesture: GestureKind | null = null;
 
-  update(pose: Pose, delta: number): void {
+  update(pose: Pose, delta: number, audioTime?: number): void {
     this.breath(pose, delta);
     this.sway(pose, delta);
     this.shift(pose, delta);
     this.head(pose, delta);
     this.gestures(pose, delta);
-    this.blink(delta);
-    pose.eyeOpen = Math.min(pose.eyeOpen, this.eyelid);
+    this.phraseBreak(pose, audioTime);
+    this.blink(pose, delta);
   }
 
   private breath(pose: Pose, delta: number): void {
@@ -124,7 +125,8 @@ export class Idle {
       }
       if (g.age >= g.attack + g.hold + g.release) {
         // Glancing back is a natural moment to blink.
-        if (g.kind === "glance" && this.blinkPhase === "wait") this.blinkIn = Math.min(this.blinkIn, 0.05);
+        if (g.kind === "glance" && !this.secondBlink && this.blinkAge < -0.05)
+          this.blinkAge = -0.05;
         this.gesture = null;
       }
       return;
@@ -142,45 +144,54 @@ export class Idle {
     else this.gesture = { kind, side, lift, age: 0, attack: 0.35, hold: 0.1, release: 0.45 };
   }
 
-  private blink(delta: number): void {
-    if (this.blinkPhase === "wait") {
-      this.blinkIn -= delta;
-      if (this.blinkIn <= 0) {
-        this.blinkPhase = "close";
-        this.blinkLeft = 0.06;
-      }
-      this.eyelid = 1;
-      return;
+  /** Nudge a blink that's already due onto a phrase break. Don't trigger
+   * extra blinks on consonants, seeks, or each tiny gap between words. */
+  private phraseBreak(pose: Pose, time?: number): void {
+    if (time === undefined || (this.lastVoiced !== undefined &&
+        (time < this.lastVoiced || time - this.lastVoiced > 0.25))) {
+      this.phraseStart = this.lastVoiced = undefined;
     }
-    this.blinkLeft -= delta;
-    if (this.blinkPhase === "close") {
-      this.eyelid = clamp(Math.max(0, this.blinkLeft) / 0.06, 0, 1);
-      if (this.blinkLeft <= 0) {
-        this.blinkPhase = "hold";
-        this.blinkLeft = 0.035;
-      }
-      return;
-    }
-    if (this.blinkPhase === "hold") {
-      this.eyelid = 0;
-      if (this.blinkLeft <= 0) {
-        this.blinkPhase = "open";
-        this.blinkLeft = 0.08;
-      }
-      return;
-    }
-    this.eyelid = clamp(1 - Math.max(0, this.blinkLeft) / 0.08, 0, 1);
-    if (this.blinkLeft <= 0) {
-      this.blinkPhase = "wait";
-      if (this.wantDouble) {
-        this.wantDouble = false;
-        this.blinkIn = 0.12;
-      } else {
-        this.wantDouble = Math.random() < 0.12;
-        this.blinkIn = 2 + Math.random() * 4;
-      }
+    if (time === undefined) return;
+    if (VOWELS.some(k => pose.vowels[k] > 0.08)) {
+      this.phraseStart ??= time;
+      this.lastVoiced = time;
+    } else if (this.lastVoiced !== undefined && time - this.lastVoiced >= 0.09) {
+      if (this.phraseStart !== undefined && this.lastVoiced - this.phraseStart > 0.35 &&
+          this.blinkAge > -0.72 && this.blinkAge < 0 && !this.secondBlink) this.blinkAge = 0;
+      this.phraseStart = this.lastVoiced = undefined;
     }
   }
+
+  private blink(pose: Pose, delta: number): void {
+    // A single clock crosses attack, hold and release without losing
+    // the fraction of a frame left over at each boundary.
+    this.blinkAge += delta;
+    if (this.blinkAge < 0) return;
+    const age = this.blinkAge * this.blinkSpeed;
+    const { eyeOpen, lidOffset } = blinkAt(age);
+    pose.eyeOpen = Math.min(pose.eyeOpen, eyeOpen);
+    pose.lidOffset = this.blinkLead * lidOffset;
+    if (age < BLINK_DURATION) return;
+    this.secondBlink = !this.secondBlink && Math.random() < 0.11;
+    this.blinkAge -= BLINK_DURATION / this.blinkSpeed;
+    this.blinkAge -= this.secondBlink ? 0.10 + Math.random() * 0.06 : 2.25 + Math.random() * 3.8;
+    this.blinkLead = Math.random() < 0.5 ? 1 : -1;
+    this.blinkSpeed = this.secondBlink ? 1.16 : 0.93 + Math.random() * 0.16;
+  }
+}
+
+const CLOSE = 0.092, HOLD = 0.055, OPEN = 0.16, LAG = 0.006;
+export const BLINK_DURATION = CLOSE + HOLD + OPEN + LAG;
+
+/** Quick downstroke, a short seal and a slower, soft landing on reopening. */
+export function blinkAt(seconds: number) {
+  function lid(t: number) {
+    if (t < CLOSE) return 1 - smooth(t / CLOSE);
+    const up = clamp((t - CLOSE - HOLD) / OPEN, 0, 1);
+    return smooth(up * (1.45 - 0.45 * up));
+  }
+  const a = lid(seconds), b = lid(seconds - LAG);
+  return { eyeOpen: (a + b) / 2, lidOffset: (a - b) / 2 };
 }
 
 type GestureKind = "tilt" | "glance" | "nod";

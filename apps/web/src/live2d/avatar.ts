@@ -11,16 +11,9 @@ import { CubismFramework } from "@framework/live2dcubismframework";
 import { CubismMatrix44 } from "@framework/math/cubismmatrix44";
 import { CubismUserModel } from "@framework/model/cubismusermodel";
 import type { CubismIdHandle } from "@framework/id/cubismid";
-import { VOWELS, clamp, type Pose, type Vowel } from "../pose";
-
-/** How open, and how wide (+) or round (-), each vowel makes the mouth. */
-const MOUTH: Record<Vowel, { open: number; form: number }> = {
-  aa: { open: 1.0, form: 0.2 },
-  ih: { open: 0.35, form: 1.0 },
-  ou: { open: 0.45, form: -0.8 },
-  ee: { open: 0.55, form: 0.6 },
-  oh: { open: 0.8, form: -0.4 },
-};
+import { OutfitRig } from "./outfit";
+import { clamp, neutralPose, type Pose } from "../pose";
+import { mouthShape } from "../facial";
 
 /** The renderer takes either; WebGL 1 is the fallback when a browser has no WebGL 2. */
 export type GL = WebGLRenderingContext | WebGL2RenderingContext;
@@ -55,6 +48,16 @@ export class Live2DAvatar extends CubismUserModel {
     CubismIdHandle
   >;
   private mouthOpen = 0;
+  private outfit?: OutfitRig;
+
+  setWind(enabled: boolean): void {
+    if (this.outfit) this.outfit.wind = enabled;
+  }
+
+  get outfitProfile() {
+    return this.outfit?.profile;
+  }
+  private guide?: { width: number; funnel: number; smileL: number; smileR: number };
 
   private constructor(
     name: string,
@@ -71,6 +74,7 @@ export class Live2DAvatar extends CubismUserModel {
   static async load(gl: GL, dir: string, file: string, shaderDir: string, onProgress?: Progress): Promise<Live2DAvatar> {
     const downloads = new Downloads(onProgress);
     const settingBytes = await downloads.bytes(dir + file);
+    const { AmadeusOutfit } = JSON.parse(new TextDecoder().decode(settingBytes));
     const setting = new CubismModelSettingJson(settingBytes, settingBytes.byteLength);
     const avatar = new Live2DAvatar(file.replace(/\.model3\.json$/, ""), shaderDir);
 
@@ -91,6 +95,17 @@ export class Live2DAvatar extends CubismUserModel {
     if (physics) avatar.loadPhysics(physics, physics.byteLength);
     if (pose) avatar.loadPose(pose, pose.byteLength);
     avatar.bindIds();
+    if (AmadeusOutfit === "portrait" || AmadeusOutfit === "book") {
+      avatar.apply(neutralPose(), 0);
+      const model = avatar.getModel();
+      const { ids, vertexPositions } = model.getModel().drawables;
+      const outfit = new OutfitRig(AmadeusOutfit, ids, vertexPositions);
+      avatar.outfit = outfit;
+      // Supply corrected positions only at the renderer boundary. Core
+      // still computes the original pose and physics afresh every frame.
+      const original = model.getDrawableVertices.bind(model);
+      model.getDrawableVertices = index => outfit.vertices.get(index) ?? original(index);
+    }
 
     avatar.createRenderer(gl.drawingBufferWidth, gl.drawingBufferHeight);
     const renderer = avatar.getRenderer();
@@ -116,16 +131,29 @@ export class Live2DAvatar extends CubismUserModel {
     model.setParameterValueById(ids.bodyZ, pose.bodyRoll);
     model.setParameterValueById(ids.eyeBallX, clamp(pose.eyeX, -1, 1));
     model.setParameterValueById(ids.eyeBallY, clamp(pose.eyeY, -1, 1));
-    model.setParameterValueById(ids.eyeLOpen, clamp(pose.eyeOpen, 0, 1));
-    model.setParameterValueById(ids.eyeROpen, clamp(pose.eyeOpen, 0, 1));
+    const follow = 1 - 0.11 * clamp(-pose.eyeY, 0, 1);
+    const left = clamp(pose.eyeOpen + pose.lidOffset, 0, 1) * follow;
+    const right = clamp(pose.eyeOpen - pose.lidOffset, 0, 1) * follow;
+    model.setParameterValueById(ids.eyeLOpen, left);
+    model.setParameterValueById(ids.eyeROpen, right);
     model.setParameterValueById(ids.breath, clamp(pose.breath, 0, 1));
-    const mouth = mouthShape(pose.vowels);
+    const mouth = mouthShape(pose.vowels, !!this.guide);
+    if (this.guide) {
+      const { width, funnel, smileL, smileR } = this.guide;
+      model.setParameterValueByIndex(width, mouth.width);
+      if (funnel >= 0) model.setParameterValueByIndex(funnel, mouth.funnel);
+      // Lift the lower lid in transit. Return to the rig's own sealed
+      // keyform at zero so the smile blend cannot expose the iris.
+      if (smileL >= 0) model.setParameterValueByIndex(smileL, 0.7 * left * (1 - left));
+      if (smileR >= 0) model.setParameterValueByIndex(smileR, 0.7 * right * (1 - right));
+    }
     this.mouthOpen = mouth.open;
     model.setParameterValueById(ids.mouthOpen, mouth.open);
     model.setParameterValueById(ids.mouthForm, mouth.form);
     this._physics?.evaluate(model, delta);
     this._pose?.updateParameters(model, delta);
     model.update();
+    this.outfit?.update(delta);
   }
 
   /** The mouth-open value last written to the model (0–1). */
@@ -157,6 +185,12 @@ export class Live2DAvatar extends CubismUserModel {
 
   private bindIds(): void {
     const id = (name: string): CubismIdHandle => CubismFramework.getIdManager().getId(name);
+    const params = this.getModel().getModel().parameters.ids;
+    const width = params.indexOf("ParamMouthPuckerWiden");
+    if (width >= 0) {
+      this.guide = { width, funnel: params.indexOf("ParamMouthFunnel"),
+        smileL: params.indexOf("ParamEyeLSmile"), smileR: params.indexOf("ParamEyeRSmile") };
+    }
     this.ids = {
       angleX: id(P.ParamAngleX),
       angleY: id(P.ParamAngleY),
@@ -173,20 +207,6 @@ export class Live2DAvatar extends CubismUserModel {
       mouthForm: id(P.ParamMouthForm),
     };
   }
-}
-
-function mouthShape(vowels: Record<Vowel, number>): { open: number; form: number } {
-  let open = 0;
-  let form = 0;
-  let total = 0;
-  for (const vowel of VOWELS) {
-    const weight = vowels[vowel];
-    if (weight <= 0) continue;
-    open += weight * MOUTH[vowel].open;
-    form += weight * MOUTH[vowel].form;
-    total += weight;
-  }
-  return { open: clamp(open, 0, 1), form: total > 0 ? clamp(form / total, -1, 1) : 0 };
 }
 
 /** Fetches files while adding up bytes received for one progress readout. */
