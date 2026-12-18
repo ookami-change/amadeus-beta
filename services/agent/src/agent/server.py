@@ -43,7 +43,8 @@ from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
 
 PERSONAS = AGENT_ROOT / "src" / "agent" / "prompts" / "personas"
-# xiaoman (2026-12-17) matches the Live2D model; kelaode is persona v1, the maid.
+# xiaoman (2026-12-17) matches the Live2D model; kelaode is persona v1, the maid;
+# kurisu (2026-12-18) is Makise Kurisu, for the owner's private use only.
 DEFAULT_PERSONA = "xiaoman"
 
 

@@ -245,7 +245,7 @@ function round(value: number): number {
 
 /**
  * This browser's id for her memory (MEM-0): random, made once, kept in local storage.
- * P2 replaces it with the signed-in account; the server's store does not change.
+ * The project is for the owner's own use (2026-12-18): no accounts, this id is the user.
  */
 export function browserUser(): string | null {
   const key = "amadeus.user";

@@ -78,7 +78,7 @@ class Checks(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn("称他为", text)  # the user's gender is unknown (product, 2026-12-17)
             self.assertIn("最多三句", text)
-            self.assertIn("只叫店长", text)
+            self.assertIn("也不去猜", text)  # no guessing the user's gender
 
     def test_every_persona_has_a_voice(self) -> None:
         base = Settings.from_environ()
