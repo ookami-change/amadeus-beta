@@ -163,7 +163,10 @@ async def session(
     log_dir: Path | None,
     memory: Memory | None = None,
     idle_s: float = IDLE_S,
+    frozen: bool = False,
 ) -> None:
+    """``frozen``: memory is read and injected, but she does not speak first and nothing is
+    written or consolidated (the latency replay with memory, MEM-0's "不阻塞" check)."""
     try:
         first = await asyncio.wait_for(ws.recv(), timeout=10)
         hello = p.parse(first)
@@ -183,7 +186,8 @@ async def session(
     sink = WsSink(ws, log_file)
     user = valid_user(hello.user) if memory is not None else None
     if memory is not None and user is not None:
-        memory.store.start_session(user, session_id)
+        if not frozen:
+            memory.store.start_session(user, session_id)
         system = system_prompt(
             system, remembered(memory.store, user, now=time.time(), session=session_id)
         )
@@ -209,7 +213,7 @@ async def session(
         await ws.send(p.Welcome(p.PROTOCOL_VERSION, session_id, p.SPEECH_SAMPLE_RATE).to_json())
         await engine.start()
         background.append(asyncio.create_task(_watch_idle(ws, engine, idle_s)))
-        if memory is not None and user is not None:
+        if memory is not None and user is not None and not frozen:
             background.append(asyncio.create_task(_open(engine, memory, user, session_id)))
         async for frame in ws:
             if isinstance(frame, bytes):
@@ -235,7 +239,7 @@ async def session(
             task.cancel()
         await asyncio.gather(*background, return_exceptions=True)
         await engine.close()
-        if memory is not None and user is not None:
+        if memory is not None and user is not None and not frozen:
             memory.store.end_session(session_id, engine.history)
             memory.later(user, session_id)
         if log_file is not None:
@@ -323,6 +327,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 config=config,
                 log_dir=args.log_dir,
                 memory=memory,
+                frozen=args.memory_frozen,
             )
         finally:
             active -= 1
@@ -353,6 +358,11 @@ def main() -> None:
     parser.add_argument("--log-dir", type=Path, default=AGENT_ROOT / "logs")
     parser.add_argument("--memory-db", type=Path, help="MEM-0's file (default AGENT_MEMORY_DB)")
     parser.add_argument("--no-memory", action="store_true", help="no memory, no opening line")
+    parser.add_argument(
+        "--memory-frozen",
+        action="store_true",
+        help="inject memory but never write it and never speak first (latency replays)",
+    )
     parser.add_argument(
         "--max-sessions", type=int, default=0, help="refuse more at once (close 1013); 0 = no cap"
     )

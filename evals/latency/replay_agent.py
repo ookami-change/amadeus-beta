@@ -64,6 +64,8 @@ SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
 PROTOCOL = "0.4.0"
+USER: str | None = None
+"""``--user``: sessions carry a memory (MEM-0); run the server with ``--memory-frozen``."""
 RECORD_LIST = Path(__file__).resolve().parent / "turns" / "record" / "overlap.json"
 _NOT_CONTENT = re.compile(r"[\s\W_]+", re.UNICODE)
 
@@ -184,7 +186,7 @@ async def replay(
     player = Player()
     state: dict[str, Any] = {"value": "", "reports": 0, "last": 0.0}
     async with connect(url, max_size=1 << 22) as ws:
-        hello = {"type": "hello", "protocol": PROTOCOL, "client": "replay", "sample_rate": 16000, "user": None}
+        hello = {"type": "hello", "protocol": PROTOCOL, "client": "replay", "sample_rate": 16000, "user": USER}
         await ws.send(json.dumps(hello))
         welcome = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
         if welcome.get("type") != "welcome":
@@ -601,7 +603,10 @@ def main() -> None:
     parser.add_argument("--bases", default="t03,t06,t09,t13,t17", help="recordings she answers")
     parser.add_argument("--after-ms", type=float, default=2000.0, help="clip starts this long into her reply")
     parser.add_argument("--out", type=Path, default=tc.RESULTS / "m1-replay.json")
+    parser.add_argument("--user", help="send this user in hello (memory injected, MEM-0)")
     args = parser.parse_args()
+    global USER
+    USER = args.user
     payload = asyncio.run(overlay_campaign(args) if args.overlay else campaign(args))
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

@@ -13,14 +13,15 @@ WorkingDirectory=/opt/amadeus/agent
 EnvironmentFile=/dev/shm/amadeus-agent.env
 Environment=PYTHONPATH=/opt/amadeus/agent/src
 # 172.18.0.1 is the Docker bridge the shared Caddy reaches host services on.
-ExecStart=/opt/amadeus/agent/.venv/bin/python -m agent.server --host 172.18.0.1 --port 3140 --max-sessions 1 --log-dir /var/lib/amadeus-agent/logs
+ExecStart=/opt/amadeus/agent/.venv/bin/python -m agent.server --host 172.18.0.1 --port 3140 --max-sessions 1 --log-dir /var/lib/amadeus-agent/logs --memory-db /var/lib/amadeus-agent/memory.sqlite3
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes
 PrivateTmp=yes
-# /var/lib/amadeus-agent, owned by the service user (session logs hold transcripts).
+# /var/lib/amadeus-agent, owned by the service user: session logs and MEM-0 memory
+# (both hold what was said, so the directory is 0700).
 StateDirectory=amadeus-agent
 StateDirectoryMode=0700
 MemoryMax=800M
