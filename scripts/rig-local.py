@@ -180,7 +180,12 @@ def bind(args: argparse.Namespace) -> None:
         settings = json.loads(manifest.read_text())
         settings["AmadeusOutfit"] = args.outfit
         manifest.write_text(json.dumps(settings, indent=2) + "\n")
+    if args.reactions:
+        subprocess.run(
+            [*LOW, "node", "scripts/reactions.mjs", model], cwd=WEB, check=True
+        )
     inputs = {
+        "reactions": args.reactions,
         "outfit": args.outfit,
         "sourceSha256": sha(source),
         "bindingInputSha256": sha(export),
@@ -240,8 +245,15 @@ def main() -> None:
         help="Apply the Amadeus portrait or full-body book rig profile",
     )
     parser.add_argument("--mesh", type=int, default=64, choices=[48, 64])
+    parser.add_argument(
+        "--reactions", action="store_true", help="Include conversational Cubism motions"
+    )
     parser.add_argument("--wav", type=Path, default=WEB / "public/audio/sample.wav")
     args = parser.parse_args()
+    if args.reactions and (not args.psd or args.outfit):
+        parser.error(
+            "Use --reactions with a PSD without the book/portrait mesh overrides"
+        )
     if args.setup == bool(args.psd) or (
         (args.split_eyes or args.clean_lashes or args.double_resolution or args.outfit)
         and not args.guide_mouth

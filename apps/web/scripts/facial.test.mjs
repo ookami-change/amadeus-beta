@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createServer } from "vite";
+import { motion, reactions } from "./reactions.mjs";
 
 // Use the web app's TS loader without listening on a port or watching files.
 const vite = await createServer({
@@ -15,6 +16,50 @@ await vite.close();
 
 const vowel = (v, w = 1) => ({ ...neutralPose().vowels, [v]: w });
 const total = weights => VOWELS.reduce((sum, k) => sum + weights[k], 0);
+
+test("conversational clips have consistent, neutral-to-neutral restricted Beziers", () => {
+  const ids = { has: () => true };
+  assert.equal(new Set(reactions.map(r => r.file)).size, 6);
+  for (const { name } of reactions) {
+    const { Meta, Curves } = motion(name, ids);
+    assert.equal(Meta.CurveCount, Curves.length);
+    assert.equal(Meta.Loop, false);
+    let count = 0;
+    for (const { Id, Segments: keys } of Curves) {
+      assert.doesNotMatch(Id, /^Param(Eye[LR]Open|Breath|Mouth(OpenY|Form|PuckerWiden|Funnel))$/);
+      assert.deepEqual(keys.slice(0, 2), [0, 0]);
+      assert.deepEqual(keys.slice(-2), [Meta.Duration, 0]);
+      for (let i = 2; i < keys.length; i += 7) {
+        const [kind, left, v1, right, v2, t, value] = keys.slice(i, i + 7);
+        assert.equal(kind, 1);
+        assert.ok(keys[i - 2] < left && left < right && right < t);
+        assert.ok(Math.abs((right - left) * 3 - (t - keys[i - 2])) < 1e-6);
+        assert.equal(v1, keys[i - 1]);
+        assert.equal(v2, value);
+        assert.ok(Math.abs(value) <= (Id.includes("Angle") ? 30 : 1));
+        count++;
+      }
+    }
+    assert.equal(count, Meta.TotalSegmentCount);
+    assert.equal(count * 3 + Meta.CurveCount, Meta.TotalPointCount);
+  }
+});
+
+test("reactions can run without optional face parameters and preserve eye lead", () => {
+  const ids = new Set(["ParamAngleX", "ParamAngleY", "ParamEyeBallX"]);
+  for (const { name } of reactions) {
+    const { Curves } = motion(name, ids);
+    assert.ok(Curves.length && Curves.every(c => ids.has(c.Id)));
+  }
+  const { Curves } = motion("Deflect", ids);
+  const minTime = id => {
+    const keys = Curves.find(c => c.Id === id).Segments;
+    const ends = keys.filter((_, i) => i % 7 === 1);
+    return keys[ends.indexOf(Math.min(...ends)) * 7];
+  };
+  assert.ok(minTime("ParamEyeBallX") < minTime("ParamAngleX"));
+  assert.throws(() => motion("Listen", new Set()), /No compatible parameters/);
+});
 
 test("each blink seals both eyes and finishes within one frame of the same duration", () => {
   for (const fps of [24, 30, 60, 120]) {

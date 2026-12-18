@@ -123,7 +123,7 @@ export class Live2DAvatar extends CubismUserModel {
   }
 
   /** Write one frame's pose, then run physics and part fades. */
-  apply(pose: Pose, delta: number): void {
+  apply(pose: Pose, delta: number, beforePhysics?: () => void): void {
     const model = this.getModel();
     model.loadParameters();
     const ids = this.ids;
@@ -154,6 +154,7 @@ export class Live2DAvatar extends CubismUserModel {
     this.mouthOpen = mouth.open;
     model.setParameterValueById(ids.mouthOpen, mouth.open);
     model.setParameterValueById(ids.mouthForm, mouth.form);
+    beforePhysics?.();
     this._physics?.evaluate(model, delta);
     this._pose?.updateParameters(model, delta);
     model.update();

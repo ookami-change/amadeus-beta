@@ -1,5 +1,7 @@
 // Local inspection only. Cubism Core is loaded by the offline page before this bundle.
 import { CubismFramework } from "@framework/live2dcubismframework";
+import { CubismMotion } from "@framework/motion/cubismmotion";
+import { CubismMotionQueueEntry } from "@framework/motion/cubismmotionqueueentry";
 import { Live2DAvatar } from "../src/live2d/avatar";
 import { Idle, blinkAt, BLINK_DURATION } from "../src/idle";
 import { applyGesture, durations, type Gesture } from "../src/gestures";
@@ -29,21 +31,47 @@ async function start() {
   const wind = document.querySelector<HTMLInputElement>("#wind")!;
   const mode = document.querySelector<HTMLSelectElement>("#pose")!;
   const torso = document.querySelector<HTMLButtonElement>("#torso")!;
-  document.querySelector<HTMLElement>("#outfit")!.hidden = !rig.outfitProfile;
+  const clips = Array.from(document.querySelectorAll<HTMLButtonElement>("#reactions button"));
+  const reacting = clips.length > 0;
+  const yaw = CubismFramework.getIdManager().getId("ParamAngleX");
+  document.querySelector<HTMLElement>("#outfit")!.hidden = !rig.outfitProfile && !reacting;
+  wind.closest("label")!.hidden = !rig.outfitProfile;
+  document.querySelector<HTMLButtonElement>("#wave")!.hidden = !rig.outfitProfile;
   torso.hidden = rig.outfitProfile !== "book";
   let action: { kind: Gesture; time: number } | undefined;
   const actions = new Map<Gesture, HTMLButtonElement>();
+  let reaction: { file: string; time: number; motion: CubismMotion; entry: CubismMotionQueueEntry } | undefined;
+  for (const button of clips) {
+    const file = button.dataset.file!;
+    const buffer = await (await fetch("/rig/" + file)).arrayBuffer();
+    const motion = CubismMotion.create(buffer, buffer.byteLength, undefined, undefined, true);
+    if (!motion || !(motion.getDuration() > 0)) throw Error("无法读取动作 " + file);
+    motion.setEffectIds([], []);
+    button.onclick = () => {
+      if (action || reaction) return;
+      if (paused) controls.click();
+      const entry = new CubismMotionQueueEntry();
+      entry.setIsStarted(true);
+      entry.setStartTime(0);
+      entry.setFadeInStartTime(0);
+      entry.setEndTime(motion.getDuration());
+      reaction = { file, time: 0, motion, entry };
+      button.setAttribute("aria-pressed", "true");
+      for (const b of [...clips, ...actions.values()]) b.disabled = true;
+    };
+  }
   for (const kind of Object.keys(durations) as Gesture[]) {
     const button = document.querySelector<HTMLButtonElement>("#" + kind)!;
     actions.set(kind, button);
     button.onclick = () => {
       if (paused) controls.click();
-      if (action) return;
+      if (action || reaction) return;
       if (kind === "wave" && Number(zoom.value) > (upperBody ? 3.25 : 1.96)) {
         upperBody = rig.outfitProfile === "book";
         zoom.value = upperBody ? "3.25" : zoom.min;
       }
       action = { kind, time: 0 };
+      for (const b of clips) b.disabled = true;
       for (const [key, btn] of actions) {
         btn.disabled = true;
         btn.setAttribute("aria-pressed", String(key === kind));
@@ -85,7 +113,13 @@ async function start() {
     controls.textContent = paused ? "继续" : "暂停动作";
   };
   audio.onplay = () => { if (paused) controls.click(); };
-  canvas.onpointermove = e => gaze.pointer(e.clientX, e.clientY);
+  canvas.onpointermove = e => {
+    const rect = canvas.getBoundingClientRect();
+    gaze.pointer(
+      (e.clientX - rect.left) / rect.width * window.innerWidth,
+      (e.clientY - rect.top) / rect.height * window.innerHeight,
+    );
+  };
   document.onvisibilitychange = () => { if (document.hidden) audio.pause(); };
   const sampleMouth = speechTrack(pcm, 24000);
   let previous = 0;
@@ -118,6 +152,7 @@ async function start() {
       applyGesture(pose, action.kind, action.time);
       if (action.time >= durations[action.kind]) {
         action = undefined;
+        for (const b of clips) b.disabled = false;
         for (const btn of actions.values()) {
           btn.disabled = false;
           btn.setAttribute("aria-pressed", "false");
@@ -133,7 +168,24 @@ async function start() {
       inspection += dt / 4;
       if (inspection > BLINK_DURATION) inspection = null;
     }
-    rig.apply(pose, dt);
+    if (reaction) {
+      reaction.time += dt;
+      if (reaction.time >= reaction.motion.getDuration()) {
+        reaction.entry.release();
+        reaction = undefined;
+        for (const b of [...clips, ...actions.values()]) {
+          b.disabled = false;
+          b.setAttribute("aria-pressed", "false");
+        }
+      }
+    }
+    const active = reaction;
+    rig.apply(pose, dt, active && (() =>
+      active.motion.updateParameters(rig.getModel(), active.entry, active.time)));
+    if (reacting) {
+      canvas.dataset.reaction = active?.file ?? "";
+      canvas.dataset.yaw = String(rig.getModel().getParameterValueById(yaw));
+    }
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(0, 0, 0, 0);

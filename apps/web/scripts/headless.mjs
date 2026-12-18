@@ -1,4 +1,5 @@
 import { playerPage } from "./player-page.mjs";
+import { reactions } from "./reactions.mjs";
 // Run from apps/web. All HTTP requests are intercepted. No listening socket or user profile.
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, realpath, stat, writeFile } from "node:fs/promises";
@@ -22,8 +23,10 @@ if (model) {
   const root = dirname(await realpath(model));
   assets.set("/rig/rig.model3.json", await realpath(model));
   const refs = JSON.parse(await readFile(model, "utf8")).FileReferences;
-  for (const name of [refs.Moc, ...refs.Textures, refs.Physics, refs.Pose].filter(Boolean)) {
-    if (!/^[\w./-]+\.(moc3|png|physics3\.json|pose3\.json)$/i.test(name) || name.includes(".."))
+  const clips = reactions.every(r => refs.Motions?.["React" + r.name]?.[0]?.File === r.file) ? reactions : [];
+  for (const name of [refs.Moc, ...refs.Textures, refs.Physics, refs.Pose, ...clips.map(r => r.file)].filter(Boolean)) {
+    if ((!/^[\w./-]+\.(moc3|png|physics3\.json|pose3\.json)$/i.test(name) &&
+      !clips.some(r => r.file === name)) || name.includes(".."))
       throw Error("Unexpected asset name");
     const path = await realpath(resolve(root, name));
     if (!path.startsWith(root + sep) || !(await stat(path)).isFile()) throw Error("Invalid rig path");

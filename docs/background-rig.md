@@ -47,6 +47,29 @@ uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/head.psd 
 - 「挥手」「点头致意」「摇头」各播放一次，可暂停，结束后回到所选模式。动作按已播放的秒数采样，保留原有语音口型。两版的张开手掌及头像稿画面外的衣袖由 Web 运行时补绘，手指随手腕摆动。挥手时若面部特写会裁掉手，画面会切回头像全图或持书稿上半身。切换握姿时的轮廓、袖口及手指细节需目视复查。
 - 生成的 `model3.json` 增加 `AmadeusOutfit` 字段。只有标记过的模型在 Amadeus Web 运行时和离线预览中启用这些约束。单独用第三方播放器打开 moc3 不包含这部分行为。更换立绘、构图或分层后需要重新校准袖口、发带和耳坠的位置，其他稿件请省略 `--outfit`。
 
+### 对话动作
+
+给独立分层稿追加 `--reactions`，在本次导出的模型目录写入六个标准 Cubism 动作，注册到 `avatar.model3.json` 的 `FileReferences.Motions`。例如：
+
+```bash
+uv run --no-project --python 3.12 python scripts/rig-local.py /path/to/portrait.psd --reactions --guide-mouth --mesh 48 --wav /path/to/line.wav
+```
+
+示例用于只有闭嘴线稿的 PSD。已有完整口型时去掉 `--guide-mouth`。对话动作和 `--outfit` 分开试绑，旧稿的发带、书和手腕约束依赖程序姿势，无法直接跟随外部动作曲线。
+
+| 动作组 | 播放器按钮 | 观察点 |
+| --- | --- | --- |
+| ReactListen | 倾听 | 轻点头，视线保持在说话人附近 |
+| ReactQuestion | 追问 | 单眉抬起，头部稍后偏向一侧 |
+| ReactCorrect | 纠正 | 短促摇头，接一个落点明确的点头 |
+| ReactReflect | 思考 | 看向斜上方，先把视线移回来再转正 |
+| ReactDeflect | 被夸 | 先移开眼神，再别过脸，最后回看 |
+| ReactStay | 陪伴 | 收下巴，放松眉眼，身体微微前倾 |
+
+动作曲线按本次导出的 `avatar.cdi3.json` 过滤。缺少眉角、嘴角或脸颊等参数时会省略对应曲线。即使模型有参数，也需要检查是否绑定了可见的图层。六个动作均不占用眨眼、呼吸和元音控制参数。
+
+在离线预览中手动选择动作，切到「固定姿势」可以排除待机影响。播放语音时可叠加动作，拖动音轨只定位口型。预览器直接读取导出的动作文件，未改动实时会话的默认模型或动作触发逻辑。
+
 ## 查看结果
 
 每次独立建目录 `autorig/jobs/bind-*/`，命令成功后打印离线预览位置。
