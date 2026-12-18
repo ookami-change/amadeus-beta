@@ -13,6 +13,7 @@
     "latency:full": "uv run --directory evals python -m latency.run",
     "tts": "uv run --directory evals python -m tts.synthesize",
     "dev": "pnpm --filter @amadeus/web dev",
-    "download:live2d": "bash apps/web/scripts/download-live2d.sh"
+    "download:live2d": "bash apps/web/scripts/download-live2d.sh",
+    "memory-eval": "uv run --directory services/agent env PYTHONPATH=src python scripts/memory_eval.py"
   }
 }
