@@ -86,6 +86,10 @@ MS_PER_CHAR = 230.0
 """Her speaking pace, for cutting history while the rest of the reply is still being synthesized."""
 
 
+OPENING_CUE = "（店长推门进来）"
+"""History's user entry before her opening line (MEM-0d): she spoke first, nobody asked."""
+
+
 @dataclass(frozen=True)
 class TurnConfig:
     short_ms: float = 1400.0
@@ -169,6 +173,8 @@ class Turn:
     sockets_before: int = 0
     carry: str = ""
     """The user's words from a turn she yielded; this turn answers them joined with its own."""
+    opening: bool = False
+    """Her opening line (MEM-0d): no user words; a failure is dropped, not apologized for."""
 
 
 @dataclass
@@ -267,6 +273,31 @@ class Engine:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
         return task
+
+    async def open_with(self, line: str | None, instruction: str = "") -> Attempt | None:
+        """MEM-0d: she speaks first. ``line`` is said as it is; without one the LLM answers
+        ``instruction`` (which history does not keep). None if the user is already talking."""
+        if self.turn is not None or self.speech is not None:
+            return None
+        self._turns += 1
+        now = self.now_ms()
+        turn = Turn(
+            id=self._turns,
+            onset_ms=now,
+            committed=True,
+            commit_ms=now,
+            commit_text=OPENING_CUE,
+            sockets_before=self.voices.opened,
+            opening=True,
+        )
+        self.turn = turn
+        await self.sink.message(p.Prepare(turn.id))
+        await self.sink.message(p.State("thinking", turn.id))
+        att = self._launch(turn, OPENING_CUE, "opening", fixed=line)
+        if line is None:
+            att.user = instruction
+        await self._release(att)
+        return att
 
     # ---- mic audio ----
 
@@ -617,6 +648,9 @@ class Engine:
             await self._stop(att, "error")
         att.fate = "failed"
         turn.active = None
+        if turn.opening:
+            await self._finish_turn(turn, att.error)  # no greeting beats an apology
+            return
         if att.reason == "fallback":
             await self.sink.message(p.Error("tts", att.error, retryable(att.error)))
             await self._finish_turn(turn, att.error)
@@ -715,7 +749,8 @@ class Engine:
             if speech.entries is not None:
                 for entry in speech.entries:
                     self.history.remove(entry)
-            overlap.turn.carry = join_turns(_said(before, att), overlap.turn.carry)
+            if not before.opening:
+                overlap.turn.carry = join_turns(_said(before, att), overlap.turn.carry)
             if not before.ended:
                 await self._finish_turn(before, "yielded")
         else:
@@ -747,7 +782,7 @@ class Engine:
     async def _yield(self, turn: Turn) -> None:
         """The user spoke again before she was heard: drop the reply, answer the whole thing."""
         active = turn.active
-        said = _said(turn, active)
+        said = "" if turn.opening else _said(turn, active)
         if active is not None:
             await self._retire(turn, active, "yielded")
         await self._finish_turn(turn, "yielded")
@@ -785,7 +820,11 @@ class Engine:
             speak_ms=_round(kept.speak_ms if kept else None),
             sockets=self.voices.opened - turn.sockets_before,
             voice_wait_ms=_round(kept.voice_wait_ms if kept else None),
-            user_text=kept.user if kept else join_turns(turn.carry, turn.commit_text),
+            user_text=OPENING_CUE
+            if turn.opening
+            else kept.user
+            if kept
+            else join_turns(turn.carry, turn.commit_text),
             error=error,
         )
         self.reports.append(report)

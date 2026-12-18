@@ -1,0 +1,136 @@
+"""MEM-0c: the 「你记得的事」 block, put after the persona once at the start of a session.
+
+The persona comes first and stays byte for byte the same, so the vendor's prompt
+cache still covers it; everything that changes from one session to the next is
+here. Nothing is looked up again during the session (MEM-0 has no per-turn
+retrieval).
+"""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta, timezone
+
+from agent.memory.store import Store, Todo
+
+SHANGHAI = timezone(timedelta(hours=8), "Asia/Shanghai")
+WEEKDAYS = "一二三四五六日"
+
+GUIDE = (
+    "下面是你记得的事。只有这些是真的；没写着的，就是你不知道，不要编，也不要说“我记得你说过”。"
+    "提起来的时候要自然，像顺口想起，不要复述成清单，一次只提一两件。"
+    "拿不准的说“你好像说过……是吧？”。"
+)
+
+
+def local(at: float) -> datetime:
+    return datetime.fromtimestamp(at, UTC).astimezone(SHANGHAI)
+
+
+def part_of_day(moment: datetime) -> str:
+    hour = moment.hour
+    if hour < 5:
+        return "凌晨"
+    if hour < 9:
+        return "早上"
+    if hour < 11:
+        return "上午"
+    if hour < 13:
+        return "中午"
+    if hour < 18:
+        return "下午"
+    if hour < 23:
+        return "晚上"
+    return "深夜"
+
+
+def clock(moment: datetime) -> str:
+    hour = moment.hour if moment.hour <= 12 else moment.hour - 12  # 凌晨0点, 中午12点, 下午1点
+    return f"{part_of_day(moment)}{hour}点{moment.minute:02d}分"
+
+
+def when(moment: datetime) -> str:
+    """「12月18日 星期五 凌晨0点40分」"""
+    return f"{moment.month}月{moment.day}日 星期{WEEKDAYS[moment.weekday()]} {clock(moment)}"
+
+
+def since(seconds: float) -> str:
+    minutes = seconds / 60
+    if minutes < 10:
+        return "刚刚"
+    if minutes < 60:
+        return f"{int(minutes)}分钟前"
+    hours = minutes / 60
+    if hours < 24:
+        return f"{int(hours)}个小时前"
+    days = hours / 24
+    if days < 2:
+        return "昨天"
+    if days < 14:
+        return f"{int(days)}天前"
+    if days < 60:
+        return f"{int(days // 7)}个星期前"
+    return f"{int(days // 30)}个月前"
+
+
+def due_state(todo: Todo, today: date) -> str:
+    if not todo.due:
+        return ""
+    try:
+        due = date.fromisoformat(todo.due[:10])
+    except ValueError:
+        return f"（时间：{todo.due}）"
+    if due < today:
+        return f"（{due.month}月{due.day}日，已经过了）"
+    if due == today:
+        return "（就是今天）"
+    if due == today + timedelta(days=1):
+        return "（明天）"
+    return f"（{due.month}月{due.day}日）"
+
+
+def remembered(store: Store, user: str, *, now: float, session: str | None = None) -> str:
+    """The block for ``user`` at ``now``. ``session`` is the one starting, left out of "last"."""
+    moment = local(now)
+    lines = ["# 你记得的事", GUIDE, "", f"现在是{when(moment)}（上海时间）。"]
+    last = store.last_session(user, before=session)
+    if last is None:
+        lines.append("这是你和店长第一次见面。你还不知道怎么称呼店长。")
+    else:
+        ended = last.ended_at or last.started_at
+        lines.append(f"上次见到店长是{since(now - ended)}，{when(local(ended))}。")
+
+    facts = store.facts(user)
+    if facts:
+        lines += ["", "关于店长："]
+        lines += [f"- {fact.fact}" for fact in facts]
+
+    summary = store.last_summary(user, before=session)
+    if summary is not None and summary.summary:
+        lines += ["", f"上次聊的：{summary.summary}"]
+        if summary.mood:
+            lines.append(f"那次聊完，你的心情：{summary.mood}")
+
+    todos = store.todos(user, status=("pending", "asked"))
+    if todos:
+        today = moment.date()
+        lines += ["", "还没聊完、以后可以问问的事："]
+        for todo in todos:
+            asked = "（上次已经问过）" if todo.status == "asked" else ""
+            lines.append(f"- {todo.text}{due_state(todo, today)}{asked}")
+    return "\n".join(lines)
+
+
+def system_prompt(persona: str, block: str) -> str:
+    return f"{persona.rstrip()}\n\n{block}\n"
+
+
+def opening_instruction(store: Store | None, user: str | None, *, session: str | None) -> str:
+    """What the fast model is asked when no line was prepared (first visit, or not ready)."""
+    first = store is None or user is None or store.last_session(user, before=session) is None
+    if first:
+        ask = "这是店长第一次来。你先开口，用一两句话打个招呼，问问该怎么称呼店长。"
+    else:
+        ask = "你先开口，用一两句话打个招呼。可以想想现在几点、离上次见面多久。"
+    recent = store.recent_openings(user) if store is not None and user is not None else []
+    avoid = f"不要和这些开场重复：{'；'.join(recent)}。" if recent else ""
+    return f"（店长推门进来了。{ask}{avoid}只说这一两句。）"

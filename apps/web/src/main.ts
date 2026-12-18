@@ -5,7 +5,7 @@ import { Gaze } from "./gaze";
 import { Idle } from "./idle";
 import { LipSync, elementSource, type VisemeKey } from "./lipsync";
 import { VoiceIO } from "./audio/voice-io";
-import { Conversation } from "./conversation";
+import { Conversation, browserUser } from "./conversation";
 import type { DirectorState } from "@amadeus/protocol";
 import { neutralPose } from "./pose";
 import { PerfMonitor } from "./perf";
@@ -210,7 +210,7 @@ async function enter(): Promise<void> {
         status.textContent = text;
       },
       closed: (reason) => leave(reason),
-    });
+    }, params.has("nomemory") ? null : browserUser());
     await talk.open();
     gaze.converse(true);
     document.body.classList.add("talking");

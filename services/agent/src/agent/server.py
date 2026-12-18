@@ -28,12 +28,16 @@ from websockets.exceptions import ConnectionClosed
 
 from agent import protocol as p
 from agent.engine import Engine, TurnConfig
+from agent.memory.consolidate import QwenJSON
+from agent.memory.recall import opening_instruction, remembered, system_prompt
+from agent.memory.service import Memory, valid_user
+from agent.memory.store import Store
 from agent.ratelimit import RateGate
 from agent.settings import AGENT_ROOT, Settings, load_dotenv
 from agent.vad import SileroVAD, SpeechTracker
 from agent.vendors.asr_volc import VolcASR
 from agent.vendors.llm_qwen import QwenLLM, http_client
-from agent.vendors.mock import MockASR, MockLLM, MockVoice
+from agent.vendors.mock import MockASR, MockJSON, MockLLM, MockVoice
 from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
@@ -65,6 +69,10 @@ def persona_path(name: str) -> Path:
 
 
 log = logging.getLogger("agent")
+IDLE_S = 600.0
+"""Ten minutes with nobody talking ends the session (and starts consolidation, MEM-0b)."""
+OPENING_DELAY_S = 0.8
+"""After the welcome, before she speaks first: the page has just come in."""
 
 
 def energy_probability(hop: bytes) -> float:
@@ -153,6 +161,8 @@ async def session(
     history: list[dict[str, str]],
     config: TurnConfig,
     log_dir: Path | None,
+    memory: Memory | None = None,
+    idle_s: float = IDLE_S,
 ) -> None:
     try:
         first = await asyncio.wait_for(ws.recv(), timeout=10)
@@ -171,6 +181,12 @@ async def session(
             "a", encoding="utf-8"
         )
     sink = WsSink(ws, log_file)
+    user = valid_user(hello.user) if memory is not None else None
+    if memory is not None and user is not None:
+        memory.store.start_session(user, session_id)
+        system = system_prompt(
+            system, remembered(memory.store, user, now=time.time(), session=session_id)
+        )
     engine = Engine(
         asr=vendors.asr,
         llm=vendors.llm,
@@ -181,10 +197,20 @@ async def session(
         history=history,
         config=config,
     )
-    log.info("session %s from %s (%s)", session_id, ws.remote_address, hello.client)
+    log.info(
+        "session %s from %s (%s)%s",
+        session_id,
+        ws.remote_address,
+        hello.client,
+        " with memory" if user is not None else "",
+    )
+    background: list[asyncio.Task[None]] = []
     try:
         await ws.send(p.Welcome(p.PROTOCOL_VERSION, session_id, p.SPEECH_SAMPLE_RATE).to_json())
         await engine.start()
+        background.append(asyncio.create_task(_watch_idle(ws, engine, idle_s)))
+        if memory is not None and user is not None:
+            background.append(asyncio.create_task(_open(engine, memory, user, session_id)))
         async for frame in ws:
             if isinstance(frame, bytes):
                 await engine.feed(p.mic_pcm(frame))
@@ -205,10 +231,46 @@ async def session(
     except ConnectionClosed:
         pass
     finally:
+        for task in background:
+            task.cancel()
+        await asyncio.gather(*background, return_exceptions=True)
         await engine.close()
+        if memory is not None and user is not None:
+            memory.store.end_session(session_id, engine.history)
+            memory.later(user, session_id)
         if log_file is not None:
             log_file.close()
         log.info("session %s closed", session_id)
+
+
+async def _open(engine: Engine, memory: Memory, user: str, session: str) -> None:
+    """MEM-0d: the prepared line if there is one, otherwise one made up now."""
+    await asyncio.sleep(OPENING_DELAY_S)
+    store = memory.store
+    prepared = store.next_opening(user)
+    if prepared is not None:
+        if await engine.open_with(prepared.line) is not None:
+            store.use_opening(user, prepared)
+        return
+    att = await engine.open_with(None, opening_instruction(store, user, session=session))
+    if att is None:
+        return
+    await att.done.wait()
+    said = "".join(att.clauses)
+    if said and att.error is None:
+        store.add_opening(user, said, "now", session=session, used=True)  # for variety (I3)
+
+
+async def _watch_idle(ws: ServerConnection, engine: Engine, idle_s: float) -> None:
+    loop = asyncio.get_running_loop()
+    last = loop.time()
+    while True:
+        await asyncio.sleep(min(30.0, idle_s / 4))
+        if engine.turn is not None or engine.speech is not None:
+            last = loop.time()
+        elif loop.time() - last >= idle_s:
+            await ws.close(1000, "idle")
+            return
 
 
 async def main_async(args: argparse.Namespace) -> None:
@@ -224,6 +286,13 @@ async def main_async(args: argparse.Namespace) -> None:
             )
     vendors = Vendors(settings, mock=args.mock)
     await vendors.warm()
+    memory: Memory | None = None
+    if not args.no_memory:
+        # A mock run keeps its memory in RAM unless told where: no test data in the real file.
+        db = args.memory_db or (Path(":memory:") if args.mock else settings.memory_db)
+        memory = Memory(Store(db), MockJSON() if args.mock else QwenJSON(settings))
+        memory.recover()
+        log.info("memory in %s (%s)", db, "mock" if args.mock else settings.qwen_memory_model)
     system = persona_path(args.persona).read_text(encoding="utf-8")
     log.info(
         "persona %s, voice %s (%s)",
@@ -247,7 +316,13 @@ async def main_async(args: argparse.Namespace) -> None:
         active += 1
         try:
             await session(
-                ws, vendors, system=system, history=history, config=config, log_dir=args.log_dir
+                ws,
+                vendors,
+                system=system,
+                history=history,
+                config=config,
+                log_dir=args.log_dir,
+                memory=memory,
             )
         finally:
             active -= 1
@@ -258,6 +333,8 @@ async def main_async(args: argparse.Namespace) -> None:
             await server.serve_forever()
         finally:
             await vendors.close()
+            if memory is not None:
+                await memory.close()
 
 
 def main() -> None:
@@ -274,6 +351,8 @@ def main() -> None:
     parser.add_argument("--launch-ms", type=float, default=400.0)
     parser.add_argument("--serial", action="store_true", help="no speculative launch (baseline)")
     parser.add_argument("--log-dir", type=Path, default=AGENT_ROOT / "logs")
+    parser.add_argument("--memory-db", type=Path, help="MEM-0's file (default AGENT_MEMORY_DB)")
+    parser.add_argument("--no-memory", action="store_true", help="no memory, no opening line")
     parser.add_argument(
         "--max-sessions", type=int, default=0, help="refuse more at once (close 1013); 0 = no cap"
     )

@@ -43,7 +43,7 @@ class ServerTests(unittest.TestCase):
             async with serve(handler, "127.0.0.1", 0) as server:
                 port = server.sockets[0].getsockname()[1]
                 async with connect(f"ws://127.0.0.1:{port}") as ws:
-                    await ws.send(p.Hello(p.PROTOCOL_VERSION, "test", 16000).to_json())
+                    await ws.send(p.Hello(p.PROTOCOL_VERSION, "test", 16000, None).to_json())
                     welcome = p.parse(await ws.recv())
                     assert isinstance(welcome, p.Welcome)
                     audio = tone(800) + b"\x00\x00" * 16 * 2500

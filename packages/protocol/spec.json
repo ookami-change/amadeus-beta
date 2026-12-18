@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.4.0",
   "transport": "WebSocket. Text frames carry one JSON message each; binary frames carry audio.",
   "binary": {
     "mic": {
@@ -25,8 +25,8 @@
   "messages": {
     "hello": {
       "from": "client",
-      "doc": "First message on a new socket.",
-      "fields": { "protocol": "string", "client": "string", "sample_rate": "int" }
+      "doc": "First message on a new socket. user is a stable id for whoever is talking (MEM-0: her memory of them is kept under it); null talks to her without memory.",
+      "fields": { "protocol": "string", "client": "string", "sample_rate": "int", "user": "string?" }
     },
     "ping": {
       "from": "client",

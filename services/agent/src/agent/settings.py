@@ -41,6 +41,10 @@ class Settings:
     dashscope_key: str
     dashscope_base_url: str
     qwen_model: str
+    qwen_memory_model: str
+    """The flagship tier for consolidation (MEM-0b; owner chose qwen3.8-max 2026-12-18)."""
+    memory_db: Path
+    """MEM-0's SQLite file; outside the repository by default."""
     minimax_key: str
     minimax_base_url: str
     minimax_model: str
@@ -62,6 +66,13 @@ class Settings:
                 "DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"
             ).rstrip("/"),
             qwen_model=_get("QWEN_MODEL", "qwen3.8-flash"),
+            qwen_memory_model=_get("QWEN_MEMORY_MODEL", "qwen3.8-max"),
+            memory_db=Path(
+                _get(
+                    "AGENT_MEMORY_DB",
+                    str(Path.home() / ".local" / "share" / "amadeus" / "memory.sqlite3"),
+                )
+            ).expanduser(),
             minimax_key=_get("MINIMAX_API_KEY"),
             minimax_base_url=_get("MINIMAX_BASE_URL", "https://api.minimaxi.com").rstrip("/"),
             minimax_model=_get("MINIMAX_TTS_MODEL", "speech-2.8-turbo"),

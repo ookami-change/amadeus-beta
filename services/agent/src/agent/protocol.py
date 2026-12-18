@@ -14,7 +14,7 @@ import typing
 from dataclasses import asdict, dataclass, fields
 from typing import Any, ClassVar, Literal, Union
 
-PROTOCOL_VERSION = "0.3.0"
+PROTOCOL_VERSION = "0.4.0"
 MIC_TAG = 1
 SPEECH_TAG = 2
 MIC_SAMPLE_RATE = 16000
@@ -48,6 +48,7 @@ class Hello(Message):
     protocol: str
     client: str
     sample_rate: int
+    user: str | None
 
 
 @dataclass(frozen=True)

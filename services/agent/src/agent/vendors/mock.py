@@ -129,3 +129,22 @@ class MockVoice:
         for task in self._pending:
             task.cancel()
         self.events.close()
+
+
+class MockJSON:
+    """Consolidation without a vendor: the replies given, in order, then a plain one."""
+
+    def __init__(self, replies: list[str] | None = None) -> None:
+        self.replies = list(replies or [])
+        self.calls: list[str] = []
+
+    async def complete(self, *, system: str, user: str) -> str:
+        self.calls.append(user)
+        if self.replies:
+            return self.replies.pop(0)
+        return (
+            '{"summary": "店长来坐了一会儿，我们聊了几句。", "mood": "平静", "facts_new": [],'
+            ' "facts_update": [], "facts_forget": [], "todos_new": [], "todos_close": [],'
+            ' "todos_forget": [], "previous_summary": null, "forgotten": null,'
+            ' "opening": {"line": "店长，你又来啦。", "basis": "topic", "todo_id": null}}'
+        )

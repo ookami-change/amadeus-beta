@@ -63,7 +63,7 @@ MIC_TAG = 1
 SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
-PROTOCOL = "0.3.0"
+PROTOCOL = "0.4.0"
 RECORD_LIST = Path(__file__).resolve().parent / "turns" / "record" / "overlap.json"
 _NOT_CONTENT = re.compile(r"[\s\W_]+", re.UNICODE)
 
@@ -184,7 +184,7 @@ async def replay(
     player = Player()
     state: dict[str, Any] = {"value": "", "reports": 0, "last": 0.0}
     async with connect(url, max_size=1 << 22) as ws:
-        hello = {"type": "hello", "protocol": PROTOCOL, "client": "replay", "sample_rate": 16000}
+        hello = {"type": "hello", "protocol": PROTOCOL, "client": "replay", "sample_rate": 16000, "user": None}
         await ws.send(json.dumps(hello))
         welcome = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
         if welcome.get("type") != "welcome":

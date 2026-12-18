@@ -74,6 +74,8 @@ export class Conversation {
     private readonly url: string,
     private readonly io: VoiceIO,
     private readonly hooks: ConversationHooks,
+    /** Who she remembers this as (MEM-0); null talks to her without memory. */
+    private readonly user: string | null = null,
   ) {}
 
   /** Opens the socket and waits for `welcome`. */
@@ -92,7 +94,13 @@ export class Conversation {
         reject(new Error(closeText(event)));
       };
       ws.onopen = () => {
-        this.send({ type: "hello", protocol: PROTOCOL_VERSION, client: "web", sample_rate: MIC_SAMPLE_RATE });
+        this.send({
+          type: "hello",
+          protocol: PROTOCOL_VERSION,
+          client: "web",
+          sample_rate: MIC_SAMPLE_RATE,
+          user: this.user,
+        });
       };
       ws.onmessage = (event: MessageEvent) => {
         if (typeof event.data !== "string") return;
@@ -227,9 +235,28 @@ export class Conversation {
 
 function closeText(event: CloseEvent): string {
   if (event.code === 1013) return "她现在在和别人说话，过一会儿再来。";
+  if (event.reason === "idle") return "好久没人说话，这次先到这里。";
   return event.reason || `连接断开（${event.code}）`;
 }
 
 function round(value: number): number {
   return Math.round(value * 10) / 10;
+}
+
+/**
+ * This browser's id for her memory (MEM-0): random, made once, kept in local storage.
+ * P2 replaces it with the signed-in account; the server's store does not change.
+ */
+export function browserUser(): string | null {
+  const key = "amadeus.user";
+  try {
+    const known = window.localStorage.getItem(key);
+    if (known !== null && /^[A-Za-z0-9_-]{6,64}$/.test(known)) return known;
+    const bytes = crypto.getRandomValues(new Uint8Array(8));
+    const made = "u-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    window.localStorage.setItem(key, made);
+    return made;
+  } catch {
+    return null; // no storage (private mode, sandbox): she will not remember this visit
+  }
 }

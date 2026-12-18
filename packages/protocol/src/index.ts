@@ -7,7 +7,7 @@
  */
 import spec from "../spec.json" with { type: "json" };
 
-export const PROTOCOL_VERSION = "0.3.0" as const;
+export const PROTOCOL_VERSION = "0.4.0" as const;
 export const MIC_TAG = 1;
 export const SPEECH_TAG = 2;
 export const MIC_SAMPLE_RATE = 16000;
@@ -25,6 +25,7 @@ export interface Hello {
   protocol: string;
   client: string;
   sample_rate: number;
+  user: string | null;
 }
 export interface Ping {
   type: "ping";
