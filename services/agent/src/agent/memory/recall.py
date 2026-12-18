@@ -54,7 +54,20 @@ def when(moment: datetime) -> str:
     return f"{moment.month}月{moment.day}日 星期{WEEKDAYS[moment.weekday()]} {clock(moment)}"
 
 
-def since(seconds: float) -> str:
+def since(seconds: float, then: datetime | None = None, now: datetime | None = None) -> str:
+    """How long ago, the way she would say it. Past a day it counts calendar days: last seen
+    on the 15th is 「3天前」 on the 18th, whatever the hour."""
+    if then is not None and now is not None and then.date() != now.date():
+        gap = (now.date() - then.date()).days
+        if gap == 1:
+            return "昨天"
+        if gap == 2:
+            return "前天"
+        if gap < 14:
+            return f"{gap}天前"
+        if gap < 60:
+            return f"{gap // 7}个星期前"
+        return f"{gap // 30}个月前"
     minutes = seconds / 60
     if minutes < 10:
         return "刚刚"
@@ -98,7 +111,9 @@ def remembered(store: Store, user: str, *, now: float, session: str | None = Non
         lines.append("这是你和店长第一次见面。你还不知道怎么称呼店长。")
     else:
         ended = last.ended_at or last.started_at
-        lines.append(f"上次见到店长是{since(now - ended)}，{when(local(ended))}。")
+        lines.append(
+            f"上次见到店长是{since(now - ended, local(ended), moment)}，{when(local(ended))}。"
+        )
 
     facts = store.facts(user)
     if facts:

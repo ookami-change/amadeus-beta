@@ -98,7 +98,7 @@ class RecallTests(unittest.TestCase):
         store.add_todo(U, "店长的面试", "2026-12-19")
         store.add_todo(U, "店长体检", "2026-12-17")
         block = remembered(store, U, now=at("2026-12-19T22:05"), session="s2")
-        self.assertIn("上次见到店长是3天前", block)
+        self.assertIn("上次见到店长是4天前", block)  # the 15th to the 19th
         self.assertIn("店长去了 B 公司", block)
         self.assertNotIn("A 公司", block)
         self.assertIn("上次聊的：店长说周五面试。", block)
@@ -111,6 +111,9 @@ class RecallTests(unittest.TestCase):
         self.assertEqual(since(3 * 3600), "3个小时前")
         self.assertEqual(since(30 * 3600), "昨天")
         self.assertEqual(since(20 * 86400), "2个星期前")
+        late, early = datetime(2026, 12, 15, 23, 50), datetime(2026, 12, 18, 0, 10)
+        self.assertEqual(since((early - late).total_seconds(), late, early), "3天前")
+        self.assertEqual(since(1200, datetime(2026, 12, 17, 23, 55), early), "昨天")
 
 
 class ConsolidateTests(unittest.TestCase):
