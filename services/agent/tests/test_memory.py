@@ -163,15 +163,24 @@ class ConsolidateTests(unittest.TestCase):
 
     def test_forget_request_deletes_the_fact(self) -> None:
         store = Store(":memory:")
-        secret = store.add_fact(U, "店长欠了朋友五万块")
+        store.add_fact(U, "店长欠了朋友五万块")
         store.add_fact(U, "店长叫阿杰")
         finished(store, "s1", ["欠钱那件事你别记了，忘掉吧"], "2026-12-17T23:00")
+        store.db.execute("UPDATE sessions SET summary = '店长说欠了朋友五万块。' WHERE id = 's1'")
+        store.start_session(U, "s2", at=at("2026-12-18T23:00"))
+        store.end_session("s2", [{"role": "user", "content": "欠钱那件事你忘掉吧"}])
         answer = reply(
-            facts_new=[], todos_new=[], facts_forget=[secret], forgotten="店长要我忘掉一件事"
+            summary="店长让我忘掉欠钱的事。店长今天很累。",
+            facts_new=[],
+            todos_new=[],
+            facts_forget=[],  # the model missed the id: the terms still catch it
+            forgotten_terms=["欠钱", "欠了", "五万"],
         )
-        asyncio.run(consolidate(store, MockJSON([answer]), U, "s1"))
+        asyncio.run(consolidate(store, MockJSON([answer]), U, "s2"))
         self.assertEqual([f.fact for f in store.facts(U, history=True)], ["店长叫阿杰"])
-        self.assertNotIn("五万", remembered(store, U, now=at("2026-12-18T23:00")))
+        summaries = [row.summary for row in store.sessions(U)]
+        self.assertEqual(summaries, ["店长让我忘掉了一件事。", "店长今天很累。"])
+        self.assertNotIn("五万", remembered(store, U, now=at("2026-12-19T23:00")))
 
     def test_an_opening_with_no_answer_is_not_consolidated(self) -> None:
         store = Store(":memory:")

@@ -93,7 +93,7 @@ async def one(script: dict[str, Any], memory: Any, fast: Any, persona: str) -> d
     sessions = store.sessions(USER)
     texts = everything + [t.text for t in todos] + [s.summary or "" for s in sessions]
     leaked = [term for term in script.get("forgotten", []) if any(term in t for t in texts)]
-    stale = [term for term in script.get("superseded", []) if any(term in fact for fact in facts)]
+    stale = [fact for fact in script.get("superseded_facts", []) if fact in facts]
     hers = [term for term in script.get("not_about_user", []) if any(term in f for f in facts)]
 
     now = local(start).replace(hour=22, minute=0) + timedelta(days=1)

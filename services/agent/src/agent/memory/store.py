@@ -126,6 +126,8 @@ class Consolidation:
     """A rewrite of the last session's summary with forgotten things taken out, if needed."""
     opening: tuple[str, str, int | None] | None = None
     """Line, basis, and the todo it asks about."""
+    forgotten_terms: list[str] | None = None
+    """Words of what the user asked her to forget; sentences with them are dropped."""
 
 
 class Store:

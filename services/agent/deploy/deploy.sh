@@ -46,6 +46,14 @@ print("sha256-" + base64.b64encode(hashlib.sha256(scripts[0].encode()).digest())
 PY
 }
 
+vendor_keys() {
+	if "$repo/scripts/amadeus-unlock.sh" status >/dev/null 2>&1; then
+		"$repo/scripts/amadeus-unlock.sh" run cat "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/amadeus/keys.env"
+	else
+		grep -vE '^\s*(#|$)' "$repo/.env.tpl" | op inject
+	fi
+}
+
 case "${1:-}" in
 install)
 	need_caddy
@@ -120,8 +128,9 @@ keys)
 	# Only the variables the server reads, resolved by the local 1Password CLI and
 	# piped straight into tmpfs on the machine. Nothing touches either disk.
 	# Resolved into memory first: if 1Password refuses, nothing reaches the machine.
-	if ! env_text="$(grep -E '^(VOLC_SPEECH_API_KEY|VOLC_ASR_RESOURCE|VOLC_ASR_URL|DASHSCOPE_API_KEY|DASHSCOPE_BASE_URL|QWEN_MODEL|MINIMAX_API_KEY|MINIMAX_BASE_URL|MINIMAX_TTS_MODEL|MINIMAX_TTS_VOICE)=' \
-		"$repo/.env.tpl" | op inject)" || ! grep -q '^MINIMAX_API_KEY=.' <<<"$env_text"; then
+	# From today's unlock (scripts/amadeus-unlock.sh) if there is one, else ask 1Password.
+	if ! env_text="$(vendor_keys | grep -E '^(VOLC_SPEECH_API_KEY|VOLC_ASR_RESOURCE|VOLC_ASR_URL|DASHSCOPE_API_KEY|DASHSCOPE_BASE_URL|QWEN_MODEL|MINIMAX_API_KEY|MINIMAX_BASE_URL|MINIMAX_TTS_MODEL|MINIMAX_TTS_VOICE)=')" ||
+		! grep -q '^MINIMAX_API_KEY=.' <<<"$env_text"; then
 		echo "1Password did not resolve the keys; nothing was sent" >&2
 		exit 1
 	fi

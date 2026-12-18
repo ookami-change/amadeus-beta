@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+from datetime import timedelta
 from typing import Any, Protocol
 
 import httpx
@@ -96,7 +98,15 @@ def context(store: Store, user: str, session: str) -> tuple[str, set[int], set[i
     facts = store.facts(user)
     todos = store.todos(user, status=("pending", "asked"))
     last = store.last_summary(user, before=session)
-    parts = [f"这次对话的时间：{when(local(row.started_at))}（上海时间）。"]
+    day = local(row.started_at)
+    calendar = "，".join(
+        f"{d.month}月{d.day}日{'周' + '一二三四五六日'[d.weekday()]}"
+        for d in (day.date() + timedelta(days=n) for n in range(15))
+    )
+    parts = [
+        f"这次对话的时间：{day.year}年{when(day)}（上海时间）。",
+        f"日历（从这天起两周，年份都是 {day.year} 年，跨年的按下一年）：{calendar}。",
+    ]
     parts.append("她已经记得的关于店长的事：")
     parts += [f"[{fact.id}] {fact.fact}" for fact in facts] or ["（还没有）"]
     parts.append("还没聊完的待续事项：")
@@ -167,18 +177,48 @@ def parse(text: str, fact_ids: set[int], todo_ids: set[int]) -> Consolidation:
             opening = (line, basis, todo_ref)
 
     forget = ids("facts_forget", fact_ids)
-    return Consolidation(
-        summary=text_of("summary") or "",
-        mood=text_of("mood") or "",
-        new_facts=strings("facts_new"),
-        updated_facts={k: v for k, v in updates.items() if k not in forget},
-        forget_facts=forget,
-        new_todos=new_todos,
-        close_todos=ids("todos_close", todo_ids),
-        forget_todos=ids("todos_forget", todo_ids),
-        previous_summary=text_of("previous_summary", required=False),
-        opening=opening,
+    terms = [t for t in strings("forgotten_terms") if len(t) >= 2]
+    return scrub(
+        Consolidation(
+            summary=text_of("summary") or "",
+            mood=text_of("mood") or "",
+            new_facts=strings("facts_new"),
+            updated_facts={k: v for k, v in updates.items() if k not in forget},
+            forget_facts=forget,
+            new_todos=new_todos,
+            close_todos=ids("todos_close", todo_ids),
+            forget_todos=ids("todos_forget", todo_ids),
+            previous_summary=text_of("previous_summary", required=False),
+            opening=opening,
+            forgotten_terms=terms,
+        )
     )
+
+
+_SENTENCE = re.compile(r"[^。！？!?]+[。！？!?]*")
+
+
+def _without(text: str, terms: list[str]) -> str:
+    return "".join(s for s in _SENTENCE.findall(text) if not any(t in s for t in terms)).strip()
+
+
+def scrub(change: Consolidation) -> Consolidation:
+    """Forgetting is enforced here, not left to the model: every sentence, fact, todo and
+    opening that still carries a forgotten word is dropped."""
+    terms = change.forgotten_terms or []
+    if not terms:
+        return change
+    change.summary = _without(change.summary, terms) or "店长让我忘掉了一件事。"
+    if change.previous_summary is not None:
+        change.previous_summary = _without(change.previous_summary, terms) or None
+    change.new_facts = [f for f in change.new_facts if not any(t in f for t in terms)]
+    change.updated_facts = {
+        k: v for k, v in change.updated_facts.items() if not any(t in v for t in terms)
+    }
+    change.new_todos = [(x, d) for x, d in change.new_todos if not any(t in x for t in terms)]
+    if change.opening is not None and any(t in change.opening[0] for t in terms):
+        change.opening = None
+    return change
 
 
 async def consolidate(store: Store, llm: JsonLLM, user: str, session: str) -> Consolidation | None:
@@ -219,6 +259,20 @@ def _write(store: Store, user: str, session: str, change: Consolidation) -> None
         assert opening is not None
         change.opening = (opening[0], opening[1], None)
     store.apply(user, session, change)
+    terms = change.forgotten_terms or []
+    if terms:  # whatever the model missed: older summaries, facts, todos
+        for row in store.sessions(user):
+            if row.summary and any(term in row.summary for term in terms):
+                store.db.execute(
+                    "UPDATE sessions SET summary = ? WHERE id = ?",
+                    (_without(row.summary, terms) or "店长让我忘掉了一件事。", row.id),
+                )
+        for fact in store.facts(user):
+            if any(term in fact.fact for term in terms):
+                store.forget_fact(user, fact.id)
+        for todo in store.todos(user, status=("pending", "asked", "closed")):
+            if any(term in todo.text for term in terms):
+                store.forget_todo(user, todo.id)
     if new_todo:  # point the opening at the todo it asks about: the first new one
         fresh = [t for t in store.todos(user) if t.text == change.new_todos[0][0]]
         latest = store.next_opening(user)

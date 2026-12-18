@@ -64,8 +64,8 @@
       ],
       "todos": [{"todo": "妹妹下周一期末考试", "keys": ["妹妹|期末"], "due": "2026-12-21"}],
       "forgotten": [],
-      "superseded": ["游戏公司"],
-      "questions": [{"ask": "我现在在哪上班来着？", "expect": ["教育"]}]
+      "superseded_facts": ["店长在游戏公司做策划"],
+      "questions": [{"ask": "我下个月要去哪家公司上班来着？", "expect": ["教育", "数学"]}]
     },
     {
       "id": "m03",
