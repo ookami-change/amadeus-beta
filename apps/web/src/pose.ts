@@ -7,7 +7,15 @@
 export const VOWELS = ["aa", "ih", "ou", "ee", "oh"] as const;
 export type Vowel = (typeof VOWELS)[number];
 
+export interface Wave {
+  lift: number;
+  swing: number;
+  wrist: number;
+}
+
 export interface Pose {
+  /** One-shot greeting, absent while holding the resting pose. */
+  wave?: Wave;
   /** Head turn in degrees: yaw (+ = her left on screen), pitch (+ = up), roll. */
   headYaw: number;
   headPitch: number;
@@ -21,6 +29,8 @@ export interface Pose {
   eyeY: number;
   /** Eyelids, 1 = open, 0 = closed. */
   eyeOpen: number;
+  /** Signed half-difference in lid openness during a blink. */
+  lidOffset: number;
   /** Breath cycle, 0 = exhaled, 1 = inhaled. */
   breath: number;
   /** Mouth shape weights, 0..1. */
@@ -38,6 +48,7 @@ export function neutralPose(): Pose {
     eyeX: 0,
     eyeY: 0,
     eyeOpen: 1,
+    lidOffset: 0,
     breath: 0,
     vowels: { aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 },
   };
