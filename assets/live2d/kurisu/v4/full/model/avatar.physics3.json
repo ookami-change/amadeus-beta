@@ -1,10 +1,10 @@
 {
   "Version": 3,
   "Meta": {
-    "PhysicsSettingCount": 22,
-    "TotalInputCount": 62,
-    "TotalOutputCount": 35,
-    "VertexCount": 63,
+    "PhysicsSettingCount": 20,
+    "TotalInputCount": 56,
+    "TotalOutputCount": 33,
+    "VertexCount": 59,
     "Fps": 60,
     "EffectiveForces": {
       "Gravity": {
@@ -84,14 +84,6 @@
       {
         "Id": "PhysicsHairFront5Y",
         "Name": "Hair bounce Front hair 5"
-      },
-      {
-        "Id": "PhysicsArmLSwing",
-        "Name": "Arm swing L"
-      },
-      {
-        "Id": "PhysicsArmRSwing",
-        "Name": "Arm swing R"
       },
       {
         "Id": "PhysicsBrowLSpring",
@@ -1742,164 +1734,6 @@
           "Minimum": -30,
           "Default": 0,
           "Maximum": 30
-        }
-      }
-    },
-    {
-      "Id": "PhysicsArmLSwing",
-      "Input": [
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamBodyAngleX"
-          },
-          "Weight": 60,
-          "Type": "X",
-          "Reflect": false
-        },
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamBodyAngleZ"
-          },
-          "Weight": 40,
-          "Type": "Angle",
-          "Reflect": false
-        },
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamAngleX"
-          },
-          "Weight": 15,
-          "Type": "X",
-          "Reflect": false
-        }
-      ],
-      "Output": [
-        {
-          "Destination": {
-            "Target": "Parameter",
-            "Id": "ParamArmLSwing"
-          },
-          "VertexIndex": 1,
-          "Scale": 1.2,
-          "Weight": 100,
-          "Type": "Angle",
-          "Reflect": false
-        }
-      ],
-      "Vertices": [
-        {
-          "Position": {
-            "X": 0,
-            "Y": 0
-          },
-          "Mobility": 1,
-          "Delay": 1,
-          "Acceleration": 1,
-          "Radius": 0
-        },
-        {
-          "Position": {
-            "X": 0,
-            "Y": 11
-          },
-          "Mobility": 0.88,
-          "Delay": 1.1,
-          "Acceleration": 1,
-          "Radius": 11
-        }
-      ],
-      "Normalization": {
-        "Position": {
-          "Minimum": -10,
-          "Default": 0,
-          "Maximum": 10
-        },
-        "Angle": {
-          "Minimum": -20,
-          "Default": 0,
-          "Maximum": 20
-        }
-      }
-    },
-    {
-      "Id": "PhysicsArmRSwing",
-      "Input": [
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamBodyAngleX"
-          },
-          "Weight": 60,
-          "Type": "X",
-          "Reflect": false
-        },
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamBodyAngleZ"
-          },
-          "Weight": 40,
-          "Type": "Angle",
-          "Reflect": false
-        },
-        {
-          "Source": {
-            "Target": "Parameter",
-            "Id": "ParamAngleX"
-          },
-          "Weight": 15,
-          "Type": "X",
-          "Reflect": false
-        }
-      ],
-      "Output": [
-        {
-          "Destination": {
-            "Target": "Parameter",
-            "Id": "ParamArmRSwing"
-          },
-          "VertexIndex": 1,
-          "Scale": 1.2,
-          "Weight": 100,
-          "Type": "Angle",
-          "Reflect": false
-        }
-      ],
-      "Vertices": [
-        {
-          "Position": {
-            "X": 0,
-            "Y": 0
-          },
-          "Mobility": 1,
-          "Delay": 1,
-          "Acceleration": 1,
-          "Radius": 0
-        },
-        {
-          "Position": {
-            "X": 0,
-            "Y": 11
-          },
-          "Mobility": 0.88,
-          "Delay": 1.1,
-          "Acceleration": 1,
-          "Radius": 11
-        }
-      ],
-      "Normalization": {
-        "Position": {
-          "Minimum": -10,
-          "Default": 0,
-          "Maximum": 10
-        },
-        "Angle": {
-          "Minimum": -20,
-          "Default": 0,
-          "Maximum": 20
         }
       }
     },

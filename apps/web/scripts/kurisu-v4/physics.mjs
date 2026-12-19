@@ -8,8 +8,16 @@ const tune = {
   Front4: [.965, .79, 1.56, 1.04, 54, 54],
   Front5: [.596, .858, 1.16, .85, 34, 48]
 };
-export function tunePhysics(stock) {
+export function tunePhysics(stock, full = false) {
   const p = structuredClone(stock);
+  // The two full-body arm channels now carry independent gesture tracks.
+  // The stock head-driven pendulums would overwrite them after motion sampling.
+  if (full) {
+    const keep = group => !/^PhysicsArm[LR]Swing$/.test(group.Id);
+    p.PhysicsSettings = p.PhysicsSettings.filter(keep);
+    p.Meta.PhysicsDictionary = p.Meta.PhysicsDictionary.filter(keep);
+    p.Meta.PhysicsSettingCount = p.PhysicsSettings.length;
+  }
   for (const g of p.PhysicsSettings) {
     const label = g.Id.slice(11);
     if (g.Id.startsWith('PhysicsHair')) {

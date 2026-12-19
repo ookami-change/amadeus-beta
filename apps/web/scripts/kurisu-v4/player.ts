@@ -8,7 +8,19 @@ import { neutralPose } from "../../src/pose";
 import { speechTrack } from "../../src/facial";
 import { LivingIdle, blinkAt, BLINK_DURATION } from "../../src/live2d/kurisu/life";
 import { finish, type Reaction } from "../../src/live2d/kurisu/face";
+import { fullBody } from "../../src/live2d/kurisu/full";
+import { speechBeat } from "../../src/live2d/kurisu/body";
 const status = document.querySelector("output")!;
+
+function startEntry(motion: CubismMotion) {
+  const entry = new CubismMotionQueueEntry();
+  entry.setIsStarted(true);
+  entry.setStartTime(0);
+  entry.setFadeInStartTime(0);
+  entry.setEndTime(motion.getDuration());
+  return entry;
+}
+
 async function start() {
   const canvas = document.querySelector("canvas")!;
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
@@ -16,8 +28,9 @@ async function start() {
     throw Error("需要 WebGL 2 和 Cubism Core");
   CubismFramework.initialize();
   const rig = await Live2DAvatar.load(gl, "/rig/", "rig.model3.json", "/live2d/shaders/");
-  const closeModel = location.hash !== "#full" && document.body.dataset.rig !== "full";
+  const closeModel = !document.body.classList.contains("wide") && document.body.dataset.rig !== "full";
   const makeup = finish(rig, gl, closeModel ? "portrait" : "full", canvas);
+  const body = closeModel ? undefined : fullBody(rig, gl);
   const idle = new LivingIdle();
   const audio = document.querySelector("audio")!;
   const bytes = await (await fetch("/input.wav")).arrayBuffer();
@@ -39,7 +52,7 @@ async function start() {
   const yaw = CubismFramework.getIdManager().getId("ParamAngleX");
   document.querySelector<HTMLElement>("#outfit")!.hidden = !rig.outfitProfile && !reacting;
   wind.closest("label")!.hidden = !rig.outfitProfile;
-  document.querySelector<HTMLButtonElement>("#wave")!.hidden = !rig.outfitProfile;
+  document.querySelector<HTMLButtonElement>("#wave")!.hidden = !body && !rig.outfitProfile;
   torso.hidden = rig.outfitProfile !== "book";
   let action: {
     kind: Gesture;
@@ -47,6 +60,8 @@ async function start() {
   } | undefined;
   const actions = new Map<Gesture, HTMLButtonElement>();
   let reaction: Reaction | undefined;
+  const hint = body ? "可试试「纠正」「思考」「傲娇」和「挥手」" : "视线不跟随鼠标 · 可切换面部特写";
+  status.textContent = "正在准备表情和动作…";
   for (const button of clips) {
     const file = button.dataset.file!;
     const buffer = await (await fetch("/rig/" + file)).arrayBuffer();
@@ -54,17 +69,20 @@ async function start() {
     if (!motion || !(motion.getDuration() > 0))
       throw Error("无法读取动作 " + file);
     motion.setEffectIds([], []);
+    if (body) {
+      // Resolve the motion's Cubism IDs and curve evaluators while loading.
+      // No model update, physics step or drawing until defaults are restored.
+      const sample = startEntry(motion);
+      motion.updateParameters(rig.getModel(), sample, motion.getDuration() / 2);
+      sample.release();
+      rig.getModel().loadParameters();
+    }
     button.onclick = () => {
       if (action || reaction)
         return;
       if (paused)
         controls.click();
-      const entry = new CubismMotionQueueEntry();
-      entry.setIsStarted(true);
-      entry.setStartTime(0);
-      entry.setFadeInStartTime(0);
-      entry.setEndTime(motion.getDuration());
-      reaction = { file, time: 0, motion, entry };
+      reaction = { file, time: 0, motion, entry: startEntry(motion) };
       button.setAttribute("aria-pressed", "true");
       for (const b of [...clips, ...actions.values()])
         b.disabled = true;
@@ -136,6 +154,7 @@ async function start() {
   };
 
   const sampleMouth = speechTrack(pcm, 24000);
+  const beat = speechBeat(pcm, 24000);
   let previous = 0, meterStart = 0, frameCount = 0;
   const meter = document.getElementById("fps");
   let zoomNow = Number(zoom.value);
@@ -146,7 +165,8 @@ async function start() {
     if (meter)
       meter.textContent = paused ? "已暂停" : "··· fps";
   }
-  status.textContent = "视线不跟随鼠标 · 可切换面部特写";
+  const panel = document.querySelector("aside")!;
+  status.textContent = "正在绘制第一帧…";
 
   function draw(now: number) {
     requestAnimationFrame(draw);
@@ -222,7 +242,13 @@ async function start() {
       }
     }
     const active = reaction;
+    if (body) pose.breath = .14 + (mode.value === "idle" ? idle.lift * .26 : 0);
     rig.apply(pose, dt, () => makeup(active, manual, !audio.ended && (!audio.paused || audio.currentTime > 0), idle, dt, mode.value, action?.kind));
+    if (body) {
+      const speech = audio.ended || audio.paused ? 0 : beat(audio.currentTime);
+      const kind = active?.file.slice(9, -13) ?? action?.kind ?? "";
+      body(dt, pose, kind, speech, mode.value === "idle");
+    }
     if (reacting) {
       canvas.dataset.reaction = active?.file ?? "";
       canvas.dataset.yaw = String(rig.getModel().getParameterValueById(yaw));
@@ -241,7 +267,7 @@ async function start() {
     const height = zoomNow;
     const factor = focus ? Math.min(height / focus.height, (height - 1.95) / Math.max(0.01, focus.height - 1.95)) : 0;
     rig.draw(gl!, upperBody ? { height, x: 0, y: -0.66 } : { height: closeModel ? height * 1.075 : height, x: focus ? focus.x * factor : 0,
-      y: focus ? focus.y * factor - (location.hash === '#full' || document.body.dataset.rig === 'full' ? Math.max(0, Math.min(0.10, (height - 1.95) * 0.070, (7 - height) * 0.032)) : 0) : -(height - 1.95) * 0.46 });
+      y: focus ? focus.y * factor - (body ? Math.max(0, Math.min(0.10, (height - 1.95) * 0.070, (7 - height) * 0.032)) : 0) : -(height - 1.95) * 0.46 });
     const zoomLabel = !upperBody && target > 1.96 ? "全图" : "面部特写";
     if (detail.textContent !== zoomLabel)
       detail.textContent = zoomLabel;
@@ -259,6 +285,11 @@ async function start() {
     canvas.dataset.focused = String(height > 1.96);
     canvas.dataset.eyes = String(pose.eyeOpen);
     canvas.dataset.mouth = String(rig.mouthWeight());
+    if (panel.inert) {
+      canvas.style.backgroundImage = "";
+      panel.inert = false;
+      status.textContent = hint;
+    }
   }
   requestAnimationFrame(draw);
 }

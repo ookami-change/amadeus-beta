@@ -28,7 +28,7 @@ function make(duration, loop, fn) {
   const c = Curves.reduce((n, cr) => n + (cr.Segments.length - 2) / 3, 0);
   return { Version: 3, Meta: { Duration: duration, Fps: 60, Loop: loop, AreBeziersRestricted: true, CurveCount: Curves.length, TotalSegmentCount: c, TotalPointCount: c + Curves.length, UserDataCount: 0, TotalUserDataSize: 0, FadeInTime: loop ? .32 : .06, FadeOutTime: loop ? .46 : .07 }, Curves };
 }
-export function nativeMotions({ LivingIdle, blinkAt, focusDetails, fill }) {
+export function nativeMotions({ LivingIdle, blinkAt, focusDetails, fill }, full = false) {
   let seed = 2619143;
   const idle = new LivingIdle(() => ((seed = seed * 16807 % 2147483647) / 2147483647));
   function take(t, duration) {
@@ -37,7 +37,11 @@ export function nativeMotions({ LivingIdle, blinkAt, focusDetails, fill }) {
     const z = focusDetails(p.eyeX, p.eyeY, p.eyeOpen + p.lidOffset, p.eyeOpen - p.lidOffset, idle.attention, 'idle', idle.lift, idle.ease);
     const sample = { ...z, AngleX: p.headYaw, AngleY: p.headPitch, AngleZ: p.headRoll,
       BodyAngleX: p.bodyYaw, BodyAngleY: p.bodyPitch, BodyAngleZ: p.bodyRoll,
-      Breath: p.breath, MouthForm: .045, MouthPuckerWiden: -.4 };
+      Breath: full ? .14 + idle.lift * .26 : p.breath, MouthForm: .045, MouthPuckerWiden: -.4 };
+    if (full) {
+      sample.ArmLSwing = -.043 * p.bodyRoll + .065 * idle.lift;
+      sample.ArmRSwing = .038 * p.bodyRoll + .04 * idle.lift;
+    }
     const w = fill(t, 0, .42) * (1 - fill(t, duration - 1.25, duration));
     for (const k in sample) {
       const base = k === 'Breath' ? .14 : k === 'MouthForm' ? .045 : k === 'MouthPuckerWiden' ? -.4 : k.endsWith("Open") ? 1 : 0;

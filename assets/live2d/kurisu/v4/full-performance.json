@@ -1,0 +1,350 @@
+{
+  "date": "2026-12-20",
+  "screen": [
+    1440,
+    900
+  ],
+  "htmlSha256": "e8a42ae9fe0aa57826e317bd0d58a2fa4a1453a4120567dcfe3e92c5869e7d2c",
+  "native": {
+    "browser": "159.0.8154.108",
+    "canvas": 960,
+    "status": "lab wide",
+    "twoDrawsObservedMs": 8483,
+    "firstCallbackStartMs": 8389.5,
+    "firstCallbackDurationMs": 4.2,
+    "firstClickMs": 9684.2,
+    "firstClipDrawMs": 9689.5,
+    "initialIdleFrames": 77,
+    "allDraws": {
+      "count": 2886,
+      "fps": 59.98,
+      "p95Ms": 16.7,
+      "maxMs": 33.3
+    },
+    "audioMouthPeak": 0.73,
+    "errors": [],
+    "clips": [
+      {
+        "pass": "three",
+        "clip": "Angry",
+        "frames": 183,
+        "fps": 60,
+        "atMs": 9690,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.4
+      },
+      {
+        "pass": "three",
+        "clip": "Tsundere",
+        "frames": 237,
+        "fps": 60,
+        "atMs": 12773,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.4
+      },
+      {
+        "pass": "three",
+        "clip": "Cute",
+        "frames": 207,
+        "fps": 60,
+        "atMs": 16773,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3
+      },
+      {
+        "pass": "ten",
+        "clip": "Return",
+        "frames": 375,
+        "fps": 60,
+        "atMs": 20372,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Angry",
+        "frames": 183,
+        "fps": 60,
+        "atMs": 26672,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3
+      },
+      {
+        "pass": "ten",
+        "clip": "Tsundere",
+        "frames": 237,
+        "fps": 60,
+        "atMs": 29739,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3
+      },
+      {
+        "pass": "ten",
+        "clip": "Cute",
+        "frames": 207,
+        "fps": 60,
+        "atMs": 33739,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3
+      },
+      {
+        "pass": "ten",
+        "clip": "Listen",
+        "frames": 138,
+        "fps": 60,
+        "atMs": 37238,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3
+      },
+      {
+        "pass": "ten",
+        "clip": "Question",
+        "frames": 147,
+        "fps": 60,
+        "atMs": 39588,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Correct",
+        "frames": 126,
+        "fps": 60,
+        "atMs": 42088,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Reflect",
+        "frames": 171,
+        "fps": 60,
+        "atMs": 44255,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Deflect",
+        "frames": 195,
+        "fps": 60,
+        "atMs": 47188,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Stay",
+        "frames": 186,
+        "fps": 60,
+        "atMs": 50471,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.2
+      }
+    ]
+  },
+  "inherited": {
+    "browser": "159.0.8154.108",
+    "canvas": 960,
+    "status": "lab wide",
+    "twoDrawsObservedMs": 26988,
+    "firstCallbackStartMs": 17410.11,
+    "firstCallbackDurationMs": 6228,
+    "firstClickMs": 30133.6,
+    "firstClipDrawMs": 30076.2,
+    "initialIdleFrames": 5,
+    "allDraws": {
+      "count": 2658,
+      "fps": 40.1,
+      "p95Ms": 16.8,
+      "maxMs": 6333.09
+    },
+    "audioMouthPeak": 0.74,
+    "errors": [],
+    "clips": [
+      {
+        "pass": "three",
+        "clip": "Angry",
+        "frames": 144,
+        "fps": 17.51,
+        "atMs": 30076,
+        "p95Ms": 216.6,
+        "maxMs": 1433.3,
+        "cpuP95Ms": 210.3
+      },
+      {
+        "pass": "three",
+        "clip": "Tsundere",
+        "frames": 219,
+        "fps": 52.32,
+        "atMs": 38543,
+        "p95Ms": 16.8,
+        "maxMs": 133.4,
+        "cpuP95Ms": 26.1
+      },
+      {
+        "pass": "three",
+        "clip": "Cute",
+        "frames": 195,
+        "fps": 56.24,
+        "atMs": 42826,
+        "p95Ms": 16.8,
+        "maxMs": 66.7,
+        "cpuP95Ms": 11.5
+      },
+      {
+        "pass": "ten",
+        "clip": "Return",
+        "frames": 370,
+        "fps": 59.2,
+        "atMs": 46409,
+        "p95Ms": 16.8,
+        "maxMs": 50,
+        "cpuP95Ms": 5.8
+      },
+      {
+        "pass": "ten",
+        "clip": "Angry",
+        "frames": 183,
+        "fps": 60,
+        "atMs": 52709,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 5.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Tsundere",
+        "frames": 237,
+        "fps": 60,
+        "atMs": 55825,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 5.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Cute",
+        "frames": 207,
+        "fps": 60,
+        "atMs": 59792,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 5.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Listen",
+        "frames": 127,
+        "fps": 48.78,
+        "atMs": 63325,
+        "p95Ms": 16.8,
+        "maxMs": 183.3,
+        "cpuP95Ms": 15.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Question",
+        "frames": 138,
+        "fps": 46.18,
+        "atMs": 65991,
+        "p95Ms": 16.8,
+        "maxMs": 350,
+        "cpuP95Ms": 10
+      },
+      {
+        "pass": "ten",
+        "clip": "Correct",
+        "frames": 119,
+        "fps": 56.19,
+        "atMs": 69025,
+        "p95Ms": 16.8,
+        "maxMs": 66.6,
+        "cpuP95Ms": 10.6
+      },
+      {
+        "pass": "ten",
+        "clip": "Reflect",
+        "frames": 166,
+        "fps": 56.57,
+        "atMs": 71158,
+        "p95Ms": 16.8,
+        "maxMs": 116.6,
+        "cpuP95Ms": 5.7
+      },
+      {
+        "pass": "ten",
+        "clip": "Deflect",
+        "frames": 194,
+        "fps": 60,
+        "atMs": 74141,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 5.2
+      },
+      {
+        "pass": "ten",
+        "clip": "Stay",
+        "frames": 186,
+        "fps": 60,
+        "atMs": 77441,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 3.5
+      }
+    ]
+  },
+  "interaction": {
+    "glError": 0,
+    "held": true,
+    "mid": "3.67",
+    "full": "1.95",
+    "focus": "13.65",
+    "clips": [
+      "wave",
+      "reaction-Angry.motion3.json",
+      "reaction-Tsundere.motion3.json",
+      "reaction-Cute.motion3.json",
+      "reaction-Return.motion3.json",
+      "reaction-Correct.motion3.json",
+      "reaction-Reflect.motion3.json",
+      "reaction-Deflect.motion3.json",
+      "reaction-Question.motion3.json",
+      "reaction-Listen.motion3.json",
+      "reaction-Stay.motion3.json",
+      "bow",
+      "shake"
+    ],
+    "feetChecks": 142,
+    "footprints": [
+      "144,301,49,4124"
+    ],
+    "errors": [],
+    "portrait": [
+      "lab",
+      true,
+      "reaction-Reflect.motion3.json"
+    ]
+  },
+  "movie": {
+    "width": 1080,
+    "height": 1620,
+    "frames": 1620,
+    "fps": 60,
+    "seconds": 27,
+    "sha256": "ba5d44066af54efa18d94f4618d113d4123392b9d540d3905f3dd1b9a7d88b27"
+  }
+}

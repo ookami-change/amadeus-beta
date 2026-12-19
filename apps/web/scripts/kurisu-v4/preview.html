@@ -31,7 +31,14 @@
 .lab section{position:relative;background-color:#2e2b3d;background-image:radial-gradient(ellipse at 44% 42%,#f3d7ba4d,#69556522 48%,#161a2cba 88%),linear-gradient(105deg,#51414b,#34384c);box-shadow:0 0 0 1px #ffffff15}
 .lab section:before{content:"";position:absolute;inset:0;background-size:36px 36px;background-image:linear-gradient(#efedfc08 1px,transparent 1px),linear-gradient(90deg,#efedfc08 1px,transparent 1px);pointer-events:none}
 .lab canvas{position:relative}
-.lab.wide canvas{margin:0 auto}
+.lab.wide canvas{margin:0 auto;background-size:contain}
+.lab aside[inert] button{opacity:.55}
+.lab.wide section:after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(ellipse 2.5% .6% at 48% 96%,#120f19b8,transparent),
+ radial-gradient(ellipse 2.5% .6% at 55.1% 95.6%,#120f19a8,transparent),
+ radial-gradient(ellipse 15% 1.8% at 51% 95.7%,#19152075,transparent);
+ mix-blend-mode:multiply;transition:opacity .16s}
+.lab.wide section:has(canvas[data-focused=true]):after{opacity:0}
 .lab aside{padding:18px 12px}
 .lab h1{font-size:30px;letter-spacing:.08em;color:#fff6f0}
 .lab nav{display:flex;gap:8px;margin:16px 0}
@@ -70,9 +77,9 @@
 @media(min-width:841px) and (max-height:797px){.lab #reactions button{padding:8px 0}.lab footer{padding:9px 0}.lab .playlist{margin-bottom:9px}.lab aside{padding-block:10px}}
 </style><body class="lab">
     <section><canvas width="960" height="960" data-focus='{{portraitFocus}}'></canvas></section>
-    <aside><div class="mast"><small>AMADEUS　 /　 KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></div><h1>牧濑红莉栖 <span class="edition">白大褂　04</span></h1>
+    <aside inert><div class="mast"><small>AMADEUS　 /　 KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></div><h1>牧濑红莉栖 <span class="edition">白大褂　04</span></h1>
 <nav><button id="portrait">高清胸像</button>
-    <button id="full">全身立绘</button>
+    <button id="full">全身动作</button>
     <button id="half">上半身</button></nav>
     <output>正在加载本地模型…</output>
     <footer id="reactions" ><button class="recall" data-file="reaction-Return.motion3.json" title="先看向一侧，转头，再看回来。">回眸</button>
@@ -103,22 +110,26 @@
     <label><input type="checkbox" id="slow">语音半速</label>
     <audio controls muted></audio></footer><small>C1 测试音频　/　默认静音　/　本机预览</small></aside>
     <script>const files={{portrait}};
-const distant=location.hash==="#full";
+const distant=location.hash==="#full" || (!location.hash && "{{initialRig}}"==="full");
 const stage=document.querySelector('canvas');
 if(distant){
  Object.assign(files,{{full}});
  stage.dataset.focus=JSON.stringify({{fullFocus}});
  document.body.classList.add('wide');
+ stage.style.backgroundImage='url(data:image/webp;base64,{{poster}})';
+ const size=Math.round(Math.min(1920, Math.max(960, stage.clientWidth*window.devicePixelRatio)));
+ stage.width=stage.height=size;
 }
 window.onhashchange=()=>location.reload();
 document.querySelector('#portrait').setAttribute('aria-pressed',String(!distant))
 document.querySelector('#full').setAttribute('aria-pressed',String(distant))
-document.querySelector('#portrait').onclick=()=>location.hash="portrait"
-document.querySelector('#full').onclick=()=>location.hash="full"
 const range=document.querySelector('input[type=range]')
 const half=document.querySelector('#half')
 half.hidden=!distant
-half.onclick=()=>{ range.value='3.67';range.dispatchEvent(new Event('input')) }
+const frame=value=>{ range.value=value;range.dispatchEvent(new Event('input')) }
+document.querySelector('#portrait').onclick=()=>distant?location.hash="portrait":frame(range.min)
+document.querySelector('#full').onclick=()=>distant?frame(range.min):location.hash="full"
+half.onclick=()=>frame('3.67')
 for(const command of ['playall','playnew'])document.getElementById(command).onclick=async function(){
  if(this.disabled)return
  const playBtns=[document.getElementById('playnew'),document.getElementById('playall')]
@@ -134,7 +145,11 @@ for(const command of ['playall','playnew'])document.getElementById(command).oncl
 }
 window.fetch = async path => {
         if(!Object.hasOwn(files,path)) throw Error("Missing offline resource");
-        return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)));
+        const data=files[path];
+        if(Uint8Array.fromBase64)return new Response(Uint8Array.fromBase64(data));
+        const raw=atob(data), bytes=new Uint8Array(raw.length);
+        for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i);
+        return new Response(bytes);
       };</script>
     <script src="data:text/javascript;base64,{{core}}"></script>
     <script src="data:text/javascript;base64,{{player}}"></script></html>

@@ -49,6 +49,8 @@ for (const key of Object.keys(full.files)) {
   if (full.files[key] === portrait.files[key]) delete full.files[key];
 }
 const values = {
+  initialRig: process.argv.includes("--full") ? "full" : "portrait",
+  poster: await readFile(join(assets, "full/preview/standing.webp"), "base64"),
   portrait: JSON.stringify(portrait.files), full: JSON.stringify(full.files),
   portraitFocus: portrait.focus, fullFocus: full.focus,
   core: await readFile(join(sdk, "live2dcubismcore.min.js"), "base64"),
@@ -60,6 +62,6 @@ const html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   return values[key];
 });
 // The HTML embeds the SDK. Keep generated files outside the working tree.
-const path = join(await mkdtemp(join(tmpdir(), "kurisu-v4-")), "Kurisu.html");
+const path = join(await mkdtemp(join(tmpdir(), "kurisu-v4-")), values.initialRig === "full" ? "Kurisu-Full.html" : "Kurisu.html");
 await writeFile(path, html, { flag: "wx", mode: 0o600 });
 console.log(path);

@@ -125,7 +125,28 @@ function curve(name, keys, end) {
   }
   return { Target: "Parameter", Id: id, Segments: segments.map(n => Number(n.toFixed(7))) };
 }
-export function reactionsFor(ids) {
+// Anatomical R is screen left. Each arm has its own preparation, stroke,
+// hold and release in seconds. A negative lead lets the elbow gather first.
+const arms = {
+  Return:   { R: [.8,0, 1.32,-.09, 2.08,.85, 3,.65, 3.94,.19, 4.6,.31, 5.84,0],
+              L: [1.07,0, 1.88,.6, 3.09,.57, 3.97,-.14, 4.99,0] },
+  Listen:   { L: [.14,0, .89,.79, 1.27,.68, 1.58,.69, 2.21,0] },
+  Question: { L: [.07,-.04, .69,.92, .93,.88, 1.24,1, 1.49,.91, 2.39,0] },
+  Correct:  { R: [.08,-.1, .57,.93, .72,1, .97,.89, 1.16,.96, 1.32,.9, 2.07,0],
+              L: [.2,0, .77,.86, 1.27,.78, 2,0] },
+  Reflect:  { L: [.14,-.04, .91,.985, 1.25,1, 1.92,.98, 2.8,0],
+              R: [.32,0, 1.1,.93, 1.82,.9, 2.65,0] },
+  Deflect:  { L: [.2,0, .36,-.09, 1.03,.97, 1.43,.92, 1.65,.99, 2.12,.94, 3.09,0],
+              R: [.23,0, 1.21,.95, 1.92,.96, 2.92,0] },
+  Stay:     { R: [.33,0, 1.32,.95, 1.91,.89, 2.94,0], L: [.62,0, 1.44,.68, 2.24,.64, 3.02,0] },
+  Angry:    { R: [.08,-.09, .59,.97, .85,.95, 1.27,1, 1.78,.95, 2.85,0],
+              L: [.17,-.06, .8,.99, 1.91,.95, 2.99,0] },
+  Tsundere: { R: [.12,-.05, .82,1, 1.43,.995, 2.73,.985, 3.87,0],
+              L: [.28,0, .41,-.06, 1.15,1, 2.55,.98, 3.56,0] },
+  Cute:     { R: [.16,-.05, .96,.96, 1.36,.9, 1.93,1, 2.23,.97, 3.33,0],
+              L: [.33,0, 1.29,.82, 2.08,.74, 3.12,0] },
+};
+export function reactionsFor(ids, full = false) {
   const clips = {};
   for (const [name, [x, y]] of Object.entries(looks)) {
     const clip = motion(name, ids);
@@ -142,7 +163,13 @@ export function reactionsFor(ids) {
         UserDataCount: 0, TotalUserDataSize: 0 },
     };
   }
-  for (const { Curves, Meta } of Object.values(clips)) {
+  for (const [name, { Curves, Meta }] of Object.entries(clips)) {
+    if (full) {
+      const keys = arms[name.slice(5)];
+      for (const side of ['L', 'R']) {
+        Curves.push(curve('Arm' + side + 'Swing', keys[side] ?? [], Meta.Duration));
+      }
+    }
     const count = Curves.reduce((n, t) => n + (t.Segments.length - 2) / 7, 0);
     Object.assign(Meta, { Fps: 60, CurveCount: Curves.length, TotalSegmentCount: count, TotalPointCount: Curves.length + 3 * count });
   }
