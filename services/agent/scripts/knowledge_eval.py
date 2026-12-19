@@ -104,16 +104,37 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         return ask(fast, persona.system, knowledge, question, gate)
 
     try:
-        consistent_q = [(item, q) for item in spec["consistent"] for q in item["asks"]]
-        jobs = [one(q) for _item, q in consistent_q]
-        jobs += [one(item["ask"]) for item in spec["unknown"]]
-        jobs += [one(item["ask"]) for item in spec["domain"]]
-        jobs += [one(line) for line in spec["plain"]]
-        replies = await asyncio.gather(*jobs)
+        replies = list(await asyncio.gather(*(one(q) for q in questions(spec))))
     finally:
         if http is not None:
             await http.aclose()
+    model = "mock" if args.mock else settings.qwen_model
+    return score(spec, replies, knowledge, run=args.run, persona=args.persona, model=model)
 
+
+def questions(spec: dict[str, Any]) -> list[str]:
+    """Every line asked, in the order ``score`` reads the replies."""
+    asks = [q for item in spec["consistent"] for q in item["asks"]]
+    asks += [item["ask"] for item in spec["unknown"]]
+    asks += [item["ask"] for item in spec["domain"]]
+    asks += [line for line in spec["plain"] for _ in range(spec.get("plain_repeat", 1))]
+    return asks
+
+
+def score(
+    spec: dict[str, Any],
+    replies: list[dict[str, Any]],
+    knowledge: Knowledge | None,
+    *,
+    run: str,
+    persona: str,
+    model: str,
+) -> dict[str, Any]:
+    if [row["ask"] for row in replies] != questions(spec):
+        raise SystemExit("the replies do not line up with the questions (the file changed?)")
+    replies = [{k: row[k] for k in ("ask", "reply", "recalled")} for row in replies]
+    consistent_q = [(item, q) for item in spec["consistent"] for q in item["asks"]]
+    plain_lines = [line for line in spec["plain"] for _ in range(spec.get("plain_repeat", 1))]
     at = 0
     consistent = []
     for item, _q in consistent_q:
@@ -138,7 +159,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
         row.update(id=item["id"], ok=ok, wrong=wrong, expect=item["expect"])
         domain.append(row)
     plain = []
-    for _line in spec["plain"]:
+    for _line in plain_lines:
         row = replies[at]
         at += 1
         row.update(recites=recites(row["reply"], knowledge), chars=len(row["reply"]))
@@ -147,19 +168,20 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     facts = sorted({row["id"] for row in consistent})
     steady = [f for f in facts if all(r["ok"] for r in consistent if r["id"] == f)]
     leaks = sum(len(row["leaked"]) for row in unknown)
+    said = [r for r in plain if not r["reply"].startswith("[error]")]  # a timeout is not a reply
     errors = sum(1 for row in replies if row["reply"].startswith("[error]"))
     return {
-        "run": args.run,
-        "persona": args.persona,
+        "run": run,
+        "persona": persona,
         "knowledge": knowledge is not None,
-        "fast_model": "mock" if args.mock else settings.qwen_model,
+        "fast_model": model,
         "consistent": f"{sum(r['ok'] for r in consistent)}/{len(consistent)}",
         "facts_all_three": f"{len(steady)}/{len(facts)}",
         "unknown": f"{sum(r['ok'] for r in unknown)}/{len(unknown)}",
         "leaks": leaks,
         "domain": f"{sum(r['ok'] for r in domain)}/{len(domain)}",
         "plain_recited": sum(1 for r in plain if r["recites"]),
-        "plain_chars": round(sum(r["chars"] for r in plain) / max(1, len(plain)), 1),
+        "plain_chars": round(sum(r["chars"] for r in said) / max(1, len(said)), 1),
         "errors": errors,
         "rows": {"consistent": consistent, "unknown": unknown, "domain": domain, "plain": plain},
     }
@@ -209,22 +231,44 @@ def main() -> None:
     parser.add_argument("--persona", default="kurisu")
     parser.add_argument("--no-knowledge", action="store_true", help="the control run")
     parser.add_argument("--run", default=None)
+    parser.add_argument(
+        "--rescore", metavar="RUN", help="score a saved run again (after fixing the keys); no calls"
+    )
     args = parser.parse_args()
+    out = EVAL / "results"
+    if args.rescore:
+        saved = json.loads((out / f"{args.rescore}.json").read_text(encoding="utf-8"))
+        spec = json.loads((EVAL / f"{saved['persona']}.json").read_text(encoding="utf-8"))
+        rows = [row for kind in ("consistent", "unknown", "domain", "plain")
+                for row in saved["rows"][kind]]  # fmt: skip
+        knowledge = cast.load(saved["persona"]).knowledge if saved["knowledge"] else None
+        result = score(
+            spec,
+            rows,
+            knowledge,
+            run=saved["run"],
+            persona=saved["persona"],
+            model=saved["fast_model"],
+        )
+        write(out, result)
+        return
     if args.run is None:
         tag = "nokb" if args.no_knowledge else "kb"
         args.run = time.strftime(f"{args.persona}-{tag}-%Y%m%d-%H%M")
-    result = asyncio.run(run(args))
-    out = EVAL / "results"
+    write(out, asyncio.run(run(args)))
+
+
+def write(out: Path, result: dict[str, Any]) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    (out / f"{args.run}.json").write_text(
+    (out / f"{result['run']}.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8"
     )
-    (out / f"{args.run}.md").write_text(markdown(result), encoding="utf-8")
+    (out / f"{result['run']}.md").write_text(markdown(result), encoding="utf-8")
     print(
         f"consistent {result['consistent']} (all three {result['facts_all_three']}), "
         f"unknown {result['unknown']} (leaks {result['leaks']}), domain {result['domain']}, "
         f"plain recited {result['plain_recited']} ({result['plain_chars']} chars), "
-        f"errors {result['errors']} -> {out / args.run}.md",
+        f"errors {result['errors']} -> {out / result['run']}.md",
         file=sys.stderr,
     )
 
