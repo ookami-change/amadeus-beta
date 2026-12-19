@@ -4,6 +4,7 @@
 #   SSH="ssh root@<machine>" SITE=<www host> SLUG=<random> CADDY_CONTAINER=<name> \
 #     CADDYFILE=<host path of its Caddyfile> CADDY_VOLUME=<host path of its /config volume> \
 #     services/agent/deploy/deploy.sh install
+#   SSH=... SITE=... SLUG=... CADDY_VOLUME=... services/agent/deploy/deploy.sh web
 #   SSH=... services/agent/deploy/deploy.sh keys        # vendor keys from 1Password into /dev/shm, restart
 #   SSH=... services/agent/deploy/deploy.sh persona kurisu   # which persona the server plays
 #   SSH=... services/agent/deploy/deploy.sh status
@@ -32,8 +33,26 @@ PYPI_MIRROR=https://mirrors.cloud.tencent.com/pypi/simple
 
 build_web() {
 	: "${SLUG:?set SLUG}"
-	(cd "$repo/apps/web" && bash scripts/download-live2d.sh --check && npx tsc --noEmit &&
-		npx vite build --base "/amadeus/$SLUG/" --outDir "$1" --emptyOutDir)
+	[[ "$SLUG" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "invalid page path" >&2; exit 1; }
+	(cd "$repo/apps/web" && bash scripts/download-live2d.sh --check && node_modules/.bin/tsc --noEmit &&
+		node_modules/.bin/vite build --base "/amadeus/$SLUG/" --outDir "$1" --emptyOutDir)
+}
+
+# Run on the host. The marker is outside the inline script hashed by Caddy.
+# Remember the web root so the existing 'persona NAME' command can update it.
+select_web_persona() {
+	local page="$1/index.html" selected="${2:-}" conf=/etc/systemd/system/amadeus-agent.service.d/persona.conf
+	if [ -z "$selected" ] && [ -f "$conf" ]; then
+		selected=$(sed -n 's/^Environment=AGENT_PERSONA=//p' "$conf")
+	fi
+	selected=${selected:-xiaoman}
+	[[ "$selected" =~ ^[a-z0-9_-]+$ ]] && grep -q 'data-persona="' "$page" || return 1
+	sed -i -E "s/data-persona=\"[a-z0-9_-]+\"/data-persona=\"$selected\"/" "$page"
+	grep -qF "data-persona=\"$selected\"" "$page"
+}
+
+remote_with_web() {
+	{ declare -f select_web_persona; cat; } | remote "$(envs "$@") bash -s"
 }
 
 script_hash() {
@@ -56,6 +75,46 @@ vendor_keys() {
 }
 
 case "${1:-}" in
+web)
+	# Same build and same route as install. Leave the running agent, its keys,
+	# the memory database and the shared Caddy configuration alone.
+	: "${SITE:?set SITE}" "${SLUG:?set SLUG}" "${CADDY_VOLUME:?set CADDY_VOLUME}"
+	VOLUME="$CADDY_VOLUME"
+	REV=$(git -C "$repo" rev-parse HEAD)
+	work="$(mktemp -d)"
+	trap 'rm -rf "$work"' EXIT
+	build_web "$work/web"
+	HASH="$(script_hash "$work/web")"
+	STAGE=$(remote "$(envs SITE SLUG VOLUME HASH) bash -s" <<'REMOTE'
+set -euo pipefail
+cd "$VOLUME/amadeus"
+test -d web && test ! -L web
+grep -Fq "host $SITE" route.caddy
+grep -Fq "path /amadeus/$SLUG/agent" route.caddy
+grep -Fq "'$HASH'" route.caddy || { echo "CSP changed, use install" >&2; exit 1; }
+mktemp -d .web-stage.XXXXXXXX
+REMOTE
+	)
+	[[ "$STAGE" =~ ^\.web-stage\.[a-zA-Z0-9]+$ ]] || exit 1
+	COPYFILE_DISABLE=1 tar -C "$work/web" -cf - . |
+		remote "cd $(printf '%q' "$VOLUME/amadeus/$STAGE") && tar -xf -"
+	remote_with_web VOLUME STAGE REV <<'REMOTE'
+set -euo pipefail
+cd "$VOLUME/amadeus"
+test -s "$STAGE/models/kurisu-v4/avatar.moc3"
+test -s "$STAGE/models/kurisu-v4/avatar.2048/texture_00.png"
+test -s "$STAGE/live2d/live2dcubismcore.min.js"
+select_web_persona "$STAGE"
+chmod -R a+rX "$STAGE"
+backup="web.previous-$(date -u +%Y%m%dT%H%M%SZ)"
+test ! -e "$backup"
+printf '%s\n' "$VOLUME/amadeus/web" > /opt/amadeus/web-root
+mv web "$backup"
+mv "$STAGE" web || { mv "$backup" web; exit 1; }
+printf '%s\n' "$REV" > /opt/amadeus/web-revision
+echo "web $REV installed, previous site in $backup"
+REMOTE
+	;;
 install)
 	need_caddy
 	: "${SITE:?set SITE}" "${SLUG:?set SLUG}"
@@ -72,7 +131,7 @@ install)
 	tar -C "$work" -cf - web route.caddy | remote "mkdir -p /opt/amadeus/stage && tar -C /opt/amadeus/stage -xf -"
 	remote "cat > /etc/systemd/system/amadeus-agent.service" <"$here/amadeus-agent.service"
 
-	remote "$(envs PY_MIRROR PYPI_MIRROR CADDYFILE VOLUME IMPORT_LINE CADDY_CONTAINER) bash -s" <<'REMOTE'
+	remote_with_web PY_MIRROR PYPI_MIRROR CADDYFILE VOLUME IMPORT_LINE CADDY_CONTAINER <<'REMOTE'
 set -euo pipefail
 id amadeus >/dev/null 2>&1 || useradd --system --home-dir /opt/amadeus --shell /sbin/nologin amadeus
 
@@ -96,6 +155,8 @@ chown -R root:root /opt/amadeus && chmod -R go-w /opt/amadeus && chmod 755 /opt/
 
 # Web page and route into Caddy's config volume.
 mkdir -p "$VOLUME/amadeus"
+select_web_persona /opt/amadeus/stage/web
+printf '%s\n' "$VOLUME/amadeus/web" > /opt/amadeus/web-root
 rm -rf "$VOLUME/amadeus/web" && mv /opt/amadeus/stage/web "$VOLUME/amadeus/web"
 mv /opt/amadeus/stage/route.caddy "$VOLUME/amadeus/route.caddy"
 chmod -R a+rX "$VOLUME/amadeus" && rmdir /opt/amadeus/stage
@@ -145,13 +206,16 @@ persona)
 	persona="${2:?usage: deploy.sh persona <name>}"  # not "name": envs() loops with that
 	[[ "$persona" =~ ^[a-z0-9_-]+$ && -f "$repo/services/agent/src/agent/prompts/personas/$persona.md" ]] ||
 		{ echo "unknown persona: $persona" >&2; exit 1; }
-	remote "$(envs persona) bash -s" <<'REMOTE'
+	remote_with_web persona <<'REMOTE'
 set -euo pipefail
 [ -f "/opt/amadeus/agent/src/agent/prompts/personas/$persona.md" ] || { echo "not on the machine yet: run install" >&2; exit 1; }
 mkdir -p /etc/systemd/system/amadeus-agent.service.d
 printf '[Service]\nEnvironment=AGENT_PERSONA=%s\n' "$persona" >/etc/systemd/system/amadeus-agent.service.d/persona.conf
 systemctl daemon-reload
 if [ -s /dev/shm/amadeus-agent.env ]; then systemctl restart amadeus-agent && sleep 3 && systemctl is-active amadeus-agent; fi
+if [ -f /opt/amadeus/web-root ]; then
+	select_web_persona "$(cat /opt/amadeus/web-root)" "$persona"
+fi
 echo "persona: $persona"
 REMOTE
 	;;

@@ -6,8 +6,8 @@ import { Live2DAvatar } from "../../src/live2d/avatar";
 import { applyGesture, durations, type Gesture } from "../../src/gestures";
 import { neutralPose } from "../../src/pose";
 import { speechTrack } from "../../src/facial";
-import { LivingIdle, blinkAt, BLINK_DURATION } from "./life";
-import { finish, type Reaction } from "./face";
+import { LivingIdle, blinkAt, BLINK_DURATION } from "../../src/live2d/kurisu/life";
+import { finish, type Reaction } from "../../src/live2d/kurisu/face";
 const status = document.querySelector("output")!;
 async function start() {
   const canvas = document.querySelector("canvas")!;
@@ -16,7 +16,7 @@ async function start() {
     throw Error("需要 WebGL 2 和 Cubism Core");
   CubismFramework.initialize();
   const rig = await Live2DAvatar.load(gl, "/rig/", "rig.model3.json", "/live2d/shaders/");
-  const makeup = finish(rig, gl);
+  const makeup = finish(rig, gl, location.hash === "#full" || document.body.dataset.rig === "full", canvas);
   const idle = new LivingIdle();
   const audio = document.querySelector("audio")!;
   const bytes = await (await fetch("/input.wav")).arrayBuffer();

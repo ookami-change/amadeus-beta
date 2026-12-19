@@ -1,5 +1,6 @@
 import "./style.css";
 import { startCubism } from "./live2d/core";
+import { avatarProfile } from "./live2d/profile";
 import type { Live2DAvatar, Framing, GL } from "./live2d/avatar";
 import { Gaze } from "./gaze";
 import { Idle } from "./idle";
@@ -28,11 +29,9 @@ const AGENT_URL =
     ? `wss://${location.host}${new URL("agent", new URL(import.meta.env.BASE_URL, location.href)).pathname}`
     : `ws://${location.hostname || "127.0.0.1"}:8765`);
 
-/**
- * Sample model for development; Claude's own model replaces it. See public/models/SOURCE.md.
- * `eyes`: eye line above the model's centre, as a fraction of its height (read off a screenshot).
- */
-const MODEL = { dir: "models/hiyori/", file: "Hiyori.model3.json", eyes: 0.315 };
+const devPersona = import.meta.env.DEV ? import.meta.env.VITE_PERSONA : undefined;
+const MODEL = avatarProfile(devPersona || document.documentElement.dataset.persona, benchOn);
+const kurisu = MODEL.id === "kurisu-v4";
 const SDK_VERSION = "5-r.5";
 /** Knee-up framing (owner, 2026-11-26): the model is scaled past the viewport and anchored at the top. */
 const FRAMING: Framing = { height: 2.9, x: 0, y: -0.48 };
@@ -118,7 +117,6 @@ const analyser = audioContext.createAnalyser();
 source.connect(analyser);
 analyser.connect(audioContext.destination);
 
-const idle = new Idle();
 const gaze = new Gaze();
 // She is centred horizontally. The view is 2 units tall (+1 at the top), so this is
 // her eye line as a fraction from the top, whatever the screen's aspect.
@@ -127,7 +125,7 @@ let lips = new LipSync(analyser, elementSource(lineAudio));
 let avatar: Live2DAvatar | null = null;
 let bench: Bench | null = null;
 
-window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
+if (!kurisu) window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
 
 // ---- Conversation (M1-5) -------------------------------------------------------------
 
@@ -278,11 +276,16 @@ async function boot(): Promise<void> {
       bootStatus(`正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`);
     });
     lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
-    license.textContent =
+    license.textContent = kurisu ? "牧濑红莉栖 · 白大褂 V4" :
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
-    bootStatus(demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
-    clock(avatar);
+    // The face layer imports the Framework, so only load it after Core starts.
+    const perform = kurisu
+      ? (await import("./live2d/kurisu/perform")).performanceFor(avatar, gl, gaze, debugOn ? stage : undefined)
+      : samplePerformance(avatar);
+    stage.dataset.model = MODEL.id;
+    bootStatus(kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
+    clock(avatar, perform);
     if (benchOn) bench = startBench(avatar);
   } catch (error) {
     bootStatus(error instanceof Error ? error.message : "模型没有加载");
@@ -312,16 +315,25 @@ function startBench(model: Live2DAvatar): Bench {
   });
 }
 
-function clock(model: Live2DAvatar): void {
+type Perform = (pose: ReturnType<typeof neutralPose>, delta: number, audioTime?: number) => void;
+
+function samplePerformance(model: Live2DAvatar): Perform {
+  const idle = new Idle();
+  return (pose, delta, audioTime) => {
+    idle.update(pose, delta, audioTime);
+    gaze.update(pose, delta);
+    model.apply(pose, delta);
+  };
+}
+
+function clock(model: Live2DAvatar, perform: Perform): void {
   function loop(now: number): void {
     const delta = perf.tick(now);
     bench?.frame(now);
     const pose = neutralPose();
     const audioTime = lips.update(pose);
-    idle.update(pose, delta, audioTime);
-    gaze.update(pose, delta);
+    perform(pose, delta, audioTime);
     mouthLabel.textContent = lips.readout;
-    model.apply(pose, delta);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);

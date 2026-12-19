@@ -1,8 +1,8 @@
 import { CubismFramework } from "@framework/live2dcubismframework";
 import type { CubismMotion } from "@framework/motion/cubismmotion";
 import type { CubismMotionQueueEntry } from "@framework/motion/cubismmotionqueueentry";
-import type { Live2DAvatar } from "../../src/live2d/avatar";
-import { neutralPose } from "../../src/pose";
+import type { GL, Live2DAvatar } from "../avatar";
+import { neutralPose } from "../../pose";
 import { Follow, fill, focusDetails, type LivingIdle, type blinkAt } from "./life";
 export type Reaction = {
   file: string;
@@ -12,16 +12,14 @@ export type Reaction = {
 };
 // Calibrated to the artwork in this export. Face paint shares the original face mesh.
 // Use its rest coordinates as UVs; it turns and bends with the skin, under the bangs.
-export function finish(rig: Live2DAvatar, gl: WebGL2RenderingContext) {
+export function finish(rig: Live2DAvatar, gl: GL, full: boolean, metrics?: HTMLCanvasElement) {
   const frameworkId = (name: string) => CubismFramework.getIdManager().getId(name);
   const model = rig.getModel(), renderer = rig.getRenderer();
   const drawables = model.getModel().drawables;
-  const full = location.hash === "#full" || document.body.dataset.rig === "full";
   const faceIndex = drawables.ids.indexOf("ArtMeshFace");
   const cheek = frameworkId('ParamCheek'), mouth = frameworkId('ParamMouthForm');
   const width = frameworkId('ParamMouthPuckerWiden');
   const left = frameworkId('ParamMouthCornerL'), right = frameworkId('ParamMouthCornerR');
-  const screen = document.querySelector("canvas")!;
   const art = document.createElement("canvas");
   art.width = 512;
   art.height = 256;
@@ -224,9 +222,11 @@ export function finish(rig: Live2DAvatar, gl: WebGL2RenderingContext) {
       }
     }
     reflect(read(ocular[0]), read(ocular[1]), read(lidL), read(lidR));
-    screen.dataset.blush = String(warm);
-    screen.dataset.open = String(read(aperture));
-    screen.dataset.eyeL = String(read(lidL));
-    screen.dataset.eyeR = String(read(lidR));
+    if (metrics) {
+      metrics.dataset.blush = String(warm);
+      metrics.dataset.open = String(read(aperture));
+      metrics.dataset.eyeL = String(read(lidL));
+      metrics.dataset.eyeR = String(read(lidR));
+    }
   };
 }

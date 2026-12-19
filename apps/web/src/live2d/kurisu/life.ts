@@ -1,4 +1,4 @@
-import type { Pose } from "../../src/pose";
+import type { Pose } from "../../pose";
 // Continuous idle. All events use elapsed seconds. Targets are chosen only at
 // the end of a fixation or a weight shift. No per-frame random jitter.
 const limit = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));

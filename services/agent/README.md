@@ -39,6 +39,12 @@ The session log also gets the web client's `client_turn` rows (its own T1, M1-5)
 
 `deploy/deploy.sh` puts the server and the web page on the shared test machine: the server as the systemd unit `amadeus-agent` on the Docker bridge (`172.18.0.1:3140`, one session at a time), the page and a WebSocket route under a random path behind the machine's existing Caddy (one `import` line in its Caddyfile, validated before reload). Dependencies come from a domestic PyPI mirror with the lock file's versions and hashes. Vendor keys go from the local 1Password CLI straight into `/dev/shm` (`deploy.sh keys`); after a reboot the service stays down until they are injected again. Session logs go to `/var/lib/amadeus-agent/logs` (a systemd state directory owned by the service user). `deploy.sh uninstall` takes it all out. The address, the path and the machine's other names are not in this repository.
 
+### Updating the test page
+
+Build from the verified remote `main` commit with the Web dependencies and Cubism SDK installed. For an existing site, reuse the host's `SSH`, `SITE`, `SLUG` and `CADDY_VOLUME` settings and run `services/agent/deploy/deploy.sh web`. This checks the route and inline script hash, backs up the previous page next to the web root, and replaces the static files without restarting Caddy or the agent. A changed route or CSP needs a full install.
+
+The page reads its persona from the HTML marker set by `install`, `web` or `persona NAME`. Reload after a persona change. Kurisu uses [white-coat V4](../../assets/live2d/kurisu/v4/README.md). Other personas and the R4 benchmark use Hiyori. The web release prints the backup directory and records the Git commit in `/opt/amadeus/web-revision`. To roll back, move the current web directory aside and rename the printed backup to `web` in the same directory.
+
 ## Persona eval (M1-4)
 
 ```bash

@@ -32,6 +32,9 @@ jobs:
       - name: Install JavaScript dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Prepare the pinned Cubism SDK and sample model
+        run: pnpm download:live2d
+
       - name: Install Python dependencies
         run: |
           uv sync --directory services/agent --frozen
@@ -42,3 +45,4 @@ jobs:
           pnpm lint
           pnpm typecheck
           pnpm test
+          pnpm --filter @amadeus/web build

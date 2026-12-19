@@ -18,9 +18,44 @@ const vite = await createServer({
   configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 });
-const life = await vite.ssrLoadModule("/scripts/kurisu-v4/life.ts");
+const life = await vite.ssrLoadModule("/src/live2d/kurisu/life.ts");
+const { avatarProfile } = await vite.ssrLoadModule("/src/live2d/profile.ts");
+const { Gaze } = await vite.ssrLoadModule("/src/gaze.ts");
+const { neutralPose } = await vite.ssrLoadModule("/src/pose.ts");
 await vite.close();
 const native = nativeMotions(life);
+
+test("the conversation selects V4 for Kurisu and preserves the sample benchmark", () => {
+  assert.equal(avatarProfile("kurisu", false).dir, "models/kurisu-v4/");
+  assert.equal(avatarProfile("kurisu", true).file, "Hiyori.model3.json");
+  for (const name of ["xiaoman", "kelaode", undefined, "../test"]) {
+    assert.equal(avatarProfile(name, false).file, "Hiyori.model3.json");
+  }
+});
+
+test("Kurisu retains her own idle, looks up to think and returns for the speech cue", () => {
+  const gaze = new Gaze();
+  gaze.converse(true);
+  const still = neutralPose();
+  still.eyeX = .16;
+  const before = structuredClone(still);
+  for (let i = 0; i < 480; i++) gaze.update(still, 1 / 60, true);
+  assert.deepEqual(still, before);
+  gaze.setAttention("thinking");
+  const sample = () => {
+    const pose = neutralPose();
+    gaze.update(pose, 1 / 60, true);
+    return pose;
+  };
+  for (let i = 0; i < 30; i++) sample();
+  assert.ok(sample().eyeY > .4);
+  gaze.cue();
+  for (let i = 0; i < 10; i++) sample();
+  const cue = sample();
+  assert.ok(Math.abs(cue.eyeY) < .05 && cue.breath > .8);
+  gaze.converse(false);
+  assert.equal(gaze.directing, false);
+});
 
 for (const name of ["portrait", "full"]) {
   const model = name + "/model/";

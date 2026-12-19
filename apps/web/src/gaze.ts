@@ -53,6 +53,12 @@ export class Gaze {
   converse(on: boolean): void {
     this.talking = on;
     if (on) this.setAttention("idle");
+    else this.cueLeft = 0;
+  }
+
+  /** Rigs with their own eye motion only need the director's explicit cues. */
+  get directing(): boolean {
+    return this.talking && (this.cueLeft > 0 || this.attention === "thinking" || this.attention === "interrupted");
   }
 
   setAttention(attention: Attention): void {
@@ -67,10 +73,14 @@ export class Gaze {
     this.glanceLeft = 0;
   }
 
-  update(pose: Pose, delta: number): void {
-    if (this.talking) this.converseTarget(delta);
-    this.saccadeIn -= delta;
-    if (this.saccadeIn <= 0) {
+  update(pose: Pose, delta: number, cuesOnly = false): void {
+    if (cuesOnly && !this.directing) {
+      this.x = this.y = 0;
+    } else if (this.talking) {
+      this.converseTarget(delta);
+    }
+    if (!cuesOnly) this.saccadeIn -= delta;
+    if (!cuesOnly && this.saccadeIn <= 0) {
       this.saccadeX = (Math.random() * 2 - 1) * 0.12;
       this.saccadeY = (Math.random() * 2 - 1) * 0.08;
       this.saccadeIn = 0.45 + Math.random() * 0.9;
@@ -97,7 +107,7 @@ export class Gaze {
   }
 
   private converseTarget(delta: number): void {
-    if (this.attention === "thinking") {
+    if (this.attention === "thinking" && this.cueLeft <= 0) {
       this.x = 0.55 * this.thinkSide;
       this.y = 0.45;
       return;
