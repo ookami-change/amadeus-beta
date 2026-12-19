@@ -26,10 +26,26 @@ await vite.close();
 const native = nativeMotions(life);
 
 test("the conversation selects V4 for Kurisu and preserves the sample benchmark", () => {
-  assert.equal(avatarProfile("kurisu", false).dir, "models/kurisu-v4/");
-  assert.equal(avatarProfile("kurisu", true).file, "Hiyori.model3.json");
+  const profile = avatarProfile("kurisu", false);
+  assert.equal(profile.dir, "models/kurisu-v4/");
+  assert.equal(profile.rig, "portrait");
+  assert.equal(json(profile.rig + "/model/" + profile.file).FileReferences.Textures.length, 2);
+  const bench = avatarProfile("kurisu", true);
+  assert.equal(bench.file, "Hiyori.model3.json");
+  assert.deepEqual(bench.framing(16 / 9), { height: 2.9, x: 0, y: -0.48 });
   for (const name of ["xiaoman", "kelaode", undefined, "../test"]) {
     assert.equal(avatarProfile(name, false).file, "Hiyori.model3.json");
+  }
+});
+
+test("the portrait keeps the hair in view and the cut edge of the coat offscreen", () => {
+  const profile = avatarProfile("kurisu", false);
+  for (const aspect of [16 / 9, 1, 390 / 844, 360 / 820]) {
+    const { x, y, height } = profile.framing(aspect);
+    assert.equal(x, 0);
+    assert.ok(height * 0.41 < 2 * aspect * 0.9);
+    assert.ok(y + height * 0.39 < 0.95);
+    assert.ok(y - height * 0.49 < -1);
   }
 });
 

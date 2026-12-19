@@ -48,7 +48,7 @@ pnpm --filter @amadeus/web kurisu:v4
 
 [预览与绘制源码](../../../../apps/web/scripts/kurisu-v4) 使用 Web 项目已有的依赖。`player.ts` 和 `preview.html` 负责播放与控制。预览与对话页共用[角色动画](../../../../apps/web/src/live2d/kurisu)，其中 `life.ts` 生成视线和眨眼，`face.ts` 处理眼部高光、脸红和口型。修改源码后需重新构建预览。
 
-测试页按部署时的人设选择形象。`kurisu` 使用全身版的膝上取景，保持微笑待机和独立视线。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。十组表情动作的单独播放和连播仍在离线预览中。
+测试页按部署时的人设选择形象。`kurisu` 使用白大褂胸像，保持微笑待机和独立视线。竖屏会随屏幕宽度调整取景，给头发摆动留出空间。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。离线预览保留胸像、全身像和十组表情动作的单独播放与连播。
 
 - 从一个空目录运行 `node /path/to/Amadeus-beta/apps/web/scripts/kurisu-v4/draw.cjs`，加参数 `full` 绘制全身。需要本机 Chrome，分层 PSD、SVG 和 PNG 会写入当前目录下的 `redraw/`。绑定步骤见[后台自动绑定实验](../../../../docs/background-rig.md)。
 - `physics.mjs` 从 `work/*-stock.json` 调校发束物理，`expressions.mjs` 与原有六组对话动作生成十段表演，`idle.mjs` 采样原生待机和眨眼。运行 `pnpm --filter @amadeus/web test` 可在内存中重新生成这些数据，逐项核对模型、PSD、物理和动作文件。

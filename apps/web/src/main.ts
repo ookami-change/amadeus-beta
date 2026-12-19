@@ -1,7 +1,7 @@
 import "./style.css";
 import { startCubism } from "./live2d/core";
 import { avatarProfile } from "./live2d/profile";
-import type { Live2DAvatar, Framing, GL } from "./live2d/avatar";
+import type { Live2DAvatar, GL } from "./live2d/avatar";
 import { Gaze } from "./gaze";
 import { Idle } from "./idle";
 import { LipSync, elementSource, type VisemeKey } from "./lipsync";
@@ -33,8 +33,6 @@ const devPersona = import.meta.env.DEV ? import.meta.env.VITE_PERSONA : undefine
 const MODEL = avatarProfile(devPersona || document.documentElement.dataset.persona, benchOn);
 const kurisu = MODEL.id === "kurisu-v4";
 const SDK_VERSION = "5-r.5";
-/** Knee-up framing (owner, 2026-11-26): the model is scaled past the viewport and anchored at the top. */
-const FRAMING: Framing = { height: 2.9, x: 0, y: -0.48 };
 /** Live2D is cheap to draw and 2D art blurs at 1x, so use the device ratio up to 2. */
 const PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -106,7 +104,7 @@ if (!glContext) {
 }
 const gl = glContext;
 const WEBGL_VERSION = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? 2 : 1;
-resizeCanvas();
+let framing = resizeCanvas();
 
 const perf = new PerfMonitor(fpsNode, frameNode, gpuNode);
 perf.setGpu(`${gpuName()} · WebGL ${WEBGL_VERSION}`);
@@ -118,14 +116,16 @@ source.connect(analyser);
 analyser.connect(audioContext.destination);
 
 const gaze = new Gaze();
-// She is centred horizontally. The view is 2 units tall (+1 at the top), so this is
-// her eye line as a fraction from the top, whatever the screen's aspect.
-gaze.setOrigin(0.5, (1 - (FRAMING.y + MODEL.eyes * FRAMING.height)) / 2);
 let lips = new LipSync(analyser, elementSource(lineAudio));
 let avatar: Live2DAvatar | null = null;
 let bench: Bench | null = null;
 
-if (!kurisu) window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
+if (!kurisu) {
+  // Express Hiyori's eye line as a fraction of the two-unit viewport.
+  const { y, height } = framing;
+  gaze.setOrigin(0.5, (1 - (y + MODEL.eyes * height)) / 2);
+  window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
+}
 
 // ---- Conversation (M1-5) -------------------------------------------------------------
 
@@ -338,7 +338,7 @@ function clock(model: Live2DAvatar, perform: Perform): void {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    model.draw(gl, FRAMING);
+    model.draw(gl, framing);
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
@@ -361,9 +361,10 @@ function gpuName(): string {
   return (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) as string;
 }
 
-function resizeCanvas(): void {
+function resizeCanvas() {
   stage.width = Math.round(window.innerWidth * PIXEL_RATIO);
   stage.height = Math.round(window.innerHeight * PIXEL_RATIO);
+  return MODEL.framing(stage.width / stage.height);
 }
 
 async function loadTimeline(url: string): Promise<VisemeKey[]> {
@@ -378,6 +379,6 @@ async function loadTimeline(url: string): Promise<VisemeKey[]> {
 }
 
 window.addEventListener("resize", () => {
-  resizeCanvas();
+  framing = resizeCanvas();
   avatar?.resize(stage.width, stage.height);
 });

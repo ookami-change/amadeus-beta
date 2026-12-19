@@ -2,12 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
+import { kurisu } from "./src/live2d/profile";
 
 // Keep the Cubism manifest's relative paths intact. Editor projects, PSDs,
 // reference art and recordings never belong in the web server's public tree.
 function kurisuModel(): Plugin {
-  const root = fileURLToPath(new URL("../../assets/live2d/kurisu/v4/full/model/", import.meta.url));
-  const manifest = "avatar.model3.json";
+  const root = fileURLToPath(new URL(`../../assets/live2d/kurisu/v4/${kurisu.rig}/model/`, import.meta.url));
+  const manifest = kurisu.file;
   const refs = JSON.parse(readFileSync(join(root, manifest), "utf8")).FileReferences;
   const motions = Object.values<{ File: string }[]>(refs.Motions).flat();
   const files = [
@@ -19,7 +20,7 @@ function kurisuModel(): Plugin {
     if (!/^(avatar\.2048\/texture_\d+\.png|avatar\.moc3|[\w.-]+\.(model3|physics3|cdi3|motion3|exp3)\.json)$/.test(file)) {
       throw Error("Unexpected Kurisu model resource " + file);
     }
-    runtime.set("models/kurisu-v4/" + file, join(root, file));
+    runtime.set(kurisu.dir + file, join(root, file));
   }
   return {
     name: "kurisu-cubism-assets",

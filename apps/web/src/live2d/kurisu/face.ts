@@ -12,7 +12,8 @@ export type Reaction = {
 };
 // Calibrated to the artwork in this export. Face paint shares the original face mesh.
 // Use its rest coordinates as UVs; it turns and bends with the skin, under the bangs.
-export function finish(rig: Live2DAvatar, gl: GL, full: boolean, metrics?: HTMLCanvasElement) {
+export function finish(rig: Live2DAvatar, gl: GL, variant: "full" | "portrait", metrics?: HTMLCanvasElement) {
+  const full = variant === "full";
   const frameworkId = (name: string) => CubismFramework.getIdManager().getId(name);
   const model = rig.getModel(), renderer = rig.getRenderer();
   const drawables = model.getModel().drawables;

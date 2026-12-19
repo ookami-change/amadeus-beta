@@ -103,6 +103,7 @@ set -euo pipefail
 cd "$VOLUME/amadeus"
 test -s "$STAGE/models/kurisu-v4/avatar.moc3"
 test -s "$STAGE/models/kurisu-v4/avatar.2048/texture_00.png"
+test -s "$STAGE/models/kurisu-v4/avatar.2048/texture_01.png"
 test -s "$STAGE/live2d/live2dcubismcore.min.js"
 select_web_persona "$STAGE"
 chmod -R a+rX "$STAGE"

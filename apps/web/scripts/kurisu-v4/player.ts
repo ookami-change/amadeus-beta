@@ -16,7 +16,8 @@ async function start() {
     throw Error("需要 WebGL 2 和 Cubism Core");
   CubismFramework.initialize();
   const rig = await Live2DAvatar.load(gl, "/rig/", "rig.model3.json", "/live2d/shaders/");
-  const makeup = finish(rig, gl, location.hash === "#full" || document.body.dataset.rig === "full", canvas);
+  const closeModel = location.hash !== "#full" && document.body.dataset.rig !== "full";
+  const makeup = finish(rig, gl, closeModel ? "portrait" : "full", canvas);
   const idle = new LivingIdle();
   const audio = document.querySelector("audio")!;
   const bytes = await (await fetch("/input.wav")).arrayBuffer();
@@ -25,7 +26,6 @@ async function start() {
   const controls = document.querySelector<HTMLButtonElement>("#pause")!;
   const zoom = document.querySelector<HTMLInputElement>("input[type=range]")!;
   const focus = JSON.parse(canvas.dataset.focus!);
-  const closeModel = location.hash !== "#full" && document.body.dataset.rig !== "full";
   if (closeModel && focus)
     focus.height /= 1.075;
   const detail = document.querySelector<HTMLButtonElement>("#focus")!;
