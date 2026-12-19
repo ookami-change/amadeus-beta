@@ -1,0 +1,3914 @@
+{
+ "kind": "m1-replay",
+ "started_at": "2026-12-19T15:02:23.147045+00:00",
+ "finished_at": "2026-12-19T15:12:40.429058+00:00",
+ "python": "3.12.16",
+ "summary": {
+  "n": 50,
+  "ok": 50,
+  "failed": [],
+  "false_barge_in": 6,
+  "barge_ids": [
+   "f02",
+   "f03",
+   "f10",
+   "f11",
+   "f12",
+   "f15"
+  ],
+  "yield": {
+   "n": 6,
+   "stopped_in_time": [
+    "f02",
+    "f03",
+    "f10",
+    "f11",
+    "f15"
+   ],
+   "merged": [
+    "f02",
+    "f03",
+    "f10",
+    "f11",
+    "f15"
+   ],
+   "stop_ms": {
+    "p50": 110.5,
+    "max": 126.1
+   }
+  },
+  "e2e_ms": {
+   "p50": 1396.1,
+   "p95": 2866.8,
+   "mean": 1621.2,
+   "n": 44
+  },
+  "first_token_after_launch_ms": {
+   "p50": 601.3,
+   "p95": 1306.1
+  },
+  "breakdown_ms": {
+   "commit": {
+    "p50": 1412.7,
+    "p95": 1416.8
+   },
+   "launch": {
+    "p50": 412.0,
+    "p95": 1473.5
+   },
+   "first_token": {
+    "p50": 1021.0,
+    "p95": 2626.9
+   },
+   "ready": {
+    "p50": 1341.8,
+    "p95": 2885.5
+   },
+   "speak": {
+    "p50": 1413.4,
+    "p95": 2885.5
+   },
+   "heard": {
+    "p50": 1396.1,
+    "p95": 2866.8
+   }
+  },
+  "launches": 126,
+  "cancelled": 65,
+  "restarts": 4,
+  "sockets": 27,
+  "voice_wait_ms": {
+   "p50": 0.0,
+   "p95": 0.0
+  },
+  "trial_retries": 0,
+  "vendor_errors": 0
+ },
+ "rows": [
+  {
+   "id": "t01",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5152.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1904.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.9,
+    "launch": 408.0,
+    "first_token": 1632.7,
+    "ready": 1923.1,
+    "speak": 1923.1,
+    "heard": 1904.9
+   },
+   "commit_text": "杯子我都擦过了，然后饼再转到同一边。",
+   "final_text": "杯子我都擦过了，然后饼再转到同一边。",
+   "user_text": "杯子我都擦过了，然后饼再转到同一边",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1280.0,
+     "commit_ms": 6560.9,
+     "speech_end_ms": 5152.0,
+     "commit_text": "杯子我都擦过了，然后饼再转到同一边。",
+     "final_text": "杯子我都擦过了，然后饼再转到同一边。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5560.0,
+     "first_token_ms": 6784.7,
+     "ready_ms": 7075.1,
+     "speak_ms": 7075.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "杯子我都擦过了，然后饼再转到同一边",
+     "error": null,
+     "at_ms": 7163.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1393.2,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 7056.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7163.6
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t02",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6880.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1447.3,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.0,
+    "launch": 400.7,
+    "first_token": 1175.7,
+    "ready": 1466.1,
+    "speak": 1466.2,
+    "heard": 1447.3
+   },
+   "commit_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班。",
+   "final_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班。",
+   "user_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 896.0,
+     "commit_ms": 8280.0,
+     "speech_end_ms": 6880.0,
+     "commit_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班。",
+     "final_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 7280.7,
+     "first_token_ms": 8055.7,
+     "ready_ms": 8346.1,
+     "speak_ms": 8346.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "仗，我又对了一遍，就是还差3块钱，我不能就这样下班",
+     "error": null,
+     "at_ms": 8872.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3726.8,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8327.3,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8872.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t03",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6464.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1398.1,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.8,
+    "launch": 416.7,
+    "first_token": 996.1,
+    "ready": 1314.0,
+    "speak": 1417.0,
+    "heard": 1398.1
+   },
+   "commit_text": "这本书我看到第三章，然后讲的是时间，为什么有方向？",
+   "final_text": "这本书我看到第三章，然后讲的是时间，为什么有方向？",
+   "user_text": "这本书我看到第三章，然后讲的是时间，为什么有方向",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1056.0,
+     "commit_ms": 7880.8,
+     "speech_end_ms": 6464.0,
+     "commit_text": "这本书我看到第三章，然后讲的是时间，为什么有方向？",
+     "final_text": "这本书我看到第三章，然后讲的是时间，为什么有方向？",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 6880.7,
+     "first_token_ms": 7460.1,
+     "ready_ms": 7778.0,
+     "speak_ms": 7881.0,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "这本书我看到第三章，然后讲的是时间，为什么有方向",
+     "error": null,
+     "at_ms": 9384.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 10309.7,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 7862.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9384.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t04",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6240.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1522.5,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.0,
+    "launch": 400.8,
+    "first_token": 1148.6,
+    "ready": 1541.0,
+    "speak": 1541.0,
+    "heard": 1522.5
+   },
+   "commit_text": "你要是累了就是先坐下。咖啡，我重新热一下。",
+   "final_text": "你要是累了就是先坐下。咖啡，我重新热一下。",
+   "user_text": "你要是累了就是先坐下。咖啡，我重新热",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 768.0,
+     "commit_ms": 7640.0,
+     "speech_end_ms": 6240.0,
+     "commit_text": "你要是累了就是先坐下。咖啡，我重新热一下。",
+     "final_text": "你要是累了就是先坐下。咖啡，我重新热一下。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 6640.8,
+     "first_token_ms": 7388.6,
+     "ready_ms": 7781.0,
+     "speak_ms": 7781.0,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "你要是累了就是先坐下。咖啡，我重新热",
+     "error": null,
+     "at_ms": 8866.0
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1985.3,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 7762.5,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8865.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t05",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6912.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1543.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 408.0,
+    "first_token": 1083.1,
+    "ready": 1562.2,
+    "speak": 1562.2,
+    "heard": 1543.9
+   },
+   "commit_text": "上次你说面试很紧张，就是怕一开口就说乱。",
+   "final_text": "上次你说面试很紧张，就是怕一开口就说乱。",
+   "user_text": "上次你说面试很紧张，就是怕一开口就说乱",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1984.0,
+     "commit_ms": 8320.8,
+     "speech_end_ms": 6912.0,
+     "commit_text": "上次你说面试很紧张，就是怕一开口就说乱。",
+     "final_text": "上次你说面试很紧张，就是怕一开口就说乱。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 7320.0,
+     "first_token_ms": 7995.1,
+     "ready_ms": 8474.2,
+     "speak_ms": 8474.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "上次你说面试很紧张，就是怕一开口就说乱",
+     "error": null,
+     "at_ms": 9696.1
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 4667.2,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8455.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9695.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t06",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 8640.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1381.9,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.1,
+    "launch": 400.8,
+    "first_token": 960.0,
+    "ready": 1202.4,
+    "speak": 1400.3,
+    "heard": 1381.9
+   },
+   "commit_text": "打烊之后店里会安静。然后我才能把今天的账写完。",
+   "final_text": "打烊之后店里会安静。然后我才能把今天的账写完。",
+   "user_text": "打烊之后店里会安静。然后我才能把今天的账写完",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1792.0,
+     "commit_ms": 10040.1,
+     "speech_end_ms": 8640.0,
+     "commit_text": "打烊之后店里会安静。然后我才能把今天的账写完。",
+     "final_text": "打烊之后店里会安静。然后我才能把今天的账写完。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 9040.8,
+     "first_token_ms": 9600.0,
+     "ready_ms": 9842.4,
+     "speak_ms": 10040.3,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "打烊之后店里会安静。然后我才能把今天的账写完",
+     "error": null,
+     "at_ms": 11173.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3471.4,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 10021.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       11173.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t07",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6048.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1395.0,
+   "turns": 1,
+   "launches": 4,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.9,
+    "launch": 412.0,
+    "first_token": 943.6,
+    "ready": 1195.3,
+    "speak": 1413.2,
+    "heard": 1395.0
+   },
+   "commit_text": "外面在下雨，就是伞还放在门口，你别忘了。",
+   "final_text": "外面在下雨，就是伞还放在门口，你别忘了。",
+   "user_text": "外面在下雨，就是伞还放在门口，你别忘了",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 992.0,
+     "commit_ms": 7460.9,
+     "speech_end_ms": 6048.0,
+     "commit_text": "外面在下雨，就是伞还放在门口，你别忘了。",
+     "final_text": "外面在下雨，就是伞还放在门口，你别忘了。",
+     "launches": 4,
+     "cancelled": 3,
+     "restarts": 0,
+     "launch_ms": 6460.0,
+     "first_token_ms": 6991.6,
+     "ready_ms": 7243.3,
+     "speak_ms": 7461.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "外面在下雨，就是伞还放在门口，你别忘了",
+     "error": null,
+     "at_ms": 7798.6
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1474.5,
+     "played_ms": 1474.5,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 7443.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7798.4
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t08",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 7744.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1398.8,
+   "turns": 1,
+   "launches": 4,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.7,
+    "launch": 416.9,
+    "first_token": 1021.0,
+    "ready": 1272.8,
+    "speak": 1417.1,
+    "heard": 1398.8
+   },
+   "commit_text": "这个配方不能再少糖。然后少了会苦，我试过。",
+   "final_text": "这个配方不能再少糖。然后少了会苦，我试过。",
+   "user_text": "这个配方不能再少糖。然后少了会苦，我试过",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1344.0,
+     "commit_ms": 9160.7,
+     "speech_end_ms": 7744.0,
+     "commit_text": "这个配方不能再少糖。然后少了会苦，我试过。",
+     "final_text": "这个配方不能再少糖。然后少了会苦，我试过。",
+     "launches": 4,
+     "cancelled": 3,
+     "restarts": 0,
+     "launch_ms": 8160.9,
+     "first_token_ms": 8765.0,
+     "ready_ms": 9016.8,
+     "speak_ms": 9161.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "这个配方不能再少糖。然后少了会苦，我试过",
+     "error": null,
+     "at_ms": 9315.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1648.6,
+     "played_ms": 1648.6,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 9142.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9314.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t09",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 7968.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1395.0,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.7,
+    "launch": 412.0,
+    "first_token": 926.9,
+    "ready": 1271.2,
+    "speak": 1413.1,
+    "heard": 1395.0
+   },
+   "commit_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉。",
+   "final_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉。",
+   "user_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1184.0,
+     "commit_ms": 9380.7,
+     "speech_end_ms": 7968.0,
+     "commit_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉。",
+     "final_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8380.0,
+     "first_token_ms": 8894.9,
+     "ready_ms": 9239.2,
+     "speak_ms": 9381.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "我把你上次说的话记在便签上，就是。怕我明天早上忘掉",
+     "error": null,
+     "at_ms": 9466.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 835.9,
+     "played_ms": 835.9,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 9363.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9366.0
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t10",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6688.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2495.0,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.8,
+    "launch": 412.0,
+    "first_token": 2231.7,
+    "ready": 2513.8,
+    "speak": 2513.9,
+    "heard": 2495.0
+   },
+   "commit_text": "理论上这样写是对的，然后没有人会真的这么做。",
+   "final_text": "理论上这样写是对的，然后没有人会真的这么做。",
+   "user_text": "理论上这样写是对的，然后没有人会真的这么做",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1632.0,
+     "commit_ms": 8100.8,
+     "speech_end_ms": 6688.0,
+     "commit_text": "理论上这样写是对的，然后没有人会真的这么做。",
+     "final_text": "理论上这样写是对的，然后没有人会真的这么做。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 7100.0,
+     "first_token_ms": 8919.7,
+     "ready_ms": 9201.8,
+     "speak_ms": 9201.9,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "理论上这样写是对的，然后没有人会真的这么做",
+     "error": null,
+     "at_ms": 10974.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 6176.5,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 9183.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       10974.7
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t11",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 9408.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1396.1,
+   "turns": 1,
+   "launches": 4,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 2,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.7,
+    "launch": 412.0,
+    "first_token": 1002.6,
+    "ready": 1281.7,
+    "speak": 1413.1,
+    "heard": 1396.1
+   },
+   "commit_text": "家规里不许说。没有把握的话，然后。这个我先不回答你。",
+   "final_text": "家规里不许说。没有把握的话，然后。这个我先不回答你。",
+   "user_text": "家规里不许说。没有把握的话，然后。这个我先不回答",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1024.0,
+     "commit_ms": 10820.7,
+     "speech_end_ms": 9408.0,
+     "commit_text": "家规里不许说。没有把握的话，然后。这个我先不回答你。",
+     "final_text": "家规里不许说。没有把握的话，然后。这个我先不回答你。",
+     "launches": 4,
+     "cancelled": 3,
+     "restarts": 0,
+     "launch_ms": 9820.0,
+     "first_token_ms": 10410.6,
+     "ready_ms": 10689.7,
+     "speak_ms": 10821.1,
+     "sockets": 2,
+     "voice_wait_ms": 0.0,
+     "user_text": "家规里不许说。没有把握的话，然后。这个我先不回答",
+     "error": null,
+     "at_ms": 10922.6
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1776.3,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 10804.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       10813.3
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t12",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6882.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1417.4,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1378.7,
+    "launch": 378.0,
+    "first_token": 1144.7,
+    "ready": 1435.8,
+    "speak": 1435.8,
+    "heard": 1417.4
+   },
+   "commit_text": "你明天不是要面试吗？就是。第一句我们先说顺就好。",
+   "final_text": "你明天不是要面试吗？就是。第一句我们先说顺就好。",
+   "user_text": "你明天不是要面试吗？就是。第一句我们先说顺",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 704.0,
+     "commit_ms": 8260.7,
+     "speech_end_ms": 6848.0,
+     "commit_text": "你明天不是要面试吗？就是。第一句我们先说顺就好。",
+     "final_text": "你明天不是要面试吗？就是。第一句我们先说顺就好。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 7260.0,
+     "first_token_ms": 8026.7,
+     "ready_ms": 8317.8,
+     "speak_ms": 8317.8,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "你明天不是要面试吗？就是。第一句我们先说顺",
+     "error": null,
+     "at_ms": 8402.5
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1648.6,
+     "played_ms": 1648.6,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 8299.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8402.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t13",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6944.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1437.3,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.9,
+    "launch": 416.7,
+    "first_token": 1181.8,
+    "ready": 1455.0,
+    "speak": 1455.0,
+    "heard": 1437.3
+   },
+   "commit_text": "我刚才把杯子扣好了。然后。灯只留了一半。",
+   "final_text": "我刚才把杯子扣好了。然后。灯只留了一半。",
+   "user_text": "我刚才把杯子扣好了。然后。灯只留了一",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1152.0,
+     "commit_ms": 8360.9,
+     "speech_end_ms": 6944.0,
+     "commit_text": "我刚才把杯子扣好了。然后。灯只留了一半。",
+     "final_text": "我刚才把杯子扣好了。然后。灯只留了一半。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 7360.7,
+     "first_token_ms": 8125.8,
+     "ready_ms": 8399.0,
+     "speak_ms": 8399.0,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "我刚才把杯子扣好了。然后。灯只留了一",
+     "error": null,
+     "at_ms": 9468.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1602.2,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8381.3,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9468.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t14",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6304.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1398.8,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.8,
+    "launch": 416.9,
+    "first_token": 981.6,
+    "ready": 1341.8,
+    "speak": 1417.2,
+    "heard": 1398.8
+   },
+   "commit_text": "这件事我没有把握，就是我想一想再告诉你。",
+   "final_text": "这件事我没有把握，就是我想一想再告诉你。",
+   "user_text": "这件事我没有把握，就是我想一想再告诉",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1088.0,
+     "commit_ms": 7720.8,
+     "speech_end_ms": 6304.0,
+     "commit_text": "这件事我没有把握，就是我想一想再告诉你。",
+     "final_text": "这件事我没有把握，就是我想一想再告诉你。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 6720.9,
+     "first_token_ms": 7285.6,
+     "ready_ms": 7645.8,
+     "speak_ms": 7721.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "这件事我没有把握，就是我想一想再告诉",
+     "error": null,
+     "at_ms": 8212.6
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3680.4,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 7702.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8212.4
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t15",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6624.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1398.8,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.8,
+    "launch": 416.9,
+    "first_token": 1057.7,
+    "ready": 1326.0,
+    "speak": 1417.1,
+    "heard": 1398.8
+   },
+   "commit_text": "店长，你说的那件事，然后我记下来了，不是第一次听说。",
+   "final_text": "店长，你说的那件事，然后我记下来了，不是第一次听说。",
+   "user_text": "店长，你说的那件事，然后我记下来了，不是第一次听说",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 864.0,
+     "commit_ms": 8040.8,
+     "speech_end_ms": 6624.0,
+     "commit_text": "店长，你说的那件事，然后我记下来了，不是第一次听说。",
+     "final_text": "店长，你说的那件事，然后我记下来了，不是第一次听说。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 7040.9,
+     "first_token_ms": 7681.7,
+     "ready_ms": 7950.0,
+     "speak_ms": 8041.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "店长，你说的那件事，然后我记下来了，不是第一次听说",
+     "error": null,
+     "at_ms": 9009.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2066.6,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8022.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9009.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t16",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 7648.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1413.0,
+    "launch": 412.0,
+    "first_token": 951.7,
+    "ready": 1379.2,
+    "speak": 1413.2,
+    "heard": 1394.9
+   },
+   "commit_text": "要是没有那本厚书，就是我也不知道自己会变成什么样。",
+   "final_text": "要是没有那本厚书，就是我也不知道自己会变成什么样。",
+   "user_text": "要是没有那本厚书，就是我也不知道自己会变成什么样",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1120.0,
+     "commit_ms": 9061.0,
+     "speech_end_ms": 7648.0,
+     "commit_text": "要是没有那本厚书，就是我也不知道自己会变成什么样。",
+     "final_text": "要是没有那本厚书，就是我也不知道自己会变成什么样。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8060.0,
+     "first_token_ms": 8599.7,
+     "ready_ms": 9027.2,
+     "speak_ms": 9061.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "要是没有那本厚书，就是我也不知道自己会变成什么样",
+     "error": null,
+     "at_ms": 11160.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 6269.4,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 9042.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       11160.4
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t17",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6624.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1400.4,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.9,
+    "launch": 416.9,
+    "first_token": 883.5,
+    "ready": 1185.1,
+    "speak": 1417.4,
+    "heard": 1400.4
+   },
+   "commit_text": "今天的豆子我已经称好了。然后明天不用再乘一遍。",
+   "final_text": "今天的豆子我已经称好了。然后明天不用再乘一遍。",
+   "user_text": "今天的豆子我已经称好了。然后明天不用再乘1",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 960.0,
+     "commit_ms": 8040.9,
+     "speech_end_ms": 6624.0,
+     "commit_text": "今天的豆子我已经称好了。然后明天不用再乘一遍。",
+     "final_text": "今天的豆子我已经称好了。然后明天不用再乘一遍。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 7040.9,
+     "first_token_ms": 7507.5,
+     "ready_ms": 7809.1,
+     "speak_ms": 8041.4,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "今天的豆子我已经称好了。然后明天不用再乘1",
+     "error": null,
+     "at_ms": 8921.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2751.6,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8024.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8921.4
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t18",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5600.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1382.2,
+   "turns": 1,
+   "launches": 4,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.0,
+    "launch": 400.9,
+    "first_token": 1050.4,
+    "ready": 1352.6,
+    "speak": 1400.3,
+    "heard": 1382.2
+   },
+   "commit_text": "你要是不想讲，就是我去擦杯子，不问了。",
+   "final_text": "你要是不想讲，就是我去擦杯子，不问了。",
+   "user_text": "你要是不想讲，就是我去擦杯子，不问",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1088.0,
+     "commit_ms": 7000.0,
+     "speech_end_ms": 5600.0,
+     "commit_text": "你要是不想讲，就是我去擦杯子，不问了。",
+     "final_text": "你要是不想讲，就是我去擦杯子，不问了。",
+     "launches": 4,
+     "cancelled": 3,
+     "restarts": 0,
+     "launch_ms": 6000.9,
+     "first_token_ms": 6650.4,
+     "ready_ms": 6952.6,
+     "speak_ms": 7000.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "你要是不想讲，就是我去擦杯子，不问",
+     "error": null,
+     "at_ms": 7454.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3634.0,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6982.2,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7454.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t19",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6784.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1858.1,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.8,
+    "launch": 416.9,
+    "first_token": 1566.7,
+    "ready": 1876.7,
+    "speak": 1876.7,
+    "heard": 1858.1
+   },
+   "commit_text": "我不是要上课，然后。只是这个数字确实不对。",
+   "final_text": "我不是要上课，然后。只是这个数字确实不对。",
+   "user_text": "我不是要上课，然后。只是这个数字确实不对",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 800.0,
+     "commit_ms": 8200.8,
+     "speech_end_ms": 6784.0,
+     "commit_text": "我不是要上课，然后。只是这个数字确实不对。",
+     "final_text": "我不是要上课，然后。只是这个数字确实不对。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 7200.9,
+     "first_token_ms": 8350.7,
+     "ready_ms": 8660.7,
+     "speak_ms": 8660.7,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "我不是要上课，然后。只是这个数字确实不对",
+     "error": null,
+     "at_ms": 8803.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2798.0,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8642.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8803.3
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "t20",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5248.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.2,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.8,
+    "launch": 412.0,
+    "first_token": 974.3,
+    "ready": 1252.3,
+    "speak": 1413.1,
+    "heard": 1394.2
+   },
+   "commit_text": "已经这么晚了，就是你该睡了，面试在明天。",
+   "final_text": "已经这么晚了，就是你该睡了，面试在明天。",
+   "user_text": "已经这么晚了，就是你该睡了，面试在明天",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 544.0,
+     "commit_ms": 6660.8,
+     "speech_end_ms": 5248.0,
+     "commit_text": "已经这么晚了，就是你该睡了，面试在明天。",
+     "final_text": "已经这么晚了，就是你该睡了，面试在明天。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5660.0,
+     "first_token_ms": 6222.3,
+     "ready_ms": 6500.3,
+     "speak_ms": 6661.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "已经这么晚了，就是你该睡了，面试在明天",
+     "error": null,
+     "at_ms": 8528.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 6908.0,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6642.2,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8527.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f01",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 10208.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1395.8,
+   "turns": 1,
+   "launches": 5,
+   "cancelled": 4,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.8,
+    "launch": 412.0,
+    "first_token": 1027.4,
+    "ready": 1275.5,
+    "speak": 1413.3,
+    "heard": 1395.8
+   },
+   "commit_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下。",
+   "final_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下。",
+   "user_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1088.0,
+     "commit_ms": 11620.8,
+     "speech_end_ms": 10208.0,
+     "commit_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下。",
+     "final_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下。",
+     "launches": 5,
+     "cancelled": 4,
+     "restarts": 0,
+     "launch_ms": 10620.0,
+     "first_token_ms": 11235.4,
+     "ready_ms": 11483.5,
+     "speak_ms": 11621.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "今天早上看到一个 up，很厉害，然后我给他点赞了，还交流了一下",
+     "error": null,
+     "at_ms": 12814.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2658.7,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 11603.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       12814.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f02",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 17732.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 9152.0,
+    "played_before_resume": false,
+    "stop_ms": 101.6,
+    "stopped_in_time": true,
+    "merged": true,
+    "first_text": "嗯，我觉得在北京这段时间挺自由的",
+    "answered_text": "嗯，我觉得在北京这段时间挺自由的，回去的话，不知道会怎么样，希望能适应一下。但是我很想我的"
+   },
+   "e2e_ms": 1390.3,
+   "turns": 3,
+   "launches": 6,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 3,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.7,
+    "launch": 408.0,
+    "first_token": 1056.3,
+    "ready": 1321.8,
+    "speak": 1409.1,
+    "heard": 1390.3
+   },
+   "commit_text": "不知道会怎么样，希望能适应一下。但是我很想我的高啊。",
+   "final_text": "不知道会怎么样，希望能适应一下。但是我很想我的高啊。",
+   "user_text": "嗯，我觉得在北京这段时间挺自由的，回去的话，不知道会怎么样，希望能适应一下。但是我很想我的",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 3904.0,
+     "commit_ms": 9180.0,
+     "speech_end_ms": 7776.0,
+     "commit_text": "嗯，我觉得在北京这段时间挺自由的",
+     "final_text": "嗯，我觉得在北京这段时间挺自由的。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8180.0,
+     "first_token_ms": 8769.2,
+     "ready_ms": 9146.9,
+     "speak_ms": 9180.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "嗯，我觉得在北京这段时间挺自由的",
+     "error": null,
+     "at_ms": 9321.4
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 9152.0,
+     "commit_ms": 12260.8,
+     "speech_end_ms": 10848.0,
+     "commit_text": "回去的话。",
+     "final_text": "回去的话。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 11260.0,
+     "first_token_ms": 12003.8,
+     "ready_ms": 12235.3,
+     "speak_ms": 12261.0,
+     "sockets": 2,
+     "voice_wait_ms": 0.0,
+     "user_text": "嗯，我觉得在北京这段时间挺自由的，回去的话",
+     "error": null,
+     "at_ms": 12353.8
+    },
+    {
+     "type": "turn_report",
+     "turn": 3,
+     "onset_ms": 12544.0,
+     "commit_ms": 19140.7,
+     "speech_end_ms": 17728.0,
+     "commit_text": "不知道会怎么样，希望能适应一下。但是我很想我的高啊。",
+     "final_text": "不知道会怎么样，希望能适应一下。但是我很想我的高啊。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 18140.0,
+     "first_token_ms": 18788.3,
+     "ready_ms": 19053.8,
+     "speak_ms": 19141.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "嗯，我觉得在北京这段时间挺自由的，回去的话，不知道会怎么样，希望能适应一下。但是我很想我的",
+     "error": null,
+     "at_ms": 20071.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3726.8,
+     "played_ms": 101.6,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 9161.6,
+     "halted_at": 9263.2,
+     "events": [
+      [
+       "pause_audio",
+       9263.2
+      ],
+      [
+       "speak_end",
+       9321.1
+      ],
+      [
+       "stop_audio",
+       9741.8
+      ],
+      [
+       "speak_end",
+       9741.9
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 882.4,
+     "played_ms": 420.0,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 12242.2,
+     "halted_at": 12662.2,
+     "events": [
+      [
+       "speak_end",
+       12271.6
+      ],
+      [
+       "pause_audio",
+       12662.2
+      ],
+      [
+       "stop_audio",
+       13042.6
+      ],
+      [
+       "speak_end",
+       13042.7
+      ]
+     ]
+    },
+    "3": {
+     "received_ms": 925.1,
+     "played_ms": 925.1,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 19122.3,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       20071.6
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f03",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 8448.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 3840.0,
+    "played_before_resume": true,
+    "stop_ms": 122.8,
+    "stopped_in_time": true,
+    "merged": true,
+    "first_text": "早点睡啦。",
+    "answered_text": "早点睡啦，别呃，明天，明天可以啊"
+   },
+   "e2e_ms": 2063.9,
+   "turns": 2,
+   "launches": 3,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.1,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.8,
+    "launch": 412.0,
+    "first_token": 1615.9,
+    "ready": 2082.2,
+    "speak": 2082.2,
+    "heard": 2063.9
+   },
+   "commit_text": "别呃，明天，明天可以啊，明天。",
+   "final_text": "别呃，明天，明天可以啊，明天。",
+   "user_text": "早点睡啦，别呃，明天，明天可以啊",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1216.0,
+     "commit_ms": 3680.8,
+     "speech_end_ms": 2272.0,
+     "commit_text": "早点睡啦。",
+     "final_text": "早点睡啦。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 2680.0,
+     "first_token_ms": 3403.9,
+     "ready_ms": 3668.3,
+     "speak_ms": 3681.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "早点睡啦",
+     "error": null,
+     "at_ms": 3777.7
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 3840.0,
+     "commit_ms": 9860.8,
+     "speech_end_ms": 8448.0,
+     "commit_text": "别呃，明天，明天可以啊，明天。",
+     "final_text": "别呃，明天，明天可以啊，明天。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8860.0,
+     "first_token_ms": 10063.9,
+     "ready_ms": 10530.2,
+     "speak_ms": 10530.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.1,
+     "user_text": "早点睡啦，别呃，明天，明天可以啊",
+     "error": null,
+     "at_ms": 10633.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1857.6,
+     "played_ms": 300.2,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 3662.5,
+     "halted_at": 3962.8,
+     "events": [
+      [
+       "speak_end",
+       3777.5
+      ],
+      [
+       "pause_audio",
+       3962.8
+      ],
+      [
+       "stop_audio",
+       4521.2
+      ],
+      [
+       "speak_end",
+       4521.3
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 1695.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 10511.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       10633.7
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f04",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5216.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1385.8,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1404.0,
+    "launch": 404.0,
+    "first_token": 984.5,
+    "ready": 1315.4,
+    "speak": 1404.5,
+    "heard": 1385.8
+   },
+   "commit_text": "886不是。爸爸。",
+   "final_text": "886不是。爸爸。",
+   "user_text": "886不是。爸爸",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 2016.0,
+     "commit_ms": 6620.0,
+     "speech_end_ms": 5216.0,
+     "commit_text": "886不是。爸爸。",
+     "final_text": "886不是。爸爸。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 5620.0,
+     "first_token_ms": 6200.5,
+     "ready_ms": 6531.4,
+     "speak_ms": 6620.5,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "886不是。爸爸",
+     "error": null,
+     "at_ms": 6919.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 4226.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6601.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       6919.0
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f05",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 2624.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1398.0,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.7,
+    "launch": 416.7,
+    "first_token": 995.8,
+    "ready": 1342.6,
+    "speak": 1417.0,
+    "heard": 1398.0
+   },
+   "commit_text": "你明天有什么安排呀？",
+   "final_text": "你明天有什么安排呀？",
+   "user_text": "你明天有什么安排呀",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 864.0,
+     "commit_ms": 4040.7,
+     "speech_end_ms": 2624.0,
+     "commit_text": "你明天有什么安排呀？",
+     "final_text": "你明天有什么安排呀？",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 3040.7,
+     "first_token_ms": 3619.8,
+     "ready_ms": 3966.6,
+     "speak_ms": 4041.0,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "你明天有什么安排呀",
+     "error": null,
+     "at_ms": 5164.1
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3308.8,
+     "played_ms": 3308.8,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 4022.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       5163.9
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f06",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 8448.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.4,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.9,
+    "launch": 412.0,
+    "first_token": 1096.0,
+    "ready": 1365.8,
+    "speak": 1413.2,
+    "heard": 1394.4
+   },
+   "commit_text": "今天有4笔单，总共19块3毛7。",
+   "final_text": "今天有4笔单，总共19块3毛7。",
+   "user_text": "今天有4笔单，总共19块3毛7",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1824.0,
+     "commit_ms": 9860.9,
+     "speech_end_ms": 8448.0,
+     "commit_text": "今天有4笔单，总共19块3毛7。",
+     "final_text": "今天有4笔单，总共19块3毛7。",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 8860.0,
+     "first_token_ms": 9544.0,
+     "ready_ms": 9813.8,
+     "speak_ms": 9861.2,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "今天有4笔单，总共19块3毛7",
+     "error": null,
+     "at_ms": 10852.5
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2113.0,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 9842.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       10852.3
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f07",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 7616.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1385.5,
+   "turns": 1,
+   "launches": 3,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1404.0,
+    "launch": 404.0,
+    "first_token": 1024.4,
+    "ready": 1401.7,
+    "speak": 1404.3,
+    "heard": 1385.5
+   },
+   "commit_text": "面试码，呃嗯，有，有点紧张吧？",
+   "final_text": "面试码，呃嗯，有，有点紧张吧？",
+   "user_text": "面试码，呃，嗯，有，有点紧张",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 2368.0,
+     "commit_ms": 9020.0,
+     "speech_end_ms": 7616.0,
+     "commit_text": "面试码，呃嗯，有，有点紧张吧？",
+     "final_text": "面试码，呃嗯，有，有点紧张吧？",
+     "launches": 3,
+     "cancelled": 2,
+     "restarts": 0,
+     "launch_ms": 8020.0,
+     "first_token_ms": 8640.4,
+     "ready_ms": 9017.7,
+     "speak_ms": 9020.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "面试码，呃，嗯，有，有点紧张",
+     "error": null,
+     "at_ms": 10869.5
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 14315.2,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 9001.5,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       10869.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f08",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5568.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.5,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.7,
+    "launch": 412.0,
+    "first_token": 995.0,
+    "ready": 1288.7,
+    "speak": 1413.1,
+    "heard": 1394.5
+   },
+   "commit_text": "出门记得带伞啊，伞在。在门后面挂着。",
+   "final_text": "出门记得带伞啊，伞在。在门后面挂着。",
+   "user_text": "出门记得带伞啊，伞在。在门后面挂着",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 960.0,
+     "commit_ms": 6980.7,
+     "speech_end_ms": 5568.0,
+     "commit_text": "出门记得带伞啊，伞在。在门后面挂着。",
+     "final_text": "出门记得带伞啊，伞在。在门后面挂着。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5980.0,
+     "first_token_ms": 6563.0,
+     "ready_ms": 6856.7,
+     "speak_ms": 6981.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "出门记得带伞啊，伞在。在门后面挂着",
+     "error": null,
+     "at_ms": 7606.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1439.7,
+     "played_ms": 1439.7,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 6962.5,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7606.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f09",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 8822.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2116.4,
+   "turns": 1,
+   "launches": 5,
+   "cancelled": 4,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1378.0,
+    "launch": 378.8,
+    "first_token": 1762.0,
+    "ready": 2134.7,
+    "speak": 2134.7,
+    "heard": 2116.4
+   },
+   "commit_text": "洋刀的配方，极限法球，然后神秘法杖和875",
+   "final_text": "洋刀的配方，极限法球，然后神秘法杖和875。",
+   "user_text": "洋刀的配方，极限法球，然后神秘法杖和875",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 640.0,
+     "commit_ms": 10200.0,
+     "speech_end_ms": 8800.0,
+     "commit_text": "洋刀的配方，极限法球，然后神秘法杖和875",
+     "final_text": "洋刀的配方，极限法球，然后神秘法杖和875。",
+     "launches": 5,
+     "cancelled": 4,
+     "restarts": 0,
+     "launch_ms": 9200.8,
+     "first_token_ms": 10584.0,
+     "ready_ms": 10956.7,
+     "speak_ms": 10956.7,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "洋刀的配方，极限法球，然后神秘法杖和875",
+     "error": null,
+     "at_ms": 11232.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 4493.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 10938.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       11231.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f10",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 14240.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 10592.0,
+    "played_before_resume": true,
+    "stop_ms": 110.5,
+    "stopped_in_time": true,
+    "merged": true,
+    "first_text": "高，上次说。爸爸，你什么时候回来呀？",
+    "answered_text": "高，上次说。爸爸，你什么时候回来呀？就是。哎，很想人家"
+   },
+   "e2e_ms": 1413.1,
+   "turns": 2,
+   "launches": 4,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 2,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.0,
+    "launch": 400.7,
+    "first_token": 1067.0,
+    "ready": 1431.3,
+    "speak": 1431.4,
+    "heard": 1413.1
+   },
+   "commit_text": "就是。哎，很想人家了。",
+   "final_text": "就是。哎，很想人家了。",
+   "user_text": "高，上次说。爸爸，你什么时候回来呀？就是。哎，很想人家",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 2432.0,
+     "commit_ms": 9820.0,
+     "speech_end_ms": 8416.0,
+     "commit_text": "高，上次说。爸爸，你什么时候回来呀？",
+     "final_text": "高，上次说。爸爸，你什么时候回来呀？",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8820.0,
+     "first_token_ms": 9761.7,
+     "ready_ms": 10095.6,
+     "speak_ms": 10095.6,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "高，上次说。爸爸，你什么时候回来呀",
+     "error": null,
+     "at_ms": 11120.8
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 10592.0,
+     "commit_ms": 15640.0,
+     "speech_end_ms": 14240.0,
+     "commit_text": "就是。哎，很想人家了。",
+     "final_text": "就是。哎，很想人家了。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 14640.7,
+     "first_token_ms": 15307.0,
+     "ready_ms": 15671.3,
+     "speak_ms": 15671.4,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "高，上次说。爸爸，你什么时候回来呀？就是。哎，很想人家",
+     "error": null,
+     "at_ms": 16805.5
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1393.2,
+     "played_ms": 625.3,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 10077.3,
+     "halted_at": 10702.5,
+     "events": [
+      [
+       "pause_audio",
+       10702.5
+      ],
+      [
+       "speak_end",
+       11120.4
+      ],
+      [
+       "stop_audio",
+       11182.3
+      ],
+      [
+       "speak_end",
+       11182.4
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 3390.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 15653.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       16805.3
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f11",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 4864.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 4096.0,
+    "played_before_resume": true,
+    "stop_ms": 126.1,
+    "stopped_in_time": true,
+    "merged": true,
+    "first_text": "我现在不想回答。",
+    "answered_text": "我现在不想回答，因为我困了"
+   },
+   "e2e_ms": 1398.4,
+   "turns": 2,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.8,
+    "launch": 416.8,
+    "first_token": 1017.5,
+    "ready": 1340.4,
+    "speak": 1417.1,
+    "heard": 1398.4
+   },
+   "commit_text": "因为我困了。",
+   "final_text": "因为我困了。",
+   "user_text": "我现在不想回答，因为我困了",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 864.0,
+     "commit_ms": 3640.0,
+     "speech_end_ms": 2240.0,
+     "commit_text": "我现在不想回答。",
+     "final_text": "我现在不想回答。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 2640.7,
+     "first_token_ms": 3175.9,
+     "ready_ms": 3491.5,
+     "speak_ms": 3640.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "我现在不想回答",
+     "error": null,
+     "at_ms": 3743.6
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 4096.0,
+     "commit_ms": 6280.8,
+     "speech_end_ms": 4864.0,
+     "commit_text": "因为我困了。",
+     "final_text": "因为我困了。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 5280.8,
+     "first_token_ms": 5881.5,
+     "ready_ms": 6204.4,
+     "speak_ms": 6281.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "我现在不想回答，因为我困了",
+     "error": null,
+     "at_ms": 6365.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1602.2,
+     "played_ms": 600.4,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 3621.7,
+     "halted_at": 4222.1,
+     "events": [
+      [
+       "speak_end",
+       3743.3
+      ],
+      [
+       "pause_audio",
+       4222.1
+      ],
+      [
+       "stop_audio",
+       4681.1
+      ],
+      [
+       "speak_end",
+       4681.2
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 2449.7,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6262.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       6356.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f12",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6048.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 5056.0,
+    "played_before_resume": true,
+    "stop_ms": null,
+    "stopped_in_time": false,
+    "merged": false,
+    "first_text": "杯子我已经收好了。",
+    "answered_text": "杯子我已经收"
+   },
+   "e2e_ms": -1865.7,
+   "turns": 2,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": -1847.2,
+    "launch": -2847.3,
+    "first_token": -2217.7,
+    "ready": -1928.4,
+    "speak": -1846.9,
+    "heard": -1865.7
+   },
+   "commit_text": "杯子我已经收好了。",
+   "final_text": "杯子我已经收好了。",
+   "user_text": "杯子我已经收",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1376.0,
+     "commit_ms": 4200.8,
+     "speech_end_ms": 2784.0,
+     "commit_text": "杯子我已经收好了。",
+     "final_text": "杯子我已经收好了。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 3200.7,
+     "first_token_ms": 3830.3,
+     "ready_ms": 4119.6,
+     "speak_ms": 4201.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "杯子我已经收",
+     "error": null,
+     "at_ms": 4282.3
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 5056.0,
+     "commit_ms": 7460.8,
+     "speech_end_ms": 6048.0,
+     "commit_text": "灯也关了。",
+     "final_text": "灯也关了。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 6460.0,
+     "first_token_ms": 6999.7,
+     "ready_ms": 7286.8,
+     "speak_ms": 7461.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "灯也关了",
+     "error": null,
+     "at_ms": 8297.7
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 835.9,
+     "played_ms": 835.9,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 4182.3,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       4186.3
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 801.1,
+     "played_ms": 801.1,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 7442.6,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8297.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f13",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 4672.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1392.1,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 408.0,
+    "first_token": 955.1,
+    "ready": 1194.4,
+    "speak": 1409.1,
+    "heard": 1392.1
+   },
+   "commit_text": "大阳之后。店里很安静。",
+   "final_text": "大阳之后。店里很安静。",
+   "user_text": "大阳之后。店里很安静",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1152.0,
+     "commit_ms": 6080.8,
+     "speech_end_ms": 4672.0,
+     "commit_text": "大阳之后。店里很安静。",
+     "final_text": "大阳之后。店里很安静。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5080.0,
+     "first_token_ms": 5627.1,
+     "ready_ms": 5866.4,
+     "speak_ms": 6081.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "大阳之后。店里很安静",
+     "error": null,
+     "at_ms": 6251.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 4017.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6064.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       6251.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f14",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 4032.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1390.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 408.0,
+    "first_token": 975.0,
+    "ready": 1244.7,
+    "speak": 1409.2,
+    "heard": 1390.9
+   },
+   "commit_text": "嗯，行吧，行吧。",
+   "final_text": "嗯，行吧，行吧。",
+   "user_text": "嗯，行吧，行吧",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1440.0,
+     "commit_ms": 5440.8,
+     "speech_end_ms": 4032.0,
+     "commit_text": "嗯，行吧，行吧。",
+     "final_text": "嗯，行吧，行吧。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 4440.0,
+     "first_token_ms": 5007.0,
+     "ready_ms": 5276.7,
+     "speak_ms": 5441.2,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "嗯，行吧，行吧",
+     "error": null,
+     "at_ms": 5515.1
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1567.4,
+     "played_ms": 1567.4,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 5422.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       5430.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f15",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 8128.0,
+   "false_barge_in": true,
+   "yield": {
+    "resume_ms": 5088.0,
+    "played_before_resume": false,
+    "stop_ms": 59.1,
+    "stopped_in_time": true,
+    "merged": true,
+    "first_text": "我在看超越，感觉。",
+    "answered_text": "我在看超越，感觉，嗯，讲的是批判性思考"
+   },
+   "e2e_ms": 1494.7,
+   "turns": 2,
+   "launches": 4,
+   "cancelled": 2,
+   "restarts": 0,
+   "sockets": 3,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1512.7,
+    "launch": 512.8,
+    "first_token": 1171.3,
+    "ready": 1450.3,
+    "speak": 1513.0,
+    "heard": 1494.7
+   },
+   "commit_text": "嗯，讲的是批判性思考。",
+   "final_text": "嗯，讲的是批判性思考。",
+   "user_text": "我在看超越，感觉，嗯，讲的是批判性思考",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 992.0,
+     "commit_ms": 5160.7,
+     "speech_end_ms": 3744.0,
+     "commit_text": "我在看超越，感觉。",
+     "final_text": "我在看超越，感觉。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": null,
+     "first_token_ms": null,
+     "ready_ms": null,
+     "speak_ms": null,
+     "sockets": 1,
+     "voice_wait_ms": null,
+     "user_text": "我在看超越，感觉。",
+     "error": "yielded",
+     "at_ms": 6081.7
+    },
+    {
+     "type": "turn_report",
+     "turn": 2,
+     "onset_ms": 5088.0,
+     "commit_ms": 9640.7,
+     "speech_end_ms": 8224.0,
+     "commit_text": "嗯，讲的是批判性思考。",
+     "final_text": "嗯，讲的是批判性思考。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 8640.8,
+     "first_token_ms": 9299.3,
+     "ready_ms": 9578.3,
+     "speak_ms": 9641.0,
+     "sockets": 2,
+     "voice_wait_ms": 0.0,
+     "user_text": "我在看超越，感觉，嗯，讲的是批判性思考",
+     "error": null,
+     "at_ms": 9713.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1056.5,
+     "played_ms": 59.1,
+     "paused": true,
+     "stopped": true,
+     "ended": "interrupted",
+     "finished": false,
+     "first_at": 5142.6,
+     "halted_at": 5201.7,
+     "events": [
+      [
+       "pause_audio",
+       5201.7
+      ],
+      [
+       "stop_audio",
+       6081.4
+      ],
+      [
+       "speak_end",
+       6081.5
+      ]
+     ]
+    },
+    "2": {
+     "received_ms": 627.0,
+     "played_ms": 627.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 9622.7,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9624.6
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f16",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5888.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1395.0,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.9,
+    "launch": 412.0,
+    "first_token": 906.8,
+    "ready": 1237.7,
+    "speak": 1413.2,
+    "heard": 1395.0
+   },
+   "commit_text": "不是不是，不是这个意思，你听我说。",
+   "final_text": "不是不是，不是这个意思，你听我说。",
+   "user_text": "不是不是，不是这个意思，你听我说",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 2144.0,
+     "commit_ms": 7300.9,
+     "speech_end_ms": 5888.0,
+     "commit_text": "不是不是，不是这个意思，你听我说。",
+     "final_text": "不是不是，不是这个意思，你听我说。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 6300.0,
+     "first_token_ms": 6794.8,
+     "ready_ms": 7125.7,
+     "speak_ms": 7301.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "不是不是，不是这个意思，你听我说",
+     "error": null,
+     "at_ms": 8193.5
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1520.9,
+     "played_ms": 1520.9,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 7283.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       8193.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f17",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5152.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1391.4,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 408.0,
+    "first_token": 1021.9,
+    "ready": 1335.4,
+    "speak": 1409.2,
+    "heard": 1391.4
+   },
+   "commit_text": "东西已经准备好了。明天早点起。",
+   "final_text": "东西已经准备好了。明天早点起。",
+   "user_text": "东西已经准备好了。明天早点",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1056.0,
+     "commit_ms": 6560.8,
+     "speech_end_ms": 5152.0,
+     "commit_text": "东西已经准备好了。明天早点起。",
+     "final_text": "东西已经准备好了。明天早点起。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5560.0,
+     "first_token_ms": 6173.9,
+     "ready_ms": 6487.4,
+     "speak_ms": 6561.2,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "东西已经准备好了。明天早点",
+     "error": null,
+     "at_ms": 7321.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 3181.2,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 6543.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7321.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f18",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5248.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1814.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.7,
+    "launch": 412.0,
+    "first_token": 1596.5,
+    "ready": 1833.6,
+    "speak": 1833.6,
+    "heard": 1814.9
+   },
+   "commit_text": "不想讲就算了。嗯，我去干活了。",
+   "final_text": "不想讲就算了。嗯，我去干活了。",
+   "user_text": "不想讲就算了。嗯，我去干活",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 2080.0,
+     "commit_ms": 6660.7,
+     "speech_end_ms": 5248.0,
+     "commit_text": "不想讲就算了。嗯，我去干活了。",
+     "final_text": "不想讲就算了。嗯，我去干活了。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 5660.0,
+     "first_token_ms": 6844.5,
+     "ready_ms": 7081.6,
+     "speak_ms": 7081.6,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "不想讲就算了。嗯，我去干活",
+     "error": null,
+     "at_ms": 7101.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 545.7,
+     "played_ms": 545.7,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 7062.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7101.1
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f19",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 5728.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.9,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 1,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.1,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.9,
+    "launch": 412.0,
+    "first_token": 1011.6,
+    "ready": 1268.2,
+    "speak": 1413.4,
+    "heard": 1394.9
+   },
+   "commit_text": "我跟你说有个东西超搞笑。哈哈哈。",
+   "final_text": "我跟你说有个东西超搞笑。哈哈哈。",
+   "user_text": "我跟你说有个东西超搞笑。",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 832.0,
+     "commit_ms": 7140.9,
+     "speech_end_ms": 5728.0,
+     "commit_text": "我跟你说有个东西超搞笑。哈哈哈。",
+     "final_text": "我跟你说有个东西超搞笑。哈哈哈。",
+     "launches": 2,
+     "cancelled": 1,
+     "restarts": 0,
+     "launch_ms": 6140.0,
+     "first_token_ms": 6739.6,
+     "ready_ms": 6996.2,
+     "speak_ms": 7141.4,
+     "sockets": 1,
+     "voice_wait_ms": 0.1,
+     "user_text": "我跟你说有个东西超搞笑。",
+     "error": null,
+     "at_ms": 7273.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1474.5,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 7122.9,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       7273.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "f20",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 6912.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1390.4,
+   "turns": 1,
+   "launches": 4,
+   "cancelled": 3,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 408.0,
+    "first_token": 996.8,
+    "ready": 1290.7,
+    "speak": 1409.1,
+    "heard": 1390.4
+   },
+   "commit_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了。",
+   "final_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了。",
+   "user_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1216.0,
+     "commit_ms": 8320.8,
+     "speech_end_ms": 6912.0,
+     "commit_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了。",
+     "final_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了。",
+     "launches": 4,
+     "cancelled": 3,
+     "restarts": 0,
+     "launch_ms": 7320.0,
+     "first_token_ms": 7908.8,
+     "ready_ms": 8202.7,
+     "speak_ms": 8321.1,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "嗯，好了，好了，不说了。嗯，我要去，我要去写账了",
+     "error": null,
+     "at_ms": 9261.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2368.4,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 8302.4,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       9260.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s01",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1152.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2286.3,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 1,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.7,
+    "launch": 1473.5,
+    "first_token": 2023.7,
+    "ready": 2305.3,
+    "speak": 2305.3,
+    "heard": 2286.3
+   },
+   "commit_text": "好的。",
+   "final_text": "好的。",
+   "user_text": "好的。",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 800.0,
+     "commit_ms": 2560.7,
+     "speech_end_ms": 1152.0,
+     "commit_text": "好的。",
+     "final_text": "好的。",
+     "launches": 2,
+     "cancelled": 0,
+     "restarts": 1,
+     "launch_ms": 2625.5,
+     "first_token_ms": 3175.7,
+     "ready_ms": 3457.3,
+     "speak_ms": 3457.3,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "好的。",
+     "error": null,
+     "at_ms": 3682.0
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1904.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 3438.3,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       3681.7
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s02",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 2368.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2047.6,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.9,
+    "launch": 412.0,
+    "first_token": 1718.1,
+    "ready": 2066.0,
+    "speak": 2066.0,
+    "heard": 2047.6
+   },
+   "commit_text": "你今天几点下班？",
+   "final_text": "你今天几点下班？",
+   "user_text": "你今天几点下班",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1024.0,
+     "commit_ms": 3780.9,
+     "speech_end_ms": 2368.0,
+     "commit_text": "你今天几点下班？",
+     "final_text": "你今天几点下班？",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 2780.0,
+     "first_token_ms": 4086.1,
+     "ready_ms": 4434.0,
+     "speak_ms": 4434.0,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "你今天几点下班",
+     "error": null,
+     "at_ms": 4560.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 2798.0,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 4415.6,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       4560.9
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s03",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1376.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1386.1,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1404.0,
+    "launch": 404.0,
+    "first_token": 939.8,
+    "ready": 1199.4,
+    "speak": 1404.3,
+    "heard": 1386.1
+   },
+   "commit_text": "我知道了",
+   "final_text": "我知道了。",
+   "user_text": "我知道了",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 768.0,
+     "commit_ms": 2780.0,
+     "speech_end_ms": 1376.0,
+     "commit_text": "我知道了",
+     "final_text": "我知道了。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 1780.0,
+     "first_token_ms": 2315.8,
+     "ready_ms": 2575.4,
+     "speak_ms": 2780.3,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "我知道了",
+     "error": null,
+     "at_ms": 2990.8
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 754.7,
+     "played_ms": 754.7,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 2762.1,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       2764.6
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s04",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1332.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1382.7,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1388.7,
+    "launch": 388.0,
+    "first_token": 1144.8,
+    "ready": 1401.5,
+    "speak": 1401.5,
+    "heard": 1382.7
+   },
+   "commit_text": "账是对的。",
+   "final_text": "账是对的。",
+   "user_text": "账是对的",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 544.0,
+     "commit_ms": 2720.7,
+     "speech_end_ms": 1312.0,
+     "commit_text": "账是对的。",
+     "final_text": "账是对的。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 1720.0,
+     "first_token_ms": 2476.8,
+     "ready_ms": 2733.5,
+     "speak_ms": 2733.5,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "账是对的",
+     "error": null,
+     "at_ms": 2801.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1520.9,
+     "played_ms": 1520.9,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 2714.7,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       2793.8
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s05",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1312.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2903.7,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 1,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1408.8,
+    "launch": 1409.9,
+    "first_token": 2663.0,
+    "ready": 2922.4,
+    "speak": 2922.4,
+    "heard": 2903.7
+   },
+   "commit_text": "先坐下。",
+   "final_text": "先坐下。",
+   "user_text": "先坐下。",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 736.0,
+     "commit_ms": 2720.8,
+     "speech_end_ms": 1312.0,
+     "commit_text": "先坐下。",
+     "final_text": "先坐下。",
+     "launches": 2,
+     "cancelled": 0,
+     "restarts": 1,
+     "launch_ms": 2721.9,
+     "first_token_ms": 3975.0,
+     "ready_ms": 4234.4,
+     "speak_ms": 4234.4,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "先坐下。",
+     "error": null,
+     "at_ms": 4248.4
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 545.7,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 4215.7,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       4248.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s06",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1696.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1385.2,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1404.0,
+    "launch": 404.0,
+    "first_token": 965.9,
+    "ready": 1356.4,
+    "speak": 1404.3,
+    "heard": 1385.2
+   },
+   "commit_text": "明天再说。",
+   "final_text": "明天再说。",
+   "user_text": "明天再说",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 832.0,
+     "commit_ms": 3100.0,
+     "speech_end_ms": 1696.0,
+     "commit_text": "明天再说。",
+     "final_text": "明天再说。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 2100.0,
+     "first_token_ms": 2661.9,
+     "ready_ms": 3052.4,
+     "speak_ms": 3100.3,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "明天再说",
+     "error": null,
+     "at_ms": 3412.9
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1904.1,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 3081.2,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       3412.6
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s07",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1760.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 2866.8,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 1,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1400.0,
+    "launch": 1949.2,
+    "first_token": 2626.9,
+    "ready": 2885.5,
+    "speak": 2885.5,
+    "heard": 2866.8
+   },
+   "commit_text": "我去热咖啡。",
+   "final_text": "我去热咖啡。",
+   "user_text": "我去热咖啡。",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 736.0,
+     "commit_ms": 3160.0,
+     "speech_end_ms": 1760.0,
+     "commit_text": "我去热咖啡。",
+     "final_text": "我去热咖啡。",
+     "launches": 2,
+     "cancelled": 0,
+     "restarts": 1,
+     "launch_ms": 3709.2,
+     "first_token_ms": 4386.9,
+     "ready_ms": 4645.5,
+     "speak_ms": 4645.5,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "我去热咖啡。",
+     "error": null,
+     "at_ms": 4708.2
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1567.4,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 4626.8,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       4708.0
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s08",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1504.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1399.0,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1416.7,
+    "launch": 416.9,
+    "first_token": 924.6,
+    "ready": 1217.9,
+    "speak": 1417.1,
+    "heard": 1399.0
+   },
+   "commit_text": "伞在门口。",
+   "final_text": "伞在门口。",
+   "user_text": "伞在门口",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 736.0,
+     "commit_ms": 2920.7,
+     "speech_end_ms": 1504.0,
+     "commit_text": "伞在门口。",
+     "final_text": "伞在门口。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 1920.9,
+     "first_token_ms": 2428.6,
+     "ready_ms": 2721.9,
+     "speak_ms": 2921.1,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "伞在门口",
+     "error": null,
+     "at_ms": 3009.8
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1729.9,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 2903.0,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       2911.2
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s09",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1696.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 3280.2,
+   "turns": 1,
+   "launches": 2,
+   "cancelled": 0,
+   "restarts": 1,
+   "sockets": 1,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1404.0,
+    "launch": 2261.4,
+    "first_token": 3002.1,
+    "ready": 3298.9,
+    "speak": 3298.9,
+    "heard": 3280.2
+   },
+   "commit_text": "这次算了。",
+   "final_text": "这次算了。",
+   "user_text": "这次算了。",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 1056.0,
+     "commit_ms": 3100.0,
+     "speech_end_ms": 1696.0,
+     "commit_text": "这次算了。",
+     "final_text": "这次算了。",
+     "launches": 2,
+     "cancelled": 0,
+     "restarts": 1,
+     "launch_ms": 3957.4,
+     "first_token_ms": 4698.1,
+     "ready_ms": 4994.9,
+     "speak_ms": 4994.9,
+     "sockets": 1,
+     "voice_wait_ms": 0.0,
+     "user_text": "这次算了。",
+     "error": null,
+     "at_ms": 6033.3
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1822.8,
+     "played_ms": 0.0,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": false,
+     "first_at": 4976.2,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       6033.0
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  },
+  {
+   "id": "s10",
+   "ok": true,
+   "error": null,
+   "speech_end_ms": 1568.0,
+   "false_barge_in": false,
+   "yield": null,
+   "e2e_ms": 1394.5,
+   "turns": 1,
+   "launches": 1,
+   "cancelled": 0,
+   "restarts": 0,
+   "sockets": 0,
+   "voice_wait_ms": 0.0,
+   "vendor_errors": [],
+   "breakdown": {
+    "commit": 1412.8,
+    "launch": 412.0,
+    "first_token": 1013.3,
+    "ready": 1279.0,
+    "speak": 1413.0,
+    "heard": 1394.5
+   },
+   "commit_text": "你该睡了。",
+   "final_text": "你该睡了。",
+   "user_text": "你该睡了",
+   "reports": [
+    {
+     "type": "turn_report",
+     "turn": 1,
+     "onset_ms": 800.0,
+     "commit_ms": 2980.8,
+     "speech_end_ms": 1568.0,
+     "commit_text": "你该睡了。",
+     "final_text": "你该睡了。",
+     "launches": 1,
+     "cancelled": 0,
+     "restarts": 0,
+     "launch_ms": 1980.0,
+     "first_token_ms": 2581.3,
+     "ready_ms": 2847.0,
+     "speak_ms": 2981.0,
+     "sockets": 0,
+     "voice_wait_ms": 0.0,
+     "user_text": "你该睡了",
+     "error": null,
+     "at_ms": 3075.8
+    }
+   ],
+   "player": {
+    "1": {
+     "received_ms": 1010.1,
+     "played_ms": 1010.1,
+     "paused": false,
+     "stopped": false,
+     "ended": "done",
+     "finished": true,
+     "first_at": 2962.5,
+     "halted_at": null,
+     "events": [
+      [
+       "speak_end",
+       3075.5
+      ]
+     ]
+    }
+   },
+   "trial_retries": 0
+  }
+ ]
+}
