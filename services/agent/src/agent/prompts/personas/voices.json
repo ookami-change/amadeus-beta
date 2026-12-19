@@ -2,5 +2,5 @@
   "doc": "Each persona's MiniMax voice (and emotion; empty lets MiniMax pick). It wins over MINIMAX_TTS_VOICE / MINIMAX_TTS_EMOTION, which apply only to a persona not listed here.",
   "kelaode": {"voice": "Chinese (Mandarin)_IntellectualGirl", "emotion": "calm"},
   "xiaoman": {"voice": "female-shaonv", "emotion": "calm"},
-  "kurisu": {"voice": "female-yujie", "emotion": ""}
+  "kurisu": {"voice": "Chinese (Mandarin)_IntellectualGirl", "emotion": ""}
 }

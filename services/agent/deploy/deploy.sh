@@ -5,6 +5,7 @@
 #     CADDYFILE=<host path of its Caddyfile> CADDY_VOLUME=<host path of its /config volume> \
 #     services/agent/deploy/deploy.sh install
 #   SSH=... services/agent/deploy/deploy.sh keys        # vendor keys from 1Password into /dev/shm, restart
+#   SSH=... services/agent/deploy/deploy.sh persona kurisu   # which persona the server plays
 #   SSH=... services/agent/deploy/deploy.sh status
 #   SSH=... services/agent/deploy/deploy.sh uninstall   # stop, remove, and take the route out of Caddy
 #
@@ -138,8 +139,24 @@ keys)
 		remote 'umask 077; cat > /dev/shm/amadeus-agent.env && chown amadeus:amadeus /dev/shm/amadeus-agent.env && systemctl restart amadeus-agent && sleep 3 && systemctl is-active amadeus-agent'
 	unset env_text
 	;;
+persona)
+	# Which persona the server plays (prompts/personas/<name>.md), kept in a systemd
+	# drop-in so `install` leaves it alone. The code on the box must already have it.
+	persona="${2:?usage: deploy.sh persona <name>}"  # not "name": envs() loops with that
+	[[ "$persona" =~ ^[a-z0-9_-]+$ && -f "$repo/services/agent/src/agent/prompts/personas/$persona.md" ]] ||
+		{ echo "unknown persona: $persona" >&2; exit 1; }
+	remote "$(envs persona) bash -s" <<'REMOTE'
+set -euo pipefail
+[ -f "/opt/amadeus/agent/src/agent/prompts/personas/$persona.md" ] || { echo "not on the machine yet: run install" >&2; exit 1; }
+mkdir -p /etc/systemd/system/amadeus-agent.service.d
+printf '[Service]\nEnvironment=AGENT_PERSONA=%s\n' "$persona" >/etc/systemd/system/amadeus-agent.service.d/persona.conf
+systemctl daemon-reload
+if [ -s /dev/shm/amadeus-agent.env ]; then systemctl restart amadeus-agent && sleep 3 && systemctl is-active amadeus-agent; fi
+echo "persona: $persona"
+REMOTE
+	;;
 status)
-	remote 'systemctl is-active amadeus-agent; journalctl -u amadeus-agent -n 20 --no-pager -o cat; ls -1t /var/lib/amadeus-agent/logs 2>/dev/null | head -3'
+	remote 'systemctl is-active amadeus-agent; systemctl show amadeus-agent -p Environment --value; journalctl -u amadeus-agent -n 20 --no-pager -o cat; ls -1t /var/lib/amadeus-agent/logs 2>/dev/null | head -3'
 	;;
 uninstall)
 	need_caddy
