@@ -1,0 +1,62 @@
+{
+  "copyright": "Amadeus · 本地绑定测试",
+  "wavHash": "9153814641e27c3c16c086f87492a872c585521ba47c47cc424dfc86ead371ac",
+  "sdk": "5-r.5",
+  "chrome": "159.0.8154.108",
+  "passed": true,
+  "audio": {
+    "seconds": 2.56,
+    "activeWindows": 44,
+    "vowels": [
+      "ee",
+      "oh",
+      "ou",
+      "aa"
+    ],
+    "peakLevel": 1,
+    "changedPixels": 3287,
+    "mouthWeight": 0.5149530608240056,
+    "returnPixels": 0
+  },
+  "playback": {
+    "peakWeight": 0.9882563715429785,
+    "peakTime": 0.17,
+    "trackPixels": 2101,
+    "finalPixels": 0
+  },
+  "focus": {
+    "height": 4.4011102040816334,
+    "x": 0,
+    "y": -0.09036734693877552
+  },
+  "model": "rig",
+  "width": 1024,
+  "height": 1024,
+  "visible": 392844,
+  "checks": [
+    {
+      "channel": "mouth",
+      "changedPixels": 4000,
+      "returnPixels": 0,
+      "mouthWeight": 1
+    },
+    {
+      "channel": "blink",
+      "changedPixels": 7937,
+      "returnPixels": 0,
+      "mouthWeight": 0
+    },
+    {
+      "channel": "gaze",
+      "changedPixels": 3400,
+      "returnPixels": 0,
+      "mouthWeight": 0
+    },
+    {
+      "channel": "yaw",
+      "changedPixels": 125694,
+      "returnPixels": 0,
+      "mouthWeight": 0
+    }
+  ]
+}

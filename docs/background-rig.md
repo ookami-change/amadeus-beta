@@ -2,6 +2,8 @@
 
 L2D-3 的本地试验入口。用分层 PSD 构建可由现有 Cubism Web 运行时加载的模型，并在无头 Chrome 检查动作。不会更改客户端的默认模型，不会发送素材，也不会启动常驻服务。初始准备需要联网，后续可离线运行。
 
+已绑定的[白大褂版 Kurisu V4](../assets/live2d/kurisu/v4/README.md) 包含胸像、全身、分层 PSD 和预览说明。查看这两套模型可直接构建本地预览，无需重复绑定。
+
 ## 首次准备
 
 适用于 Apple Silicon macOS、Python 3.12、Node 22、pnpm 10 和 Chrome。仓库根目录执行。先按 [Live2D 许可说明](../apps/web/public/models/SOURCE.md) 确认是否可下载 SDK。工具安装在 Git 之外，默认使用 `~/.local/share/amadeus-background/autorig`。可在准备前将 `AMADEUS_MEDIA_HOME` 设为本机专用目录。
@@ -12,7 +14,7 @@ pnpm download:live2d
 uv run --no-project --python 3.12 python scripts/rig-local.py --setup
 ```
 
-使用 [PSD2Live v3.15.0](https://github.com/tsunehimatoi/psd2live/releases/tag/v3.15.0) 的独立命令行工具。该版 macOS 无头包会提示缺少 `/algorithm-plugins/body-arms/runtime.jar`。安装器对两个发行包做 SHA-256 校验，从同版本完整发行包补齐与无头工具内置清单哈希匹配的 7 个 Java 模块。只运行 macOS 无头包附带的 Java，不调用 Linux 可执行程序。第三方程序和资产都不进 Git。发行前须另行核对原画、模型、工具和 SDK 的许可。
+使用 [PSD2Live v3.15.0](https://github.com/tsunehimatoi/psd2live/releases/tag/v3.15.0) 的独立命令行工具。该版 macOS 无头包会提示缺少 `/algorithm-plugins/body-arms/runtime.jar`。安装器对两个发行包做 SHA-256 校验，从同版本完整发行包补齐与无头工具内置清单哈希匹配的 7 个 Java 模块。只运行 macOS 无头包附带的 Java，不调用 Linux 可执行程序。PSD2Live 和 Cubism SDK 由本机安装。发行前须另行核对原画、模型、工具和 SDK 的许可。
 
 ## 运行
 

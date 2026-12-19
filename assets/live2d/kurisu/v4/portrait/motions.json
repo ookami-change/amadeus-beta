@@ -1,0 +1,122 @@
+[
+  {
+    "motion": "Return",
+    "frames": 399,
+    "active": 375,
+    "minYaw": -21.410329818725586,
+    "maxYaw": 3.543043851852417,
+    "maxMouth": 0,
+    "maxOpening": 0.10792213678359985,
+    "wink": 0.12376326322555542,
+    "blush": 0.14798235893249512,
+    "minEyes": 0
+  },
+  {
+    "motion": "Angry",
+    "frames": 207,
+    "active": 183,
+    "minYaw": -9.435742378234863,
+    "maxYaw": 2.952064275741577,
+    "maxMouth": 0,
+    "maxOpening": 0.9999012351036072,
+    "wink": 0.18098968267440796,
+    "blush": 0.11499951779842377,
+    "minEyes": 0
+  },
+  {
+    "motion": "Tsundere",
+    "frames": 261,
+    "active": 237,
+    "minYaw": -2.5150949954986572,
+    "maxYaw": 24.27289390563965,
+    "maxMouth": 0,
+    "maxOpening": 0.3598836362361908,
+    "wink": 0.4543062299489975,
+    "blush": 0.9899828433990479,
+    "minEyes": 0
+  },
+  {
+    "motion": "Cute",
+    "frames": 234,
+    "active": 206,
+    "minYaw": -8.325462341308594,
+    "maxYaw": 5.297557830810547,
+    "maxMouth": 0,
+    "maxOpening": 0.5395793318748474,
+    "wink": 0.9818672638502903,
+    "blush": 0.6399770379066467,
+    "minEyes": 0
+  },
+  {
+    "motion": "Listen",
+    "frames": 159,
+    "active": 137,
+    "minYaw": 1.1046811252204969e-13,
+    "maxYaw": 1.1484220027923584,
+    "maxMouth": 0,
+    "maxOpening": 0,
+    "wink": 0.10684609413146973,
+    "blush": 0,
+    "minEyes": 0
+  },
+  {
+    "motion": "Question",
+    "frames": 171,
+    "active": 146,
+    "minYaw": -8.967967987060547,
+    "maxYaw": 1.235290765762329,
+    "maxMouth": 0,
+    "maxOpening": 0,
+    "wink": 0.07225406169891357,
+    "blush": 0,
+    "minEyes": 0
+  },
+  {
+    "motion": "Correct",
+    "frames": 183,
+    "active": 125,
+    "minYaw": -10.615619659423828,
+    "maxYaw": 9.604681968688965,
+    "maxMouth": 0.7814350708183406,
+    "maxOpening": 0.7814350724220276,
+    "wink": 0.0036106109619140625,
+    "blush": 0,
+    "minEyes": 0.9509210586547852
+  },
+  {
+    "motion": "Reflect",
+    "frames": 198,
+    "active": 170,
+    "minYaw": -0.9701682329177856,
+    "maxYaw": 12.966911315917969,
+    "maxMouth": 0,
+    "maxOpening": 0,
+    "wink": 0.17935484647750854,
+    "blush": 0,
+    "minEyes": 0
+  },
+  {
+    "motion": "Deflect",
+    "frames": 222,
+    "active": 194,
+    "minYaw": -19.947797775268555,
+    "maxYaw": 1.7362439632415771,
+    "maxMouth": 0,
+    "maxOpening": 0,
+    "wink": 0.006800949573516846,
+    "blush": 0.8599742650985718,
+    "minEyes": 0.9522336721420288
+  },
+  {
+    "motion": "Stay",
+    "frames": 210,
+    "active": 186,
+    "minYaw": -0.6335813999176025,
+    "maxYaw": 0.44483286142349243,
+    "maxMouth": 0,
+    "maxOpening": 0,
+    "wink": 0.12088334560394287,
+    "blush": 0,
+    "minEyes": 0
+  }
+]

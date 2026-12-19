@@ -1,0 +1,136 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "avatar.moc3",
+    "Textures": [
+      "avatar.2048/texture_00.png",
+      "avatar.2048/texture_01.png"
+    ],
+    "Physics": "avatar.physics3.json",
+    "DisplayInfo": "avatar.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "Smile",
+        "File": "avatar.smile.exp3.json"
+      },
+      {
+        "Name": "Sad",
+        "File": "avatar.sad.exp3.json"
+      },
+      {
+        "Name": "Angry",
+        "File": "avatar.angry.exp3.json"
+      },
+      {
+        "Name": "Surprised",
+        "File": "avatar.surprised.exp3.json"
+      },
+      {
+        "Name": "Shy",
+        "File": "avatar.shy.exp3.json"
+      },
+      {
+        "Name": "Sleepy",
+        "File": "avatar.sleepy.exp3.json"
+      },
+      {
+        "Name": "Gloomy",
+        "File": "avatar.gloom.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "avatar.idle.motion3.json"
+        }
+      ],
+      "Blink": [
+        {
+          "File": "avatar.blink.motion3.json"
+        }
+      ],
+      "Nod": [
+        {
+          "File": "avatar.nod.motion3.json"
+        }
+      ],
+      "Shake": [
+        {
+          "File": "avatar.shake.motion3.json"
+        }
+      ],
+      "Talk": [
+        {
+          "File": "avatar.talk.motion3.json"
+        }
+      ],
+      "ReactListen": [
+        {
+          "File": "reaction-Listen.motion3.json"
+        }
+      ],
+      "ReactQuestion": [
+        {
+          "File": "reaction-Question.motion3.json"
+        }
+      ],
+      "ReactCorrect": [
+        {
+          "File": "reaction-Correct.motion3.json"
+        }
+      ],
+      "ReactReflect": [
+        {
+          "File": "reaction-Reflect.motion3.json"
+        }
+      ],
+      "ReactDeflect": [
+        {
+          "File": "reaction-Deflect.motion3.json"
+        }
+      ],
+      "ReactStay": [
+        {
+          "File": "reaction-Stay.motion3.json"
+        }
+      ],
+      "ReactAngry": [
+        {
+          "File": "reaction-Angry.motion3.json"
+        }
+      ],
+      "ReactTsundere": [
+        {
+          "File": "reaction-Tsundere.motion3.json"
+        }
+      ],
+      "ReactCute": [
+        {
+          "File": "reaction-Cute.motion3.json"
+        }
+      ],
+      "ReactReturn": [
+        {
+          "File": "reaction-Return.motion3.json"
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ]
+}

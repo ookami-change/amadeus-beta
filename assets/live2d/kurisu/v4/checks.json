@@ -1,0 +1,66 @@
+{
+  "portrait": {
+    "layers": 26,
+    "drawables": 30,
+    "deformers": 40,
+    "parameters": 88,
+    "atlasPages": 2,
+    "files": 27,
+    "warnings": 12,
+    "checks": [
+      [
+        "mouth",
+        4000,
+        0
+      ],
+      [
+        "blink",
+        7937,
+        0
+      ],
+      [
+        "gaze",
+        3400,
+        0
+      ],
+      [
+        "yaw",
+        125694,
+        0
+      ]
+    ],
+    "movieFrames": 2244
+  },
+  "full": {
+    "layers": 28,
+    "drawables": 32,
+    "deformers": 40,
+    "parameters": 88,
+    "atlasPages": 1,
+    "files": 26,
+    "warnings": 12,
+    "checks": [
+      [
+        "mouth",
+        345,
+        0
+      ],
+      [
+        "blink",
+        671,
+        0
+      ],
+      [
+        "gaze",
+        270,
+        0
+      ],
+      [
+        "yaw",
+        9771,
+        0
+      ]
+    ],
+    "movieFrames": 2244
+  }
+}

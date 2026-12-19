@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:">
+    <title>Amadeus · 牧濑红莉栖 · 04</title>
+    <style>body{margin:0;background:#f1eee7;color:#392f2a;font:15px system-ui;text-align:center}
+    canvas{display:block;max-width:100%;height:auto;width:min(100vw,73vh);margin:auto}
+    footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:6px}
+    [hidden]{display:none}select{border:1px solid #bfae9f;border-radius:12px;padding:7px;background:#fffaf3;color:inherit;font:inherit}
+    button{border:0;background:#45352d;color:white;padding:10px 18px;border-radius:18px}
+    button{cursor:pointer}button:disabled{cursor:default;opacity:.45}button[aria-pressed=true]{opacity:1;background:#a34416}
+    input{accent-color:#934227;vertical-align:middle}output{display:block;margin:.7rem}
+    .lab{color:#d8e8ee;background:#101723;display:flex;align-items:center;justify-content:center;min-height:100svh;gap:3vw}
+    .lab section{overflow:hidden;width:min(60vw,94vh);border-radius:16px;
+      background:radial-gradient(ellipse at 50% 55%,#72969f,#2e485d 58%,#182534 94%)}
+    .lab canvas{width:100%;margin-bottom:-2%}
+    .lab aside{box-sizing:border-box;width:min(35vw,400px);text-align:left;padding:20px 10px}
+    .lab footer{padding:16px 0;justify-content:start;border-top:1px solid #304051}
+    .lab h1{font-size:24px;font-weight:600;margin:12px 0}
+    .lab small{color:#80ddd7;font:12px ui-monospace,monospace;letter-spacing:.16em}
+    .lab button,.lab select{font:14px system-ui;border:1px solid #3a495e;color:#e1edf4;background:#1d2a3a;
+      border-radius:9px;padding:10px 13px;cursor:pointer}
+    .lab button:hover:enabled{border-color:#83e8e4}.lab button[aria-pressed=true]{background:#8ce0d7;color:#101723}
+    .lab output{margin:0 0 20px;color:#a2b5c4;font-size:13px;line-height:1.7}
+    .lab #reactions{display:grid;grid-template-columns:repeat(3,1fr)}
+    .lab #reactions button{font-size:16px;font-weight:500;padding:14px 0}
+    .lab label{font-size:13px;color:#bdd2de}.lab input{accent-color:#7bdacf}.lab audio{width:100%;height:42px}
+    @media(max-width:840px){.lab{display:block}.lab section,.lab aside{margin:auto;width:min(100%,520px)}
+      .lab aside{padding:16px}.lab footer{padding:10px 0}.lab h1{font-size:20px;margin:6px 0}.lab output{margin-bottom:8px}}
+
+.lab{background:linear-gradient(110deg,#0d1019,#211d28 72%,#181823);color:#f6f0ed}
+.lab section{position:relative;background-color:#2e2b3d;background-image:radial-gradient(ellipse at 44% 42%,#f3d7ba4d,#69556522 48%,#161a2cba 88%),linear-gradient(105deg,#51414b,#34384c);box-shadow:0 0 0 1px #ffffff15}
+.lab section:before{content:"";position:absolute;inset:0;background-size:36px 36px;background-image:linear-gradient(#efedfc08 1px,transparent 1px),linear-gradient(90deg,#efedfc08 1px,transparent 1px);pointer-events:none}
+.lab canvas{position:relative}
+.lab.wide canvas{margin:0 auto}
+.lab aside{padding:18px 12px}
+.lab h1{font-size:30px;letter-spacing:.08em;color:#fff6f0}
+.lab nav{display:flex;gap:8px;margin:16px 0}
+.lab button,.lab select{color:#f6eff3;background:#ffffff09;border-color:#ffffff28}
+.lab button:hover:enabled{border-color:#efbba3}.lab button[aria-pressed=true]{background:#eac0ac;color:#312028}
+.lab footer{border-color:#ffffff1d}
+.lab output,.lab label{color:#bab8c8}
+.lab input{accent-color:#eab19b}.lab small{color:#e6b39e}
+.lab #playall{display:block;box-sizing:border-box;width:100%;margin:0 0 18px;color:#ffd7c2;background:#f0c29d0c;border-color:#e8b29470}
+.lab #playall:disabled{opacity:.6}
+@media(max-width:840px){.lab aside{padding:12px 18px}.lab h1{font-size:23px}.lab section{max-height:60svh;max-width:60svh}.lab nav{margin:8px 0}.lab #reactions button{padding:10px 0}}
+.lab .mast{display:flex;justify-content:space-between;align-items:center;gap:8px}.lab #fps{font:500 12px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#b5decf;white-space:nowrap}
+.lab .edition{font-size:12px;font-weight:500;letter-spacing:.11em;vertical-align:middle;color:#e7bea8;margin-left:8px}
+.lab #reactions{gap:8px;padding:14px 0 10px}.lab #reactions button{padding:11px 0;transition:background .15s,border-color .15s,color .15s}
+.lab #reactions button.fresh:not([aria-pressed=true]){background:#683c3540;border-color:#dc987877;color:#ffd6bd}
+.lab #reactions button.fresh:hover:enabled{border-color:#ffc09b}
+.lab #reactions button[aria-pressed=true]{opacity:1}
+.lab .playlist{display:flex;gap:8px;margin:0 0 16px}
+.lab #playall{margin:0;width:calc((100% - 16px)/3);background:#ffffff05;border-color:#ffffff32;color:#e6dfe5}
+.lab #playnew{flex:1;background:#edd1b8;color:#301c20;border-color:#ffecdf;font-weight:600}
+.lab #playnew:hover:enabled{background:#ffe0c7}
+.lab output{margin-bottom:10px}
+.lab aside{max-width:430px;width:min(37vw,430px);padding-top:16px;padding-bottom:16px}
+.lab nav{margin:12px 0}.lab h1{margin:9px 0}
+.lab footer{padding:12px 0}
+@media(min-width:841px) and (max-height:760px){.lab #reactions button{padding:8px 0}.lab h1{font-size:26px}.lab nav{margin:7px 0}.lab .playlist{margin-bottom:10px}.lab footer{padding:8px 0}.lab aside{padding:10px}.lab button,.lab select{padding:8px 10px}}
+@media(max-width:840px){.lab aside{width:min(100%,520px);max-width:520px}.lab #reactions button{padding:9px 0}.lab .mast small{font-size:10px}.lab section{max-height:none;max-width:min(100%,55svh)}.lab .playlist{margin-bottom:10px}}
+.lab #reactions .recall{grid-column:1/-1;color:#332323;background:#efd0bb;border-color:#f8dfcb;display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:.22em;font-weight:600}
+.lab #reactions .recall::before{content:"▷";font-size:.9em;letter-spacing:0}
+.lab #reactions .recall::after{content:"6 s";font:500 11px ui-monospace,monospace;letter-spacing:0;opacity:.65}
+.lab #reactions .recall:hover:enabled{background:#ffe2c9}
+.lab #playnew{background:#f3c7a00a;color:#f5dbc8;border-color:#e9bc9955;font-weight:500}
+.lab #playnew:hover:enabled{background:#e5bca128}
+.lab #reactions .fresh:not([aria-pressed=true]){border-color:#eda78a59;background:#f9b28d0b}
+.lab #reactions{padding-top:10px}
+@media(min-width:841px) and (max-height:797px){.lab #reactions button{padding:8px 0}.lab footer{padding:9px 0}.lab .playlist{margin-bottom:9px}.lab aside{padding-block:10px}}
+</style><body class="lab">
+    <section><canvas width="960" height="960" data-focus='{{portraitFocus}}'></canvas></section>
+    <aside><div class="mast"><small>AMADEUS　 /　 KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></div><h1>牧濑红莉栖 <span class="edition">白大褂　04</span></h1>
+<nav><button id="portrait">高清胸像</button>
+    <button id="full">全身立绘</button>
+    <button id="half">上半身</button></nav>
+    <output>正在加载本地模型…</output>
+    <footer id="reactions" ><button class="recall" data-file="reaction-Return.motion3.json" title="先看向一侧，转头，再看回来。">回眸</button>
+    <button class="fresh" data-file="reaction-Angry.motion3.json" title="皱眉抬头，忍不住反驳。">生气</button>
+    <button class="fresh" data-file="reaction-Tsundere.motion3.json" title="轻哼一声别过脸，再偷偷看回来。">傲娇</button>
+    <button class="fresh" data-file="reaction-Cute.motion3.json" title="歪头眨一只眼，笑意慢慢收住。">可爱</button>
+    <button data-file="reaction-Listen.motion3.json">倾听</button>
+    <button data-file="reaction-Question.motion3.json">追问</button>
+    <button data-file="reaction-Correct.motion3.json">纠正</button>
+    <button data-file="reaction-Reflect.motion3.json">思考</button>
+    <button data-file="reaction-Deflect.motion3.json">被夸</button>
+    <button data-file="reaction-Stay.motion3.json">陪伴</button>
+    </footer>
+    <div class="playlist"><button id="playnew">▷　连播三组表情</button>
+    <button id="playall">播放全部</button></div>
+<footer id="outfit" hidden>
+    <select id="pose" aria-label="检查动作">
+      <option value="idle">自然待机</option><option value="vertical">上下看</option><option value="turn">左右转脸</option><option value="tilt">左右歪头</option>
+      <option value="still">固定姿势</option>
+    </select><label><input id="wind" type="checkbox" checked>微风</label>
+    <button id="wave">挥手</button>
+    <button id="bow">点头致意</button>
+    <button id="shake">摇头</button>
+    <button id="torso">上半身</button></footer>
+    <footer><button id="pause">暂停动作</button>
+    <button id="blink">慢放眨眼</button>
+    <button id="focus">面部特写</button><label>放大 <input type="range" min="1.95" max="14" step=".01" value="1.95"></label>
+    <label><input type="checkbox" id="slow">语音半速</label>
+    <audio controls muted></audio></footer><small>C1 测试音频　/　默认静音　/　本机预览</small></aside>
+    <script>const files={{portrait}};
+const distant=location.hash==="#full";
+const stage=document.querySelector('canvas');
+if(distant){
+ Object.assign(files,{{full}});
+ stage.dataset.focus=JSON.stringify({{fullFocus}});
+ document.body.classList.add('wide');
+}
+window.onhashchange=()=>location.reload();
+document.querySelector('#portrait').setAttribute('aria-pressed',String(!distant))
+document.querySelector('#full').setAttribute('aria-pressed',String(distant))
+document.querySelector('#portrait').onclick=()=>location.hash="portrait"
+document.querySelector('#full').onclick=()=>location.hash="full"
+const range=document.querySelector('input[type=range]')
+const half=document.querySelector('#half')
+half.hidden=!distant
+half.onclick=()=>{ range.value='3.67';range.dispatchEvent(new Event('input')) }
+for(const command of ['playall','playnew'])document.getElementById(command).onclick=async function(){
+ if(this.disabled)return
+ const playBtns=[document.getElementById('playnew'),document.getElementById('playall')]
+ playBtns.forEach(b=>b.disabled=true)
+ const items=[...document.querySelectorAll(command==='playall'?'#reactions button':'#reactions button.fresh')]
+ const sleep=()=>new Promise(r=>setTimeout(r,70))
+ for(const btn of items){
+   while(btn.disabled)await sleep()
+   btn.click()
+   while(btn.disabled)await sleep()
+ }
+ playBtns.forEach(b=>b.disabled=false)
+}
+window.fetch = async path => {
+        if(!Object.hasOwn(files,path)) throw Error("Missing offline resource");
+        return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)));
+      };</script>
+    <script src="data:text/javascript;base64,{{core}}"></script>
+    <script src="data:text/javascript;base64,{{player}}"></script></html>

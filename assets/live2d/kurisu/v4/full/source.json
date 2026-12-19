@@ -1,0 +1,35 @@
+{
+  "reactions": true,
+  "outfit": null,
+  "sourceSha256": "00f9df9c69879d8242bff749c1c8d0699b686f53b3948efef26e4f65c485148e",
+  "bindingInputSha256": "00f9df9c69879d8242bff749c1c8d0699b686f53b3948efef26e4f65c485148e",
+  "syntheticMouth": false,
+  "splitEyes": false,
+  "cleanLashes": false,
+  "doubleResolution": false,
+  "meshSpacing": 48,
+  "generator": "PSD2Live 3.15.0",
+  "summary": {
+    "layers": 28,
+    "drawables": 32,
+    "deformers": 40,
+    "parameters": 88,
+    "atlasPages": 1
+  },
+  "warnings": [
+    "Duplicate layer names detected: handwear, ears, eyebrow, eyewhite, irides, eyelash; stable layer IDs were used to distinguish them.",
+    "Generated Model: ArtMeshMouth neutral pose deviates from PSD; expected=Bounds(left=1654.9525, top=452.06207, right=1705.259, bottom=498.3988), actual=Bounds(left=1656.947, top=472.44513, right=1702.5792, bottom=476.57678)",
+    "Generated Model: ArtMeshMouth_lip_0 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=447.0, right=1710.0, bottom=484.0), actual=Bounds(left=1656.0972, top=471.64752, right=1703.9521, bottom=477.36893)",
+    "Generated Model: ArtMeshMouth_lip_1 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=459.0, right=1710.0, bottom=503.0), actual=Bounds(left=1656.0972, top=471.64752, right=1703.9521, bottom=477.37396)",
+    "MOC3 Readback: ArtMeshMouth_lip_1 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=459.0, right=1710.0, bottom=503.0), actual=Bounds(left=1656.0972, top=471.6466, right=1703.9551, bottom=477.37466)",
+    "MOC3 Readback: ArtMeshMouth_lip_0 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=447.0, right=1710.0, bottom=484.0), actual=Bounds(left=1656.0972, top=471.6466, right=1703.9551, bottom=477.36856)",
+    "MOC3 Readback: ArtMeshMouth neutral pose deviates from PSD; expected=Bounds(left=1654.9525, top=452.06207, right=1705.259, bottom=498.3988), actual=Bounds(left=1656.9462, top=472.44482, right=1702.5757, bottom=476.57645)",
+    "CMO3: DrawOrdersRenumbered(subjects=[front hair (through bangs), front hair (through bangs)])",
+    "CMO3: UnsupportedChange(category=Document, subject=null, reason=AtlasPageNotRecomposed)",
+    "CMO3 Readback: ArtMeshMouth_lip_1 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=459.0, right=1710.0, bottom=503.0), actual=Bounds(left=1656.0972, top=471.64664, right=1703.9551, bottom=477.37476)",
+    "CMO3 Readback: ArtMeshMouth_lip_0 neutral pose deviates from PSD; expected=Bounds(left=1651.0, top=447.0, right=1710.0, bottom=484.0), actual=Bounds(left=1656.0972, top=471.64664, right=1703.9551, bottom=477.36865)",
+    "CMO3 Readback: ArtMeshMouth neutral pose deviates from PSD; expected=Bounds(left=1654.9525, top=452.06207, right=1705.259, bottom=498.3988), actual=Bounds(left=1656.9462, top=472.4449, right=1702.5757, bottom=476.5765)"
+  ],
+  "moc3": "920fbe8be7c6d21566218458d2af86732708191b2a9722319f5af3f70a46cae5",
+  "cmo3": "06ccef11527a4c789e1f67ace5ee6100cbd78445c949bb5990d1e666bd79e87c"
+}

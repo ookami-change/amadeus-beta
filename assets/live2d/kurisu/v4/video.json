@@ -1,0 +1,50 @@
+[
+  {
+    "file": "Kurisu.mp4",
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1600,
+    "height": 800,
+    "pix_fmt": "yuvj420p",
+    "r_frame_rate": "60/1",
+    "duration": "37.400000",
+    "nb_frames": "2244",
+    "side_data_list": [
+      {}
+    ],
+    "decoded": 2244,
+    "adjacentEqual": 0
+  },
+  {
+    "file": "Gaze.mp4",
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 960,
+    "height": 960,
+    "pix_fmt": "yuvj420p",
+    "r_frame_rate": "60/1",
+    "duration": "15.500000",
+    "nb_frames": "930",
+    "side_data_list": [
+      {}
+    ],
+    "decoded": 930,
+    "adjacentEqual": 0
+  },
+  {
+    "file": "Compare.mp4",
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1440,
+    "height": 720,
+    "pix_fmt": "yuvj420p",
+    "r_frame_rate": "60/1",
+    "duration": "12.000000",
+    "nb_frames": "720",
+    "side_data_list": [
+      {}
+    ],
+    "decoded": 720,
+    "adjacentEqual": 0
+  }
+]

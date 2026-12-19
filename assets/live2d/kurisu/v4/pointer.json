@@ -1,0 +1,36 @@
+{
+  "portrait": {
+    "samples": 22,
+    "events": 44,
+    "identical": true,
+    "baseline": {
+      "sha256": "ac61553cb4d4248b2fcb01b48f0f4615f2e83ab2ae3a37232571c4d6d23bf1cd",
+      "tracked": false,
+      "lastYaw": "8.311553001403809",
+      "error": 0
+    },
+    "pointer": {
+      "sha256": "ac61553cb4d4248b2fcb01b48f0f4615f2e83ab2ae3a37232571c4d6d23bf1cd",
+      "tracked": false,
+      "lastYaw": "8.311553001403809",
+      "error": 0
+    }
+  },
+  "full": {
+    "samples": 22,
+    "events": 44,
+    "identical": true,
+    "baseline": {
+      "sha256": "3ef0f6f0631eb71ed6c4afd1bd1275835f6cadda1f874dd31ceee933eae184ca",
+      "tracked": false,
+      "lastYaw": "8.311553001403809",
+      "error": 0
+    },
+    "pointer": {
+      "sha256": "3ef0f6f0631eb71ed6c4afd1bd1275835f6cadda1f874dd31ceee933eae184ca",
+      "tracked": false,
+      "lastYaw": "8.311553001403809",
+      "error": 0
+    }
+  }
+}
