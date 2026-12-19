@@ -6,6 +6,7 @@ import asyncio
 import logging
 import re
 
+from agent.cast import SHOP, Address
 from agent.memory.consolidate import JsonLLM, consolidate
 from agent.memory.store import Store
 
@@ -18,9 +19,10 @@ def valid_user(user: str | None) -> str | None:
 
 
 class Memory:
-    def __init__(self, store: Store, llm: JsonLLM) -> None:
+    def __init__(self, store: Store, llm: JsonLLM, address: Address = SHOP) -> None:
         self.store = store
         self.llm = llm
+        self.address = address
         self._lock = asyncio.Lock()
         self._tasks: set[asyncio.Task[None]] = set()
 
@@ -38,7 +40,7 @@ class Memory:
     async def _run(self, user: str, session: str) -> None:
         async with self._lock:  # one at a time: each reads what the last one wrote
             try:
-                await consolidate(self.store, self.llm, user, session)
+                await consolidate(self.store, self.llm, user, session, self.address)
             except Exception:
                 log.exception("consolidation of %s failed", session)
 

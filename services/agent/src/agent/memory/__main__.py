@@ -15,6 +15,7 @@ import sys
 import time
 from pathlib import Path
 
+from agent import cast
 from agent.memory.recall import local, remembered, when
 from agent.memory.store import Store
 from agent.settings import Settings, load_dotenv
@@ -29,6 +30,11 @@ def main() -> None:
     show = sub.add_parser("show", help="everything about one user")
     show.add_argument("user")
     show.add_argument("--prompt", action="store_true", help="the block she would get now")
+    show.add_argument(
+        "--persona",
+        default=cast.DEFAULT_PERSONA,
+        help="whose words the block uses (店长 or 对方)",
+    )
     forget = sub.add_parser("forget", help="delete one fact or todo")
     forget.add_argument("user")
     forget.add_argument("kind", choices=["fact", "todo"])
@@ -48,7 +54,8 @@ def main() -> None:
             print(f"{user}\t{sessions} sessions\tlast {seen}")
     elif args.command == "show":
         if args.prompt:
-            print(remembered(store, args.user, now=time.time()))
+            address = cast.load(args.persona, knowledge=False).address
+            print(remembered(store, args.user, now=time.time(), address=address))
             return
         print("事实：")
         for fact in store.facts(args.user, history=True):

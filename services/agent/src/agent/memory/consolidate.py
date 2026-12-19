@@ -20,7 +20,7 @@ from typing import Any, Protocol
 
 import httpx
 
-from agent.engine import OPENING_CUE
+from agent.cast import SHOP, Address, is_cue
 from agent.memory.recall import local, when
 from agent.memory.store import Consolidation, Store
 from agent.settings import AGENT_ROOT, Settings
@@ -79,18 +79,20 @@ class BadReply(ValueError):
     pass
 
 
-def transcript_text(transcript: list[dict[str, str]]) -> str:
+def transcript_text(transcript: list[dict[str, str]], who: str = SHOP.who) -> str:
     lines = []
     for entry in transcript:
         if entry.get("role") == "user":
             text = entry.get("content", "")
-            lines.append("（店长进门）" if text == OPENING_CUE else f"店长：{text}")
+            lines.append(f"（{who}进门）" if is_cue(text) else f"{who}：{text}")
         elif entry.get("role") == "assistant":
             lines.append(f"她：{entry.get('content', '')}")
     return "\n".join(lines)
 
 
-def context(store: Store, user: str, session: str) -> tuple[str, set[int], set[int]]:
+def context(
+    store: Store, user: str, session: str, address: Address = SHOP
+) -> tuple[str, set[int], set[int]]:
     """The user message, and the fact and todo ids the model may refer to."""
     row = store.session(session)
     if row is None:
@@ -107,7 +109,7 @@ def context(store: Store, user: str, session: str) -> tuple[str, set[int], set[i
         f"这次对话的时间：{day.year}年{when(day)}（上海时间）。",
         f"日历（从这天起两周，年份都是 {day.year} 年，跨年的按下一年）：{calendar}。",
     ]
-    parts.append("她已经记得的关于店长的事：")
+    parts.append(f"她已经记得的关于{address.who}的事：")
     parts += [f"[{fact.id}] {fact.fact}" for fact in facts] or ["（还没有）"]
     parts.append("还没聊完的待续事项：")
     parts += [f"[{todo.id}] {todo.text}（{todo.due or '没说时间'}）" for todo in todos] or [
@@ -116,11 +118,11 @@ def context(store: Store, user: str, session: str) -> tuple[str, set[int], set[i
     parts.append(f"上次的摘要：{last.summary if last is not None and last.summary else '（没有）'}")
     recent = store.recent_openings(user)
     parts.append("最近用过的开场：" + ("；".join(recent) if recent else "（没有）"))
-    parts += ["", "这次的对话：", transcript_text(row.transcript)]
+    parts += ["", "这次的对话：", transcript_text(row.transcript, address.who)]
     return "\n".join(parts), {fact.id for fact in facts}, {todo.id for todo in todos}
 
 
-def parse(text: str, fact_ids: set[int], todo_ids: set[int]) -> Consolidation:
+def parse(text: str, fact_ids: set[int], todo_ids: set[int], who: str = SHOP.who) -> Consolidation:
     try:
         raw = json.loads(text)
     except json.JSONDecodeError as exc:
@@ -191,7 +193,8 @@ def parse(text: str, fact_ids: set[int], todo_ids: set[int]) -> Consolidation:
             previous_summary=text_of("previous_summary", required=False),
             opening=opening,
             forgotten_terms=terms,
-        )
+        ),
+        who,
     )
 
 
@@ -202,13 +205,13 @@ def _without(text: str, terms: list[str]) -> str:
     return "".join(s for s in _SENTENCE.findall(text) if not any(t in s for t in terms)).strip()
 
 
-def scrub(change: Consolidation) -> Consolidation:
+def scrub(change: Consolidation, who: str = SHOP.who) -> Consolidation:
     """Forgetting is enforced here, not left to the model: every sentence, fact, todo and
     opening that still carries a forgotten word is dropped."""
     terms = change.forgotten_terms or []
     if not terms:
         return change
-    change.summary = _without(change.summary, terms) or "店长让我忘掉了一件事。"
+    change.summary = _without(change.summary, terms) or f"{who}让我忘掉了一件事。"
     if change.previous_summary is not None:
         change.previous_summary = _without(change.previous_summary, terms) or None
     change.new_facts = [f for f in change.new_facts if not any(t in f for t in terms)]
@@ -221,24 +224,30 @@ def scrub(change: Consolidation) -> Consolidation:
     return change
 
 
-async def consolidate(store: Store, llm: JsonLLM, user: str, session: str) -> Consolidation | None:
+def instructions(address: Address = SHOP) -> str:
+    return INSTRUCTIONS.replace("{scene}", address.scene).replace("{who}", address.who)
+
+
+async def consolidate(
+    store: Store, llm: JsonLLM, user: str, session: str, address: Address = SHOP
+) -> Consolidation | None:
     """Consolidate one finished session. Returns what was written, or None if it gave up."""
     row = store.session(session)
     if row is None or row.consolidated:
         return None
-    if not any(entry.get("role") == "user" and entry.get("content") != OPENING_CUE
+    if not any(entry.get("role") == "user" and not is_cue(entry.get("content", ""))
                for entry in row.transcript):  # fmt: skip
         store.mark_consolidated(session)  # she spoke, nobody answered: nothing to remember
         return None
-    prompt, fact_ids, todo_ids = context(store, user, session)
+    prompt, fact_ids, todo_ids = context(store, user, session, address)
     for attempt in range(2):
         try:
-            reply = await llm.complete(system=INSTRUCTIONS, user=prompt)
-            change = parse(reply, fact_ids, todo_ids)
+            reply = await llm.complete(system=instructions(address), user=prompt)
+            change = parse(reply, fact_ids, todo_ids, address.who)
         except (BadReply, VendorError, KeyError, IndexError, ValueError) as exc:
             log.warning("consolidation of %s, try %d: %s", session, attempt + 1, exc)
             continue
-        _write(store, user, session, change)
+        _write(store, user, session, change, address.who)
         log.info(
             "consolidated %s: %d new facts, %d updated, %d forgotten, %d todos",
             session,
@@ -252,7 +261,9 @@ async def consolidate(store: Store, llm: JsonLLM, user: str, session: str) -> Co
     return None
 
 
-def _write(store: Store, user: str, session: str, change: Consolidation) -> None:
+def _write(
+    store: Store, user: str, session: str, change: Consolidation, who: str = SHOP.who
+) -> None:
     opening = change.opening
     new_todo = opening is not None and opening[2] == -1
     if new_todo:
@@ -265,7 +276,7 @@ def _write(store: Store, user: str, session: str, change: Consolidation) -> None
             if row.summary and any(term in row.summary for term in terms):
                 store.db.execute(
                     "UPDATE sessions SET summary = ? WHERE id = ?",
-                    (_without(row.summary, terms) or "店长让我忘掉了一件事。", row.id),
+                    (_without(row.summary, terms) or f"{who}让我忘掉了一件事。", row.id),
                 )
         for fact in store.facts(user):
             if any(term in fact.fact for term in terms):

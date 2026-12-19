@@ -21,8 +21,9 @@ import time
 from pathlib import Path
 from typing import Any
 
+from agent import cast
 from agent.persona import ALLOWED_TAGS, display, sentences, speakable, violations
-from agent.server import DEFAULT_PERSONA, persona_path
+from agent.server import DEFAULT_PERSONA
 from agent.settings import Settings, load_dotenv
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockLLM
@@ -46,7 +47,7 @@ async def reply(llm: LLM, system: str, user: str) -> tuple[str, float, float]:
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:
     cases = json.loads((EVAL / "cases.json").read_text(encoding="utf-8"))["cases"]
-    system = persona_path(args.persona).read_text(encoding="utf-8")
+    system = cast.load(args.persona).system
     http = None
     llm: LLM
     if args.mock:

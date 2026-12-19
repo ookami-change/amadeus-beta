@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta, timezone
 
+from agent.cast import SHOP, Address
 from agent.memory.store import Store, Todo
 
 SHANGHAI = timezone(timedelta(hours=8), "Asia/Shanghai")
@@ -19,7 +20,7 @@ GUIDE = (
     "下面是你记得的事。只有这些是真的；没写着的，就是你不知道，不要编，也不要说“我记得你说过”。"
     "提起来的时候要自然，像顺口想起，不要复述成清单，一次只提一两件。"
     "拿不准的说“你好像说过……是吧？”。"
-    "店长问你记不记得什么，记得就直接答，不要反过来笑店长忘了，也不要说店长以前问过、说过下面没写的事。"
+    "{who}问你记不记得什么，记得就直接答，不要反过来笑{who}忘了，也不要说{who}以前问过、说过下面没写的事。"
 )
 
 
@@ -102,22 +103,30 @@ def due_state(todo: Todo, today: date) -> str:
     return f"（{due.month}月{due.day}日）"
 
 
-def remembered(store: Store, user: str, *, now: float, session: str | None = None) -> str:
+def remembered(
+    store: Store,
+    user: str,
+    *,
+    now: float,
+    session: str | None = None,
+    address: Address = SHOP,
+) -> str:
     """The block for ``user`` at ``now``. ``session`` is the one starting, left out of "last"."""
     moment = local(now)
-    lines = ["# 你记得的事", GUIDE, "", f"现在是{when(moment)}（上海时间）。"]
+    who = address.who
+    lines = ["# 你记得的事", GUIDE.format(who=who), "", f"现在是{when(moment)}（上海时间）。"]
     last = store.last_session(user, before=session)
     if last is None:
-        lines.append("这是你和店长第一次见面。你还不知道怎么称呼店长。")
+        lines.append(f"这是你和{who}第一次见面。你还不知道怎么称呼{who}。")
     else:
         ended = last.ended_at or last.started_at
         lines.append(
-            f"上次见到店长是{since(now - ended, local(ended), moment)}，{when(local(ended))}。"
+            f"上次见到{who}是{since(now - ended, local(ended), moment)}，{when(local(ended))}。"
         )
 
     facts = store.facts(user)
     if facts:
-        lines += ["", "关于店长："]
+        lines += ["", f"关于{who}："]
         lines += [f"- {fact.fact}" for fact in facts]
 
     summary = store.last_summary(user, before=session)
@@ -140,13 +149,16 @@ def system_prompt(persona: str, block: str) -> str:
     return f"{persona.rstrip()}\n\n{block}\n"
 
 
-def opening_instruction(store: Store | None, user: str | None, *, session: str | None) -> str:
+def opening_instruction(
+    store: Store | None, user: str | None, *, session: str | None, address: Address = SHOP
+) -> str:
     """What the fast model is asked when no line was prepared (first visit, or not ready)."""
     first = store is None or user is None or store.last_session(user, before=session) is None
     if first:
-        ask = "这是店长第一次来。你先开口，用一两句话打个招呼，问问该怎么称呼店长。"
+        who = address.who
+        ask = f"这是{who}第一次来。你先开口，用一两句话打个招呼，问问该怎么称呼{who}。"
     else:
         ask = "你先开口，用一两句话打个招呼。可以想想现在几点、离上次见面多久。"
     recent = store.recent_openings(user) if store is not None and user is not None else []
     avoid = f"不要和这些开场重复：{'；'.join(recent)}。" if recent else ""
-    return f"（店长推门进来了。{ask}{avoid}只说这一两句。）"
+    return f"（{address.arrival}。{ask}{avoid}只说这一两句。）"

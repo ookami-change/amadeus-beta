@@ -26,8 +26,11 @@ import httpx
 from websockets.asyncio.server import ServerConnection, serve
 from websockets.exceptions import ConnectionClosed
 
+from agent import cast
 from agent import protocol as p
+from agent.cast import SHOP, Address
 from agent.engine import Engine, TurnConfig
+from agent.knowledge import Knowledge
 from agent.memory.consolidate import QwenJSON
 from agent.memory.recall import opening_instruction, remembered, system_prompt
 from agent.memory.service import Memory, valid_user
@@ -42,17 +45,16 @@ from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
 
-PERSONAS = AGENT_ROOT / "src" / "agent" / "prompts" / "personas"
+PERSONAS = cast.PERSONAS
 # xiaoman (2026-12-17) matches the Live2D model; kelaode is persona v1, the maid;
 # kurisu (2026-12-18) is Makise Kurisu, for the owner's private use only.
-DEFAULT_PERSONA = "xiaoman"
+DEFAULT_PERSONA = cast.DEFAULT_PERSONA
 
 
 def persona_settings(settings: Settings, name: str) -> Settings:
-    """The persona's own voice from ``personas/voices.json``, if it has one."""
-    voices = json.loads((PERSONAS / "voices.json").read_text(encoding="utf-8"))
-    own = voices.get(name)
-    if not isinstance(own, dict):
+    """The persona's own voice from ``personas/personas.json``, if it has one."""
+    own = cast.manifest().get(name)
+    if own is None:
         return settings
     return replace(
         settings,
@@ -64,8 +66,7 @@ def persona_settings(settings: Settings, name: str) -> Settings:
 def persona_path(name: str) -> Path:
     path = PERSONAS / f"{name}.md"
     if not path.is_file():
-        known = ", ".join(sorted(p.stem for p in PERSONAS.glob("*.md")))
-        raise SystemExit(f"unknown persona {name!r} (have: {known})")
+        raise SystemExit(f"unknown persona {name!r} (have: {', '.join(cast.names())})")
     return path
 
 
@@ -165,6 +166,8 @@ async def session(
     memory: Memory | None = None,
     idle_s: float = IDLE_S,
     frozen: bool = False,
+    address: Address = SHOP,
+    knowledge: Knowledge | None = None,
 ) -> None:
     """``frozen``: memory is read and injected, but she does not speak first and nothing is
     written or consolidated (the latency replay with memory, MEM-0's "不阻塞" check)."""
@@ -189,9 +192,8 @@ async def session(
     if memory is not None and user is not None:
         if not frozen:
             memory.store.start_session(user, session_id)
-        system = system_prompt(
-            system, remembered(memory.store, user, now=time.time(), session=session_id)
-        )
+        block = remembered(memory.store, user, now=time.time(), session=session_id, address=address)
+        system = system_prompt(system, block)
     engine = Engine(
         asr=vendors.asr,
         llm=vendors.llm,
@@ -201,6 +203,7 @@ async def session(
         system=system,
         history=history,
         config=config,
+        knowledge=knowledge,
     )
     log.info(
         "session %s from %s (%s)%s",
@@ -215,7 +218,7 @@ async def session(
         await engine.start()
         background.append(asyncio.create_task(_watch_idle(ws, engine, idle_s)))
         if memory is not None and user is not None and not frozen:
-            background.append(asyncio.create_task(_open(engine, memory, user, session_id)))
+            background.append(asyncio.create_task(_open(engine, memory, user, session_id, address)))
         async for frame in ws:
             if isinstance(frame, bytes):
                 await engine.feed(p.mic_pcm(frame))
@@ -248,16 +251,19 @@ async def session(
         log.info("session %s closed", session_id)
 
 
-async def _open(engine: Engine, memory: Memory, user: str, session: str) -> None:
+async def _open(
+    engine: Engine, memory: Memory, user: str, session: str, address: Address = SHOP
+) -> None:
     """MEM-0d: the prepared line if there is one, otherwise one made up now."""
     await asyncio.sleep(OPENING_DELAY_S)
     store = memory.store
     prepared = store.next_opening(user)
     if prepared is not None:
-        if await engine.open_with(prepared.line) is not None:
+        if await engine.open_with(prepared.line, cue=address.cue) is not None:
             store.use_opening(user, prepared)
         return
-    att = await engine.open_with(None, opening_instruction(store, user, session=session))
+    ask = opening_instruction(store, user, session=session, address=address)
+    att = await engine.open_with(None, ask, cue=address.cue)
     if att is None:
         return
     await att.done.wait()
@@ -280,6 +286,7 @@ async def _watch_idle(ws: ServerConnection, engine: Engine, idle_s: float) -> No
 
 async def main_async(args: argparse.Namespace) -> None:
     load_dotenv()
+    persona = cast.load(args.persona, knowledge=not args.no_knowledge)
     settings = persona_settings(Settings.from_environ(), args.persona)
     if not args.mock:
         missing = settings.missing()
@@ -295,15 +302,19 @@ async def main_async(args: argparse.Namespace) -> None:
     if not args.no_memory:
         # A mock run keeps its memory in RAM unless told where: no test data in the real file.
         db = args.memory_db or (Path(":memory:") if args.mock else settings.memory_db)
-        memory = Memory(Store(db), MockJSON() if args.mock else QwenJSON(settings))
+        llm = MockJSON() if args.mock else QwenJSON(settings)
+        memory = Memory(Store(db), llm, persona.address)
         memory.recover()
         log.info("memory in %s (%s)", db, "mock" if args.mock else settings.qwen_memory_model)
-    system = persona_path(args.persona).read_text(encoding="utf-8")
+    system = persona.system
     log.info(
-        "persona %s, voice %s (%s)",
+        "persona %s, voice %s (%s), %s",
         args.persona,
         settings.minimax_voice,
         settings.minimax_emotion or "any emotion",
+        f"knowledge {len(persona.knowledge.entries)} entries"
+        if persona.knowledge is not None
+        else "no knowledge",
     )
     history: list[dict[str, str]] = []
     if args.history:
@@ -329,6 +340,8 @@ async def main_async(args: argparse.Namespace) -> None:
                 log_dir=args.log_dir,
                 memory=memory,
                 frozen=args.memory_frozen,
+                address=persona.address,
+                knowledge=persona.knowledge,
             )
         finally:
             active -= 1
@@ -363,6 +376,11 @@ def main() -> None:
         "--memory-frozen",
         action="store_true",
         help="inject memory but never write it and never speak first (latency replays)",
+    )
+    parser.add_argument(
+        "--no-knowledge",
+        action="store_true",
+        help="leave out prompts/knowledge/<persona>.md (KB-0's control runs)",
     )
     parser.add_argument(
         "--max-sessions", type=int, default=0, help="refuse more at once (close 1013); 0 = no cap"

@@ -47,6 +47,7 @@ Talking over her (M1-3):
 from __future__ import annotations
 
 import asyncio
+import logging
 import time
 from collections.abc import Callable
 from contextlib import aclosing
@@ -54,6 +55,8 @@ from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
 from agent import protocol as p
+from agent.cast import SHOP
+from agent.knowledge import Knowledge, context
 from agent.persona import TagRation, speakable
 from agent.streams import Channel
 from agent.text import (
@@ -86,8 +89,10 @@ MS_PER_CHAR = 230.0
 """Her speaking pace, for cutting history while the rest of the reply is still being synthesized."""
 
 
-OPENING_CUE = "（店长推门进来）"
-"""History's user entry before her opening line (MEM-0d): she spoke first, nobody asked."""
+OPENING_CUE = SHOP.cue
+"""History's user entry before her opening line (MEM-0d) for the coffee-shop personas;
+``Engine.open_with`` takes the persona's own (``Address.cue``)."""
+log = logging.getLogger("agent.engine")
 
 
 @dataclass(frozen=True)
@@ -144,6 +149,10 @@ class Attempt:
     voice_wait_ms: float | None = None
     error: str | None = None
     clauses: list[str] = field(default_factory=list)
+    context: str | None = None
+    """KB-0: what she recalls for this line, sent after the history."""
+    recalled: tuple[str, ...] = ()
+    """Titles of the knowledge entries in ``context``, for the log."""
     held: list[AudioChunk | WordMark | str] = field(default_factory=list)
     task: asyncio.Task[None] | None = field(default=None, repr=False)
     done: asyncio.Event = field(default_factory=asyncio.Event, repr=False)
@@ -225,6 +234,7 @@ class Engine:
         history: list[dict[str, str]] | None = None,
         config: TurnConfig | None = None,
         clock: Callable[[], float] = time.monotonic,
+        knowledge: Knowledge | None = None,
     ) -> None:
         self.asr = asr
         self.llm = llm
@@ -234,6 +244,7 @@ class Engine:
         self.system = system
         self.history: list[dict[str, str]] = list(history or [])
         self.config = config or TurnConfig()
+        self.knowledge = knowledge
         self._clock = clock
         self._audio_ms = 0.0
         self._last_frame = clock()
@@ -274,7 +285,9 @@ class Engine:
         task.add_done_callback(self._tasks.discard)
         return task
 
-    async def open_with(self, line: str | None, instruction: str = "") -> Attempt | None:
+    async def open_with(
+        self, line: str | None, instruction: str = "", cue: str = OPENING_CUE
+    ) -> Attempt | None:
         """MEM-0d: she speaks first. ``line`` is said as it is; without one the LLM answers
         ``instruction`` (which history does not keep). None if the user is already talking."""
         if self.turn is not None or self.speech is not None:
@@ -286,14 +299,14 @@ class Engine:
             onset_ms=now,
             committed=True,
             commit_ms=now,
-            commit_text=OPENING_CUE,
+            commit_text=cue,
             sockets_before=self.voices.opened,
             opening=True,
         )
         self.turn = turn
         await self.sink.message(p.Prepare(turn.id))
         await self.sink.message(p.State("thinking", turn.id))
-        att = self._launch(turn, OPENING_CUE, "opening", fixed=line)
+        att = self._launch(turn, cue, "opening", fixed=line)
         if line is None:
             att.user = instruction
         await self._release(att)
@@ -460,10 +473,17 @@ class Engine:
             user=join_turns(turn.carry, text),
             owner=turn,
         )
+        if self.knowledge is not None and fixed is None and not turn.opening:
+            picked = self.knowledge.pick(att.user, self._previous_user())
+            att.context = context(picked)
+            att.recalled = tuple(entry.title for entry in picked)
         turn.attempts.append(att)
         turn.active = att
         att.task = self._spawn(self._drive(turn, att))
         return att
+
+    def _previous_user(self) -> str:
+        return next((m["content"] for m in reversed(self.history) if m.get("role") == "user"), "")
 
     async def _drive(self, turn: Turn, att: Attempt) -> None:
         voice = None
@@ -513,7 +533,9 @@ class Engine:
                 att.first_token_ms = self.now_ms()
                 await say(att.fixed)
             else:
-                stream = self.llm.stream(system=self.system, history=self.history, user=att.user)
+                stream = self.llm.stream(
+                    system=self.system, history=self.history, user=att.user, context=att.context
+                )
                 async with aclosing(stream) as tokens:
                     async for token in tokens:
                         if att.first_token_ms is None:
@@ -804,6 +826,8 @@ class Engine:
         if task is not None and task is not asyncio.current_task() and not task.done():
             task.cancel()
         kept = next((a for a in reversed(turn.attempts) if a.fate == "kept"), None)
+        if kept is not None and kept.recalled:
+            log.info("turn %d recalled: %s", turn.id, "、".join(kept.recalled))
         report = p.TurnReport(
             turn=turn.id,
             onset_ms=round(turn.onset_ms, 1),
@@ -820,7 +844,7 @@ class Engine:
             speak_ms=_round(kept.speak_ms if kept else None),
             sockets=self.voices.opened - turn.sockets_before,
             voice_wait_ms=_round(kept.voice_wait_ms if kept else None),
-            user_text=OPENING_CUE
+            user_text=turn.commit_text
             if turn.opening
             else kept.user
             if kept

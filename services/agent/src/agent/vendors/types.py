@@ -58,9 +58,15 @@ class ASR(Protocol):
 
 class LLM(Protocol):
     def stream(
-        self, *, system: str, history: list[dict[str, str]], user: str
+        self,
+        *,
+        system: str,
+        history: list[dict[str, str]],
+        user: str,
+        context: str | None = None,
     ) -> AsyncGenerator[str, None]:
-        """Text deltas. Consume it with ``contextlib.aclosing`` in one task."""
+        """Text deltas. Consume it with ``contextlib.aclosing`` in one task. ``context``
+        (KB-0) is a system message after the history: what she recalls for this line."""
         ...
 
 

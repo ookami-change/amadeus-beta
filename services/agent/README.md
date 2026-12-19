@@ -30,7 +30,9 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 | `voices.py` | Warm synthesizer socket per session, reused when unspoken, refreshed when stale |
 | `ratelimit.py` | Process-wide MiniMax gate |
 | `persona.py` | M1-4: `speakable` strips markdown, emoji and stage directions from every clause before synthesis (keeps `(sighs)` / `(breath)`); `violations` is the eval's rule check |
-| `prompts/personas/` | System prompts, one per character: `xiaoman` (default, 2026-12-17, a twelve-year-old who matches the sample Live2D model) and `kelaode` (persona v1, the maid). Pick with `--persona` or `AGENT_PERSONA`; `pnpm persona --persona <name>` evaluates one |
+| `prompts/personas/` | System prompts, one per character: `xiaoman` (default, 2026-12-17, a twelve-year-old who matches the sample Live2D model), `kelaode` (persona v1, the maid) and `kurisu`. Pick with `--persona` or `AGENT_PERSONA`; `pnpm persona --persona <name>` evaluates one. `personas.json` holds each one's voice and what the prompts around her call the user (`who`: 店长 or 对方, `arrival`: the opening cue, `scene`: for consolidation) |
+| `cast.py` | KB-0a: loads a persona with its `personas.json` entry and knowledge base; memory, consolidation and the opening take the user's name from `Persona.address` instead of a hard-coded 店长 |
+| `knowledge.py`, `prompts/knowledge/` | KB-0: what she knows about herself and her field (`docs/12-character-knowledge.md`). The always-on part follows the persona; up to two entries per launch are picked by keyword from the user's line (no network, under a millisecond) and sent as a system message after the history. `python -m agent.knowledge check kurisu` / `pick kurisu "一句话"`; `--no-knowledge` leaves it out; `pnpm knowledge-eval [--no-knowledge]` scores it |
 | `vendors/` | Doubao ASR, Qwen (one shared HTTP client), MiniMax TTS, mocks |
 
 The session log also gets the web client's `client_turn` rows (its own T1, M1-5) next to each `turn_report`; the server's T1 is `speak_ms − speech_end_ms`.

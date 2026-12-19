@@ -45,11 +45,17 @@ class QwenLLM:
         }
 
     async def stream(
-        self, *, system: str, history: list[dict[str, str]], user: str
+        self,
+        *,
+        system: str,
+        history: list[dict[str, str]],
+        user: str,
+        context: str | None = None,
     ) -> AsyncGenerator[str, None]:
         messages = [
             {"role": "system", "content": system},
             *history,
+            *([{"role": "system", "content": context}] if context else []),
             {"role": "user", "content": user},
         ]
         body: dict[str, object] = {

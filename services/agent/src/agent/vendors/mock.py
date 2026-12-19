@@ -67,11 +67,20 @@ class MockLLM:
         self.first_token_s = first_token_s
         self.fail = fail
         self.calls: list[str] = []
+        self.contexts: list[str | None] = []
+        self.systems: list[str] = []
 
     async def stream(
-        self, *, system: str, history: list[dict[str, str]], user: str
+        self,
+        *,
+        system: str,
+        history: list[dict[str, str]],
+        user: str,
+        context: str | None = None,
     ) -> AsyncGenerator[str, None]:
         self.calls.append(user)
+        self.contexts.append(context)
+        self.systems.append(system)
         await asyncio.sleep(self.first_token_s)
         if self.fail:
             raise VendorError("mock-llm", self.fail)
