@@ -56,3 +56,22 @@ test("audio ahead of playback, the wait before the first sample, and a late end 
   const sent = run(new Processor(), [push(200, 300), push(300, 500), end(1400)], 1600);
   assert.deepEqual(sent.map((m) => m.kind), ["started", "finished"]);
 });
+
+const cue = (at, text) => ({ at, cmd: { kind: "caption", utterance: 1, text } });
+const control = (at, kind) => ({ at, cmd: { kind, utterance: 1 } });
+
+test("early Chinese subtitles wait for Japanese PCM and pause on the sample clock", () => {
+  const queued = [cue(0, "等一下。"), push(40, 300), cue(40, "给我看看数据。"), push(40, 400)];
+  const paused = run(new Processor(), [...queued, control(140, "pause")], 650);
+  assert.deepEqual(paused.filter(e => e.kind === "caption").map(e => e.text), ["等一下。"]);
+  const events = run(new Processor(), [...queued, control(140, "pause"), control(500, "resume"), end(550)], 1200);
+  assert.deepEqual(events.map(e => e.kind), ["started", "caption", "caption", "finished"]);
+  assert.deepEqual(events.filter(e => e.kind === "caption").map(e => e.playedMs), [0, 300]);
+  assert.equal(events[2].text, "给我看看数据。");
+});
+
+test("a stall or interruption cannot expose the next translation", () => {
+  const events = run(new Processor(), [cue(0, "嗯。"), push(0, 100), cue(16, "还没说。"),
+    control(420, "stop"), push(500, 300), end(550)], 1200);
+  assert.deepEqual(events.map(e => e.kind), ["started", "caption", "stopped"]);
+});

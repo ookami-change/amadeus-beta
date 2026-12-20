@@ -14,6 +14,7 @@ from pathlib import Path
 
 from agent.knowledge import Knowledge, load_knowledge
 from agent.protocol import Verbosity
+from agent.style import Style, load_style
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 PERSONAS = PROMPTS / "personas"
@@ -94,6 +95,7 @@ class Persona:
     """None: the persona does not say (the setting stands). Empty: let MiniMax pick."""
     address: Address = SHOP
     knowledge: Knowledge | None = None
+    style: Style | None = None
 
     def prompt(self, verbosity: Verbosity = DEFAULT_VERBOSITY) -> str:
         """The persona at one length, plus what she always knows about herself: the same
@@ -141,6 +143,7 @@ def load(name: str, *, knowledge: bool = True) -> Persona:
         emotion=entry.get("emotion"),
         address=address,
         knowledge=load_knowledge(name) if knowledge else None,
+        style=load_style(name),
     )
 
 

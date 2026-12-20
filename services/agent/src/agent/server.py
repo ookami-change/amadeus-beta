@@ -37,10 +37,12 @@ from agent.memory.service import Memory, valid_user
 from agent.memory.store import Store
 from agent.ratelimit import RateGate
 from agent.settings import AGENT_ROOT, Settings, load_dotenv
+from agent.style import Style
 from agent.vad import SileroVAD, SpeechTracker
 from agent.vendors.asr_volc import VolcASR
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockASR, MockJSON, MockLLM, MockVoice
+from agent.vendors.tts_local import LocalModel, LocalVoice
 from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
@@ -56,9 +58,17 @@ def persona_settings(settings: Settings, name: str) -> Settings:
     own = cast.manifest().get(name)
     if own is None:
         return settings
+    voice_id = ""
+    if name == "kurisu":
+        voice_id = settings.kurisu_voice_id
+        # An account-specific voice ID stays out of this public repository.
+        private_id = AGENT_ROOT / "models" / "kurisu" / "voice-id"
+        if not voice_id and private_id.is_file():
+            voice_id = private_id.read_text(encoding="utf-8").strip()
     return replace(
         settings,
-        minimax_voice=own.get("voice") or settings.minimax_voice,
+        speech_language=own.get("language", "Chinese"),
+        minimax_voice=voice_id or own.get("voice") or settings.minimax_voice,
         minimax_emotion=own.get("emotion", settings.minimax_emotion),
     )
 
@@ -91,16 +101,28 @@ class Vendors:
 
     def __init__(self, settings: Settings, *, mock: bool) -> None:
         self.mock = mock
+        self.local = (
+            LocalModel(settings.kurisu_local_dir) if settings.local_voice and not mock else None
+        )
         self.settings = settings
         # 1.5 s of slack on the window: at 10/min with no slack MiniMax still
         # refused 3 opens in the first M1-2 replay, so its clock and ours differ.
-        self.gate = RateGate(settings.minimax_rpm if not mock else 600, window_s=61.5)
+        self.gate = RateGate(
+            settings.minimax_rpm if not mock and not self.local else 600, window_s=61.5
+        )
         self.http: httpx.AsyncClient | None = None
         self.llm: LLM
         self.asr: ASR
         if mock:
             self.asr = MockASR(lambda heard_ms: "店长，你来了。" if heard_ms > 300 else "")
-            self.llm = MockLLM(first_token_s=0.3)
+            self.llm = (
+                MockLLM(
+                    "连上了啊。|つながったのね。\n今天过得怎么样？|今日はどうだった？",
+                    first_token_s=0.3,
+                )
+                if settings.speech_language == "Japanese"
+                else MockLLM(first_token_s=0.3)
+            )
         else:
             self.http = http_client()
             self.asr = VolcASR(settings)
@@ -112,6 +134,8 @@ class Vendors:
     def voice(self) -> Voice:
         if self.mock:
             return MockVoice(first_audio_s=0.15)
+        if self.local is not None:
+            return LocalVoice(self.local)
         return MiniMaxVoice(self.settings, emotion=self.settings.minimax_emotion or None)
 
     def probability(self) -> Callable[[bytes], float]:
@@ -120,11 +144,15 @@ class Vendors:
         return SileroVAD(self.settings.vad_model).probability
 
     async def warm(self) -> None:
+        if self.local is not None:
+            await self.local.warm()
         if isinstance(self.llm, QwenLLM):
             await self.llm.warm()
 
     async def close(self) -> None:
         await self.voices.close()
+        if self.local is not None:
+            await self.local.close()
         if self.http is not None:
             await self.http.aclose()
 
@@ -168,6 +196,7 @@ async def session(
     frozen: bool = False,
     address: Address = SHOP,
     knowledge: Knowledge | None = None,
+    style: Style | None = None,
     prompts: Callable[[p.Verbosity], str] | None = None,
     reminders: Callable[[p.Verbosity], str | None] | None = None,
     verbosity: p.Verbosity = DEFAULT_VERBOSITY,
@@ -218,6 +247,8 @@ async def session(
         history=history,
         config=config,
         knowledge=knowledge,
+        style=style,
+        japanese=vendors.settings.speech_language == "Japanese",
     )
     engine.reminder = reminders(length) if reminders is not None else None
     log.info(
@@ -290,6 +321,18 @@ async def _open(
     await asyncio.sleep(OPENING_DELAY_S)
     store = memory.store
     prepared = store.next_opening(user)
+    if prepared is not None and engine.japanese:
+        # The stored cue can be Chinese, including openings saved before the switch.
+        # Render it afresh, without leaking either the cue or the translation into history.
+        ask = (
+            f"（对方连上了。按这个话题自然打招呼，使用中文：字幕|日语：口语格式：{prepared.line}）"
+        )
+        att = await engine.open_with(None, ask, cue=address.cue)
+        if att is not None:
+            await att.done.wait()
+            if att.error is None and att.clauses and att.fate == "kept":
+                store.use_opening(user, prepared)
+        return
     if prepared is not None:
         if await engine.open_with(prepared.line, cue=address.cue) is not None:
             store.use_opening(user, prepared)
@@ -342,7 +385,12 @@ async def main_async(args: argparse.Namespace) -> None:
     log.info(
         "persona %s, voice %s (%s), %s",
         args.persona,
-        settings.minimax_voice,
+        "local Qwen3-TTS"
+        if settings.local_voice
+        else "custom Japanese"
+        if settings.speech_language == "Japanese"
+        and settings.minimax_voice != cast.manifest()["kurisu"]["voice"]
+        else settings.minimax_voice,
         settings.minimax_emotion or "any emotion",
         f"knowledge {len(persona.knowledge.entries)} entries"
         if persona.knowledge is not None
@@ -374,6 +422,7 @@ async def main_async(args: argparse.Namespace) -> None:
                 frozen=args.memory_frozen,
                 address=persona.address,
                 knowledge=persona.knowledge,
+                style=persona.style,
                 prompts=persona.prompt,
                 reminders=persona.reminder,
                 verbosity=args.verbosity,

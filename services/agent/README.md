@@ -9,6 +9,8 @@ pnpm agent --mock                              # in-process vendors, costs nothi
 op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Password
 ```
 
+Kurisu speaks Japanese with Simplified Chinese captions. Use `--persona kurisu` and set `KURISU_VOICE_ID` or supply a private `models/kurisu/voice-id` file. The Japanese preset is a fallback. See [voice selection, optional Mac synthesis and corpus coverage](../../docs/13-kurisu-japanese.md).
+
 | Flag | Meaning |
 |---|---|
 | `--mock` | Mock ASR / LLM / TTS and an energy VAD. No keys, no network. |

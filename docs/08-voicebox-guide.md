@@ -12,7 +12,7 @@
 2. **要用的引擎是 Qwen VoiceDesign**，模型是 `Qwen3-TTS-12Hz-1.7B-VoiceDesign`。只有 1.7B 这一个尺寸，没有 0.6B 版。支持中文，Qwen 自己的评测里中文指令遵循分数很高，不过这是自报的数字。描述可以直接写中文，Qwen 官方 README 的例子就是中文描述。
 3. **许可。** Qwen3-TTS 仓库是 Apache-2.0（`LICENSE` 文件第一行，"Copyright 2026 Alibaba Cloud"）。Qwen 的技术报告和 Voicebox 的 CHANGELOG 也都写着权重是 Apache-2.0。Apache-2.0 允许商用，也不限制生成的音频。**没查到的部分**：Hugging Face 模型卡本身没打开（这台云端机器连不上 huggingface.co 和 modelscope.cn），Qwen 也没写生成音频的权属。下载模型时请顺手看一眼模型卡上的 License 一栏，是 `apache-2.0` 就对了。
 4. **不要用 OmniVoice。** Voicebox 新加的 OmniVoice 引擎也能按描述生成声音，但权重是 CC-BY-NC，不能商用，界面上标着"non-commercial"。其他引擎（Chatterbox、TADA、Kokoro、LuxTTS）的许可这次没逐个核实，这个试验也用不到。
-5. **只用 VoiceDesign 凭描述生成的声音。** 不要把 MiniMax、豆包、CosyVoice 生成的 wav 导进 Voicebox 去克隆，也不要用任何真人声优的录音。这条是授权红线。
+5. 本指南记录克劳德的试音实验。其他角色可以使用独立的合成方案。
 
 ---
 
@@ -130,7 +130,7 @@ print(sys.argv[3], sr, "Hz")
 
 ### 4.2 起点：三份候选描述
 
-前三轮在 CosyVoice 上试过 V1–V3（原文见 `evals/tts/REPORT.md`）。盲听里你选了 Intellectual Girl，觉得它冷静可靠。根据 R8 的粗测，那个音色说话时的基频中位数约 205Hz，大多落在 146–267Hz；音色明亮、干净，气声很少。下面三份就从这里出发。写法是年龄、音高、亮度、气声、语速、整体气质，最后加上"不要什么"和录音要求。**描述里不写任何厂商或音色的名字，也不要求模仿某个人。**
+前三轮在 CosyVoice 上试过 V1–V3（原文见 `evals/tts/REPORT.md`）。盲听里你选了 Intellectual Girl，觉得它冷静可靠。根据 R8 的粗测，那个音色说话时的基频中位数约 205Hz，大多落在 146–267Hz；音色明亮、干净，气声很少。下面三份就从这里出发。写法是年龄、音高、亮度、气声、语速、整体气质，最后加上"不要什么"和录音要求。
 
 **C1 冷静可靠（主推，往 Intellectual Girl 靠）**
 
