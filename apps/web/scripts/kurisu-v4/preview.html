@@ -68,6 +68,16 @@
 .lab #reactions .fresh:not([aria-pressed=true]){border-color:#eda78a59;background:#f9b28d0b}
 .lab #reactions{padding-top:10px}
 @media(min-width:841px) and (max-height:797px){.lab #reactions button{padding:8px 0}.lab footer{padding:9px 0}.lab .playlist{margin-bottom:9px}.lab aside{padding-block:10px}}
+.lab #mood{margin:4px 0 14px;padding:12px 0 6px;border-top:1px solid #ffffff1d}
+.lab .moodhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.lab .moodhead span{font-size:12px;color:#9d9aac}
+.lab #feelings{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+.lab #feelings label{display:grid;grid-template-columns:3.2em 1fr 2.2em;align-items:center;gap:6px;font-size:13px}
+.lab #feelings input{width:100%;margin:0}.lab #feelings b{font:500 12px ui-monospace,monospace;color:#e6b39e;text-align:right}
+.lab .presets,.lab .moodbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lab .presets button{padding:7px 10px;font-size:13px}
+.lab .moodbar button{flex:1;padding:9px 0}
+.lab #replay,.lab #say{background:#edd1b8;color:#301c20;border-color:#ffecdf;font-weight:600}
 </style><body class="lab">
     <section><canvas width="960" height="960" data-focus='{{portraitFocus}}'></canvas></section>
     <aside><div class="mast"><small>AMADEUS　 /　 KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></div><h1>牧濑红莉栖 <span class="edition">白大褂　04</span></h1>
@@ -75,6 +85,10 @@
     <button id="full">全身立绘</button>
     <button id="half">上半身</button></nav>
     <output>正在加载本地模型…</output>
+    <div id="mood"><div class="moodhead"><small>情绪 · 连续表情</small><span>拖动强度，可以几种叠加；每次出现都不一样</span></div>
+    <div id="feelings"></div>
+    <div class="presets"><button data-mix="shy:.6,cross:.3">被夸好看</button><button data-mix="smug:.65,joy:.3">讲得起劲</button><button data-mix="think:.75">想一想</button><button data-mix="cross:.75,surprise:.25">被叫外号</button><button data-mix="sad:.55,shy:.15">有点失落</button><button data-mix="sleepy:.8">犯困</button></div>
+    <div class="moodbar"><button id="replay" title="同样的情绪从平静重新出现一次，每次的左右、幅度、转头方向都会重新随机">重播</button><button id="say" title="带着当前情绪说一句测试台词：重音处挑眉、点头">说一句</button><button id="mix">随机混合</button><button id="calm">归零</button></div></div>
     <footer id="reactions" ><button class="recall" data-file="reaction-Return.motion3.json" title="先看向一侧，转头，再看回来。">回眸</button>
     <button class="fresh" data-file="reaction-Angry.motion3.json" title="皱眉抬头，忍不住反驳。">生气</button>
     <button class="fresh" data-file="reaction-Tsundere.motion3.json" title="轻哼一声别过脸，再偷偷看回来。">傲娇</button>
@@ -99,7 +113,7 @@
     <button id="torso">上半身</button></footer>
     <footer><button id="pause">暂停动作</button>
     <button id="blink">慢放眨眼</button>
-    <button id="focus">面部特写</button><label>放大 <input type="range" min="1.95" max="14" step=".01" value="1.95"></label>
+    <button id="focus">面部特写</button><label>放大 <input id="zoom" type="range" min="1.95" max="14" step=".01" value="1.95"></label>
     <label><input type="checkbox" id="slow">语音半速</label>
     <audio controls muted></audio></footer><small>C1 测试音频　/　默认静音　/　本机预览</small></aside>
     <script>const files={{portrait}};
@@ -115,7 +129,7 @@ document.querySelector('#portrait').setAttribute('aria-pressed',String(!distant)
 document.querySelector('#full').setAttribute('aria-pressed',String(distant))
 document.querySelector('#portrait').onclick=()=>location.hash="portrait"
 document.querySelector('#full').onclick=()=>location.hash="full"
-const range=document.querySelector('input[type=range]')
+const range=document.querySelector('#zoom')
 const half=document.querySelector('#half')
 half.hidden=!distant
 half.onclick=()=>{ range.value='3.67';range.dispatchEvent(new Event('input')) }

@@ -8,6 +8,7 @@ import { neutralPose } from "../../src/pose";
 import { speechTrack } from "../../src/facial";
 import { LivingIdle, blinkAt, BLINK_DURATION } from "../../src/live2d/kurisu/life";
 import { finish, type Reaction } from "../../src/live2d/kurisu/face";
+import { Emotion, FEELINGS, FEELING_NAMES, type Feeling, type Feelings } from "../../src/live2d/kurisu/emotion";
 const status = document.querySelector("output")!;
 async function start() {
   const canvas = document.querySelector("canvas")!;
@@ -24,7 +25,7 @@ async function start() {
   const pcm = (await new OfflineAudioContext(1, 1, 24000).decodeAudioData(bytes.slice(0))).getChannelData(0);
   audio.src = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
   const controls = document.querySelector<HTMLButtonElement>("#pause")!;
-  const zoom = document.querySelector<HTMLInputElement>("input[type=range]")!;
+  const zoom = document.querySelector<HTMLInputElement>("#zoom")!;
   const focus = JSON.parse(canvas.dataset.focus!);
   if (closeModel && focus)
     focus.height /= 1.075;
@@ -136,6 +137,76 @@ async function start() {
   };
 
   const sampleMouth = speechTrack(pcm, 24000);
+  // Continuous feelings (12-20): sliders set intensities; the face is computed every frame.
+  const emotion = new Emotion();
+  // Headless checks render a frame every few seconds; they settle the layer through this.
+  (window as unknown as { kurisuEmotion: Emotion }).kurisuEmotion = emotion;
+  const sliders = new Map<Feeling, HTMLInputElement>();
+  const box = document.querySelector<HTMLElement>("#feelings")!;
+  const show = () => {
+    for (const input of sliders.values()) input.nextElementSibling!.textContent = input.value;
+  };
+  const setSliders = (mix: Feelings) => {
+    for (const [feeling, input] of sliders) input.value = String(Math.round(100 * (mix[feeling] ?? 0)));
+    show();
+    emotion.setAll(mix);
+    if (paused) controls.click();
+  };
+  for (const feeling of FEELINGS) {
+    const label = document.createElement("label");
+    label.innerHTML = `<span>${FEELING_NAMES[feeling]}</span><input type="range" min="0" max="100" value="0"><b>0</b>`;
+    const input = label.querySelector("input")!;
+    input.dataset.feeling = feeling;
+    input.oninput = () => {
+      show();
+      emotion.set({ [feeling]: Number(input.value) / 100 });
+      if (paused) controls.click();
+    };
+    sliders.set(feeling, input);
+    box.append(label);
+  }
+  for (const button of Array.from(document.querySelectorAll<HTMLButtonElement>(".presets button"))) {
+    button.onclick = () => {
+      const mix: Feelings = {};
+      for (const pair of button.dataset.mix!.split(",")) {
+        const [name, value] = pair.split(":");
+        mix[name as Feeling] = Number(value);
+      }
+      setSliders(mix);
+    };
+  }
+  document.querySelector<HTMLButtonElement>("#replay")!.onclick = () => {
+    emotion.replay();
+    if (paused) controls.click();
+  };
+  document.querySelector<HTMLButtonElement>("#calm")!.onclick = () => setSliders({});
+  document.querySelector<HTMLButtonElement>("#mix")!.onclick = () => {
+    const pick = [...FEELINGS].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 2));
+    setSliders(Object.fromEntries(pick.map((f, i) => [f, i ? 0.15 + 0.3 * Math.random() : 0.45 + 0.45 * Math.random()])));
+  };
+  document.querySelector<HTMLButtonElement>("#say")!.onclick = () => {
+    audio.muted = false;
+    audio.currentTime = 0;
+    void audio.play();
+  };
+  // Her speech level from the test line itself, as the live page will have from her audio.
+  let peak = 1e-4;
+  for (let i = 0; i < pcm.length; i += 240) peak = Math.max(peak, Math.abs(pcm[i]!));
+  const voiceAt = (time: number) => {
+    const from = Math.max(0, Math.floor(time * 24000) - 360), to = Math.min(pcm.length, from + 720);
+    let sum = 0;
+    for (let i = from; i < to; i++) sum += pcm[i]! * pcm[i]!;
+    return Math.min(1, Math.sqrt(sum / Math.max(1, to - from)) / (peak * 0.35));
+  };
+  const paramIds = new Map<string, typeof yaw>();
+  const pid = (name: string) => {
+    let id = paramIds.get(name);
+    if (!id) paramIds.set(name, (id = CubismFramework.getIdManager().getId("Param" + name)));
+    return id;
+  };
+  const model = rig.getModel();
+  const readParam = (name: string) => model.getParameterValueById(pid(name));
+  const writeParam = (name: string, value: number) => model.setParameterValueById(pid(name), value);
   let previous = 0, meterStart = 0, frameCount = 0;
   const meter = document.getElementById("fps");
   let zoomNow = Number(zoom.value);
@@ -160,6 +231,8 @@ async function start() {
     // Pausing or scrubbing here intentionally holds a pose for inspection.
     if (!audio.ended && audio.currentTime > 0)
       sampleMouth(audio.currentTime, pose.vowels);
+    const speaking = !audio.paused && !audio.ended && audio.currentTime > 0;
+    emotion.update(dt, speaking ? voiceAt(audio.currentTime) : 0);
     if (mode.value === "idle") {
       const ownsLids = !!reaction && /-(Angry|Tsundere|Cute|Return)\./.test(reaction.file);
       idle.update(
@@ -222,7 +295,15 @@ async function start() {
       }
     }
     const active = reaction;
-    rig.apply(pose, dt, () => makeup(active, manual, !audio.ended && (!audio.paused || audio.currentTime > 0), idle, dt, mode.value, action?.kind));
+    if (mode.value === "idle" && !action) emotion.pose(pose, dt);
+    rig.apply(pose, dt, () => {
+      writeParam("Cheek", Math.max(readParam("Cheek"), emotion.blush())); // the face paint reads it
+      makeup(active, manual, !audio.ended && (!audio.paused || audio.currentTime > 0), idle, dt, mode.value, action?.kind);
+      if (!active) emotion.apply(readParam, writeParam, speaking);
+    });
+    canvas.dataset.emotion = JSON.stringify(emotion.deltas());
+    canvas.dataset.headPitch = String(pose.headPitch);
+    canvas.dataset.headYaw = String(pose.headYaw);
     if (reacting) {
       canvas.dataset.reaction = active?.file ?? "";
       canvas.dataset.yaw = String(rig.getModel().getParameterValueById(yaw));
