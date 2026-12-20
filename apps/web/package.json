@@ -10,7 +10,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "lint": "bash scripts/download-live2d.sh --check && tsc --noEmit",
     "typecheck": "bash scripts/download-live2d.sh --check && tsc --noEmit",
-    "test": "node --test scripts/facial.test.mjs scripts/outfit.test.mjs scripts/rig-guide.test.cjs scripts/kurisu-v4/v4.test.mjs",
+    "test": "node --test scripts/player.test.mjs scripts/facial.test.mjs scripts/outfit.test.mjs scripts/rig-guide.test.cjs scripts/kurisu-v4/v4.test.mjs",
     "kurisu:v4": "bash scripts/download-live2d.sh --check && tsc -p scripts/tsconfig.pose.json && node scripts/kurisu-v4/build.mjs",
     "check:poses": "tsc -p scripts/tsconfig.pose.json && node scripts/headless.mjs"
   },

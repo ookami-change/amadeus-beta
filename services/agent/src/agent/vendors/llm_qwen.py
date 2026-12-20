@@ -16,7 +16,7 @@ from agent.vendors.types import VendorError, redact
 
 # Room for an explanation when one is asked for (M1-4); the prompt keeps the rest to 1-3
 # sentences, and a reply cut off at the cap would stop mid-word.
-MAX_TOKENS = 200
+MAX_TOKENS = 500  # talkative (12-20) runs to seven or eight sentences; concise stops long before
 
 
 def http_client() -> httpx.AsyncClient:

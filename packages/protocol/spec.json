@@ -1,5 +1,5 @@
 {
-  "version": "0.4.0",
+  "version": "0.5.0",
   "transport": "WebSocket. Text frames carry one JSON message each; binary frames carry audio.",
   "binary": {
     "mic": {
@@ -25,8 +25,13 @@
   "messages": {
     "hello": {
       "from": "client",
-      "doc": "First message on a new socket. user is a stable id for whoever is talking (MEM-0: her memory of them is kept under it); null talks to her without memory.",
-      "fields": { "protocol": "string", "client": "string", "sample_rate": "int", "user": "string?" }
+      "doc": "First message on a new socket. user is a stable id for whoever is talking (MEM-0: her memory of them is kept under it); null talks to her without memory. verbosity is how much she says (concise: one to three sentences, balanced: two or three, talkative: three to five); null leaves it to the server.",
+      "fields": { "protocol": "string", "client": "string", "sample_rate": "int", "user": "string?", "verbosity": "enum:concise|balanced|talkative?" }
+    },
+    "settings": {
+      "from": "client",
+      "doc": "Changes a setting mid-session; her next reply follows it.",
+      "fields": { "verbosity": "enum:concise|balanced|talkative" }
     },
     "ping": {
       "from": "client",
@@ -53,6 +58,11 @@
         "audible_ms": "number",
         "t1_ms": "number"
       }
+    },
+    "stall": {
+      "from": "client",
+      "doc": "The speaker ran out of her audio mid-utterance and waited stall_ms for more (a stutter the listener hears). played_ms is where in the utterance it stopped; client_ms is when audio came again. Diagnostics: the server logs it.",
+      "fields": { "utterance": "int", "played_ms": "number", "stall_ms": "number", "client_ms": "number" }
     },
     "bye": {
       "from": "client",

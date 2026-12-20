@@ -135,6 +135,38 @@ body.talking #leave {
   opacity: 0.7;
 }
 
+/* How much she says (12-20): a small segmented switch, there before and during a talk. */
+#verbosity {
+  gap: 0;
+  font-size: 14px;
+  background: rgb(22 17 15 / 55%);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+#verbosity label {
+  padding: 5px 12px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+#verbosity input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#verbosity label:has(input:checked) {
+  background: #f3eadf;
+  color: #241910;
+  opacity: 1;
+}
+
+#verbosity label:has(input:focus-visible) {
+  outline: 2px solid #f3eadf;
+  outline-offset: -2px;
+}
+
 #enter {
   min-width: 120px;
   min-height: 44px;

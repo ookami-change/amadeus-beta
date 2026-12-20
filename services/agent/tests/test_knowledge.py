@@ -129,10 +129,12 @@ class PickTests(unittest.TestCase):
 class PersonaTests(unittest.TestCase):
     def test_kurisu_system_carries_the_always_part_after_the_persona(self) -> None:
         persona = cast.load("kurisu")
-        self.assertTrue(persona.system.startswith(persona.text.rstrip()))
+        self.assertTrue(persona.system.startswith(persona.text.split("{")[0]))
         self.assertIn("# 关于你自己", persona.system)
-        self.assertEqual(cast.load("kurisu", knowledge=False).system, persona.text)
-        self.assertEqual(cast.load("kelaode").system, cast.load("kelaode").text)
+        without = cast.load("kurisu", knowledge=False).system
+        self.assertNotIn("# 关于你自己", without)
+        self.assertTrue(persona.system.startswith(without.rstrip()))
+        self.assertNotIn("# 关于你自己", cast.load("kelaode").system)
 
     def test_what_she_calls_the_user(self) -> None:
         self.assertEqual(cast.load("kelaode").address, cast.SHOP)

@@ -14,13 +14,15 @@ import typing
 from dataclasses import asdict, dataclass, fields
 from typing import Any, ClassVar, Literal, Union
 
-PROTOCOL_VERSION = "0.4.0"
+PROTOCOL_VERSION = "0.5.0"
 MIC_TAG = 1
 SPEECH_TAG = 2
 MIC_SAMPLE_RATE = 16000
 SPEECH_SAMPLE_RATE = 32000
 
 DirectorState = Literal["idle", "listening", "thinking", "speaking", "interrupted"]
+Verbosity = Literal["concise", "balanced", "talkative"]
+"""How much she says: one to three sentences, two or three, three to five."""
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,26 @@ class Hello(Message):
     client: str
     sample_rate: int
     user: str | None
+    verbosity: Verbosity | None = None
+
+
+@dataclass(frozen=True)
+class Settings(Message):
+    TYPE: ClassVar[str] = "settings"
+    FROM: ClassVar[str] = "client"
+    verbosity: Verbosity
+
+
+@dataclass(frozen=True)
+class Stall(Message):
+    """The speaker ran out of her audio mid-utterance and waited ``stall_ms`` (diagnostics)."""
+
+    TYPE: ClassVar[str] = "stall"
+    FROM: ClassVar[str] = "client"
+    utterance: int
+    played_ms: float
+    stall_ms: float
+    client_ms: float
 
 
 @dataclass(frozen=True)
@@ -219,9 +241,11 @@ MESSAGES: dict[str, type[Message]] = {
     cls.TYPE: cls
     for cls in (
         Hello,
+        Settings,
         Ping,
         Playback,
         ClientTurn,
+        Stall,
         Bye,
         Welcome,
         Pong,

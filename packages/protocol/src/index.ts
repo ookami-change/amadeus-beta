@@ -7,7 +7,7 @@
  */
 import spec from "../spec.json" with { type: "json" };
 
-export const PROTOCOL_VERSION = "0.4.0" as const;
+export const PROTOCOL_VERSION = "0.5.0" as const;
 export const MIC_TAG = 1;
 export const SPEECH_TAG = 2;
 export const MIC_SAMPLE_RATE = 16000;
@@ -26,6 +26,22 @@ export interface Hello {
   client: string;
   sample_rate: number;
   user: string | null;
+  verbosity: Verbosity | null;
+}
+/** How much she says: one to three sentences, two or three, three to five. */
+export type Verbosity = "concise" | "balanced" | "talkative";
+export const VERBOSITIES: readonly Verbosity[] = ["concise", "balanced", "talkative"];
+export interface Settings {
+  type: "settings";
+  verbosity: Verbosity;
+}
+/** The speaker ran out of her audio mid-utterance and waited stall_ms (diagnostics). */
+export interface Stall {
+  type: "stall";
+  utterance: number;
+  played_ms: number;
+  stall_ms: number;
+  client_ms: number;
 }
 export interface Ping {
   type: "ping";
@@ -145,7 +161,7 @@ export interface ErrorMessage {
   retryable: boolean;
 }
 
-export type ClientMessage = Hello | Ping | Playback | ClientTurn | Bye;
+export type ClientMessage = Hello | Settings | Ping | Playback | ClientTurn | Stall | Bye;
 export type ServerMessage =
   | Welcome
   | Pong

@@ -23,10 +23,11 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
+from agent import cast
 from agent.memory.consolidate import QwenJSON, consolidate
 from agent.memory.recall import SHANGHAI, local, remembered, system_prompt
 from agent.memory.store import Store
-from agent.server import DEFAULT_PERSONA, persona_path
+from agent.server import DEFAULT_PERSONA
 from agent.settings import Settings, load_dotenv
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockJSON, MockLLM
@@ -138,7 +139,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     load_dotenv()
     settings = Settings.from_environ()
     scripts = json.loads((EVAL / "scripts.json").read_text(encoding="utf-8"))["scripts"]
-    persona = persona_path(args.persona).read_text(encoding="utf-8")
+    persona = cast.load(args.persona).system
     http = None
     if args.mock:
         memory: Any = MockJSON()

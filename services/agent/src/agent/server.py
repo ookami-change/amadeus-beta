@@ -28,7 +28,7 @@ from websockets.exceptions import ConnectionClosed
 
 from agent import cast
 from agent import protocol as p
-from agent.cast import SHOP, Address
+from agent.cast import DEFAULT_VERBOSITY, SHOP, Address
 from agent.engine import Engine, TurnConfig
 from agent.knowledge import Knowledge
 from agent.memory.consolidate import QwenJSON
@@ -168,9 +168,16 @@ async def session(
     frozen: bool = False,
     address: Address = SHOP,
     knowledge: Knowledge | None = None,
+    prompts: Callable[[p.Verbosity], str] | None = None,
+    reminders: Callable[[p.Verbosity], str | None] | None = None,
+    verbosity: p.Verbosity = DEFAULT_VERBOSITY,
 ) -> None:
     """``frozen``: memory is read and injected, but she does not speak first and nothing is
-    written or consolidated (the latency replay with memory, MEM-0's "不阻塞" check)."""
+    written or consolidated (the latency replay with memory, MEM-0's "不阻塞" check).
+
+    ``prompts`` gives the persona at each length (``Persona.prompt``); without it ``system``
+    is used whatever the client asks. ``verbosity`` is the length when the client does not
+    say; a ``settings`` message changes it for her next reply."""
     try:
         first = await asyncio.wait_for(ws.recv(), timeout=10)
         hello = p.parse(first)
@@ -189,11 +196,18 @@ async def session(
         )
     sink = WsSink(ws, log_file)
     user = valid_user(hello.user) if memory is not None else None
+    length: p.Verbosity = hello.verbosity or verbosity
+    block: str | None = None
     if memory is not None and user is not None:
         if not frozen:
             memory.store.start_session(user, session_id)
         block = remembered(memory.store, user, now=time.time(), session=session_id, address=address)
-        system = system_prompt(system, block)
+
+    def compose(chosen: p.Verbosity) -> str:
+        base = prompts(chosen) if prompts is not None else system
+        return base if block is None else system_prompt(base, block)
+
+    system = compose(length)
     engine = Engine(
         asr=vendors.asr,
         llm=vendors.llm,
@@ -205,12 +219,14 @@ async def session(
         config=config,
         knowledge=knowledge,
     )
+    engine.reminder = reminders(length) if reminders is not None else None
     log.info(
-        "session %s from %s (%s)%s",
+        "session %s from %s (%s)%s, %s",
         session_id,
         ws.remote_address,
         hello.client,
         " with memory" if user is not None else "",
+        length,
     )
     background: list[asyncio.Task[None]] = []
     try:
@@ -234,6 +250,22 @@ async def session(
                 await engine.playback(message)
             elif isinstance(message, p.ClientTurn):
                 sink.log(message)  # M1-5: the client's T1, next to the turn report
+            elif isinstance(message, p.Stall):
+                sink.log(message)  # the stutters the owner heard on 12-19, where and how long
+                log.info(
+                    "session %s stall: utterance %d at %.0f ms, %.0f ms",
+                    session_id,
+                    message.utterance,
+                    message.played_ms,
+                    message.stall_ms,
+                )
+            elif isinstance(message, p.Settings):
+                if message.verbosity != length:
+                    length = message.verbosity
+                    engine.system = compose(length)  # from her next launch on
+                    engine.reminder = reminders(length) if reminders is not None else None
+                    sink.log(message)
+                    log.info("session %s verbosity %s", session_id, length)
     except p.ProtocolError as exc:
         await sink.message(p.Error("protocol", str(exc), False))
     except ConnectionClosed:
@@ -342,6 +374,9 @@ async def main_async(args: argparse.Namespace) -> None:
                 frozen=args.memory_frozen,
                 address=persona.address,
                 knowledge=persona.knowledge,
+                prompts=persona.prompt,
+                reminders=persona.reminder,
+                verbosity=args.verbosity,
             )
         finally:
             active -= 1
@@ -376,6 +411,12 @@ def main() -> None:
         "--memory-frozen",
         action="store_true",
         help="inject memory but never write it and never speak first (latency replays)",
+    )
+    parser.add_argument(
+        "--verbosity",
+        choices=["concise", "balanced", "talkative"],
+        default=os.environ.get("AGENT_VERBOSITY") or DEFAULT_VERBOSITY,
+        help="how much she says when the client does not say (env AGENT_VERBOSITY)",
     )
     parser.add_argument(
         "--no-knowledge",

@@ -20,8 +20,13 @@ import {
   type DirectorState,
   type ServerMessage,
   type TurnReport,
+  type Verbosity,
+  VERBOSITIES,
 } from "@amadeus/protocol";
-import type { PlayerEvent, VoiceIO } from "./audio/voice-io";
+import type { PlayerEvent, StallEvent, VoiceIO } from "./audio/voice-io";
+
+/** Gaps shorter than this are not reported: below what anyone hears as a stutter. */
+const STALL_REPORT_MS = 20;
 
 export interface ConversationHooks {
   state(state: DirectorState): void;
@@ -39,6 +44,8 @@ export interface ConversationHooks {
   rtt(ms: number): void;
   problem(text: string): void;
   closed(reason: string): void;
+  /** Her audio ran out mid-utterance for this long (already reported to the server). */
+  stall?(ms: number): void;
 }
 
 /** Energy detector on the mic frames, only to timestamp the end of the user's speech for T1. */
@@ -76,7 +83,16 @@ export class Conversation {
     private readonly hooks: ConversationHooks,
     /** Who she remembers this as (MEM-0); null talks to her without memory. */
     private readonly user: string | null = null,
+    /** How much she says; null leaves it to the server. */
+    private verbosity: Verbosity | null = null,
   ) {}
+
+  /** Changes how much she says, from her next reply on. */
+  setVerbosity(verbosity: Verbosity): void {
+    if (verbosity === this.verbosity) return;
+    this.verbosity = verbosity;
+    this.send({ type: "settings", verbosity });
+  }
 
   /** Opens the socket and waits for `welcome`. */
   async open(): Promise<void> {
@@ -100,6 +116,7 @@ export class Conversation {
           client: "web",
           sample_rate: MIC_SAMPLE_RATE,
           user: this.user,
+          verbosity: this.verbosity,
         });
       };
       ws.onmessage = (event: MessageEvent) => {
@@ -125,6 +142,7 @@ export class Conversation {
       if (ws.readyState === WebSocket.OPEN) ws.send(encodeMic(frame.pcm));
     };
     this.io.onPlayer = (event) => this.played(event);
+    this.io.onStall = (event) => this.stalled(event);
     this.ping();
     this.pingTimer = window.setInterval(() => this.ping(), 5000);
   }
@@ -137,6 +155,7 @@ export class Conversation {
       this.ws.close(1000, "bye");
     }
     this.io.onMic = () => {};
+    this.io.onStall = () => {};
     this.ws = null;
   }
 
@@ -204,6 +223,18 @@ export class Conversation {
     }
   }
 
+  private stalled(event: StallEvent): void {
+    if (event.stallMs < STALL_REPORT_MS) return;
+    this.hooks.stall?.(event.stallMs);
+    this.send({
+      type: "stall",
+      utterance: event.utterance,
+      played_ms: round(event.playedMs),
+      stall_ms: round(event.stallMs),
+      client_ms: round(event.audibleAt),
+    });
+  }
+
   private played(event: PlayerEvent): void {
     this.send({
       type: "playback",
@@ -247,6 +278,27 @@ function round(value: number): number {
  * This browser's id for her memory (MEM-0): random, made once, kept in local storage.
  * The project is for the owner's own use (2026-12-18): no accounts, this id is the user.
  */
+const VERBOSITY_KEY = "amadeus.verbosity";
+
+/** The length picked last time on this browser; balanced the first time. */
+export function storedVerbosity(): Verbosity {
+  try {
+    const known = window.localStorage.getItem(VERBOSITY_KEY);
+    if (known !== null && (VERBOSITIES as readonly string[]).includes(known)) return known as Verbosity;
+  } catch {
+    // no storage: the default below
+  }
+  return "balanced";
+}
+
+export function storeVerbosity(verbosity: Verbosity): void {
+  try {
+    window.localStorage.setItem(VERBOSITY_KEY, verbosity);
+  } catch {
+    // no storage: it lasts this visit only
+  }
+}
+
 export function browserUser(): string | null {
   const key = "amadeus.user";
   try {

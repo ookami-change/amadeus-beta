@@ -35,11 +35,17 @@
         <div><dt>口型</dt><dd id="mouth">—</dd></div>
         <div><dt>T1</dt><dd id="t1">—</dd></div>
         <div><dt>往返</dt><dd id="rtt">—</dd></div>
+        <div><dt>断音</dt><dd id="stalls">—</dd></div>
       </dl>
       <p id="heard"></p>
     </section>
     <section id="talk">
       <p id="caption" aria-live="polite"></p>
+      <div class="row" id="verbosity" role="radiogroup" aria-label="她说多少">
+        <label><input type="radio" name="verbosity" value="concise" /> 浓缩</label>
+        <label><input type="radio" name="verbosity" value="balanced" /> 折中</label>
+        <label><input type="radio" name="verbosity" value="talkative" /> 夸夸其谈</label>
+      </div>
       <div class="row">
         <button id="enter" type="button">进店</button>
         <button id="leave" type="button">离开</button>

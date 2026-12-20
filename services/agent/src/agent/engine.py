@@ -245,6 +245,8 @@ class Engine:
         self.history: list[dict[str, str]] = list(history or [])
         self.config = config or TurnConfig()
         self.knowledge = knowledge
+        self.reminder: str | None = None
+        """A note for every free reply, after any recalled knowledge (how much to say)."""
         self._clock = clock
         self._audio_ms = 0.0
         self._last_frame = clock()
@@ -477,6 +479,8 @@ class Engine:
             picked = self.knowledge.pick(att.user, self._previous_user())
             att.context = context(picked)
             att.recalled = tuple(entry.title for entry in picked)
+        if self.reminder is not None and fixed is None:
+            att.context = f"{att.context}\n\n{self.reminder}" if att.context else self.reminder
         turn.attempts.append(att)
         turn.active = att
         att.task = self._spawn(self._drive(turn, att))

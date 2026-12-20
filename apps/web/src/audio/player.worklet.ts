@@ -8,6 +8,9 @@
  *
  * In:  {kind: "push", utterance, pcm: Float32Array} | {kind: "end" | "pause" | "resume" | "stop", utterance}
  * Out: {kind: "started" | "stopped" | "finished", utterance, playedMs, time}
+ *      {kind: "stall", utterance, playedMs, stallMs, time} when a started utterance ran
+ *        out of audio and then got more: the gap the listener heard, time being when
+ *        sound came back (the stutters of 12-19; nothing here buffers ahead)
  *      {kind: "level", rms} about every 20 ms while playing
  */
 import { scope, type Processor } from "./worklet-scope";
@@ -27,6 +30,10 @@ interface Utterance {
   ended: boolean;
   paused: boolean;
   started: boolean;
+  /** Context time it ran out of audio mid-utterance; null while it has some. */
+  starvedAt: number | null;
+  /** total then: carrying on only because `end` came (no new audio) is not a stall. */
+  starvedTotal: number;
 }
 
 type Command =
@@ -57,7 +64,7 @@ class PlayerProcessor extends g.AudioWorkletProcessor implements Processor {
         this.dropped.add(cmd.utterance);
         return;
       }
-      utt = { id: cmd.utterance, chunks: [], base: 0, total: 0, pos: 0, ended: false, paused: false, started: false };
+      utt = { id: cmd.utterance, chunks: [], base: 0, total: 0, pos: 0, ended: false, paused: false, started: false, starvedAt: null, starvedTotal: 0 };
       this.queue.push(utt);
     }
     switch (cmd.kind) {
@@ -116,7 +123,14 @@ class PlayerProcessor extends g.AudioWorkletProcessor implements Processor {
       if (!utt || utt.paused) break;
       // Linear interpolation needs the sample after pos, except at the very end.
       const need = Math.floor(utt.pos) + 1;
-      if (need >= utt.total && !utt.ended) break; // underrun: wait for more audio
+      if (need >= utt.total && !utt.ended) {
+        // Underrun: wait for more audio. Mid-utterance this is a gap she can be heard making.
+        if (utt.started && utt.starvedAt === null) {
+          utt.starvedAt = g.currentTime + i / g.sampleRate;
+          utt.starvedTotal = utt.total;
+        }
+        break;
+      }
       if (utt.pos >= utt.total) {
         if (utt.ended) {
           this.queue.shift();
@@ -129,6 +143,13 @@ class PlayerProcessor extends g.AudioWorkletProcessor implements Processor {
         utt.started = true;
         this.post("started", utt);
       }
+      if (utt.starvedAt !== null && utt.total > utt.starvedTotal) {
+        const back = g.currentTime + i / g.sampleRate;
+        const playedMs = utt.pos / (SOURCE_RATE / 1000);
+        const stallMs = (back - utt.starvedAt) * 1000;
+        this.port.postMessage({ kind: "stall", utterance: utt.id, playedMs, stallMs, time: back });
+      }
+      utt.starvedAt = null;
       const at = Math.floor(utt.pos);
       const frac = utt.pos - at;
       const a = this.sample(utt, at);

@@ -17,6 +17,15 @@ export interface PlayerEvent {
   audibleAt: number;
 }
 
+/** Her audio ran out mid-utterance and came back stallMs later (a heard stutter). */
+export interface StallEvent {
+  utterance: number;
+  playedMs: number;
+  stallMs: number;
+  /** performance.now() when sound came back at the speaker. */
+  audibleAt: number;
+}
+
 export interface MicFrame {
   pcm: Int16Array;
   rms: number;
@@ -28,6 +37,7 @@ export class VoiceIO {
   readonly analyser: AnalyserNode;
   onMic: (frame: MicFrame) => void = () => {};
   onPlayer: (event: PlayerEvent) => void = () => {};
+  onStall: (event: StallEvent) => void = () => {};
   private player: AudioWorkletNode | null = null;
   private micNode: AudioWorkletNode | null = null;
   private stream: MediaStream | null = null;
@@ -90,9 +100,25 @@ export class VoiceIO {
     this.player = null;
   }
 
-  private fromPlayer(data: { kind: string; utterance?: number; playedMs?: number; time?: number; rms?: number }): void {
+  private fromPlayer(data: {
+    kind: string;
+    utterance?: number;
+    playedMs?: number;
+    stallMs?: number;
+    time?: number;
+    rms?: number;
+  }): void {
     if (data.kind === "level") {
       if ((data.rms ?? 0) > 1e-4) this.lastLevelAt = performance.now();
+      return;
+    }
+    if (data.kind === "stall") {
+      this.onStall({
+        utterance: data.utterance ?? 0,
+        playedMs: data.playedMs ?? 0,
+        stallMs: data.stallMs ?? 0,
+        audibleAt: this.toPerformance(data.time ?? this.context.currentTime),
+      });
       return;
     }
     if (data.kind !== "started" && data.kind !== "stopped" && data.kind !== "finished") return;

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import unittest
 
+from agent import cast
 from agent.persona import TagRation, display, sentences, speakable, violations
 from agent.server import PERSONAS, persona_settings
 from agent.settings import Settings
@@ -75,7 +76,8 @@ class Checks(unittest.TestCase):
         paths = sorted(PERSONAS.glob("*.md"))
         self.assertGreaterEqual(len(paths), 2)
         for path in paths:
-            text = path.read_text(encoding="utf-8")
+            text = cast.load(path.stem).system
+            self.assertNotIn("{", text)  # every length slot filled
             self.assertNotIn("称他为", text)  # the user's gender is unknown (product, 2026-12-17)
             self.assertIn("最多三句", text)
             self.assertIn("也不去猜", text)  # no guessing the user's gender

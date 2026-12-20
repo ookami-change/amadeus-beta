@@ -6,8 +6,8 @@ import { Gaze } from "./gaze";
 import { Idle } from "./idle";
 import { LipSync, elementSource, type VisemeKey } from "./lipsync";
 import { VoiceIO } from "./audio/voice-io";
-import { Conversation, browserUser } from "./conversation";
-import type { DirectorState } from "@amadeus/protocol";
+import { Conversation, browserUser, storeVerbosity, storedVerbosity } from "./conversation";
+import { VERBOSITIES, type DirectorState, type Verbosity } from "@amadeus/protocol";
 import { neutralPose } from "./pose";
 import { PerfMonitor } from "./perf";
 import { Bench } from "./bench";
@@ -55,6 +55,8 @@ const captionNode = document.querySelector<HTMLElement>("#caption");
 const heardNode = document.querySelector<HTMLElement>("#heard");
 const t1Node = document.querySelector<HTMLElement>("#t1");
 const rttNode = document.querySelector<HTMLElement>("#rtt");
+const stallsNode = document.querySelector<HTMLElement>("#stalls");
+const verbosityInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="verbosity"]'));
 
 if (
   !canvas ||
@@ -147,6 +149,19 @@ function showState(): void {
   status.textContent = STATE_TEXT[state];
 }
 
+// How much she says: kept on this browser, sent in hello, changed live while talking.
+let verbosity: Verbosity = storedVerbosity();
+for (const input of verbosityInputs) {
+  input.checked = input.value === verbosity;
+  input.addEventListener("change", () => {
+    if (!input.checked || !(VERBOSITIES as readonly string[]).includes(input.value)) return;
+    verbosity = input.value as Verbosity;
+    storeVerbosity(verbosity);
+    talk?.setVerbosity(verbosity);
+  });
+}
+let stallCount = 0;
+
 enterButton.addEventListener("click", () => void enter());
 leaveButton.addEventListener("click", () => leave("你离开了。"));
 
@@ -208,7 +223,11 @@ async function enter(): Promise<void> {
         status.textContent = text;
       },
       closed: (reason) => leave(reason),
-    }, params.has("nomemory") ? null : browserUser());
+      stall: (ms) => {
+        stallCount += 1;
+        if (stallsNode) stallsNode.textContent = `${stallCount} 次 · 上次 ${Math.round(ms)} ms`;
+      },
+    }, params.has("nomemory") ? null : browserUser(), verbosity);
     await talk.open();
     gaze.converse(true);
     document.body.classList.add("talking");

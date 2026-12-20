@@ -63,7 +63,7 @@ MIC_TAG = 1
 SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
-PROTOCOL = "0.4.0"
+PROTOCOL = "0.5.0"
 STALL_MIN_MS = 20.0
 """Shorter pauses in her audio are frame jitter; at least this long is recorded."""
 STALL_AUDIBLE_MS = 100.0
@@ -205,7 +205,14 @@ async def replay(
     player = Player()
     state: dict[str, Any] = {"value": "", "reports": 0, "last": 0.0}
     async with connect(url, max_size=1 << 22) as ws:
-        hello = {"type": "hello", "protocol": PROTOCOL, "client": "replay", "sample_rate": 16000, "user": USER}
+        hello = {
+            "type": "hello",
+            "protocol": PROTOCOL,
+            "client": "replay",
+            "sample_rate": 16000,
+            "user": USER,
+            "verbosity": None,  # the server's default (concise), what the baselines ran at
+        }
         await ws.send(json.dumps(hello))
         welcome = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))
         if welcome.get("type") != "welcome":
