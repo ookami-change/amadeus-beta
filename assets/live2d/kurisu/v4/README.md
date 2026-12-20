@@ -46,7 +46,7 @@ pnpm --filter @amadeus/web kurisu:v4
 
 每套模型有 88 个参数、40 个变形器。运行时需保留 model 目录里的纹理和依赖文件。调校后的物理存放在 avatar.physics3.json。原生 Idle 组为 27 秒的待机循环。Blink 组是单次双眼眨眼。胸像和归档全身模型共用十个动作名，分别为 ReactReturn、ReactAngry、ReactTsundere、ReactCute、ReactListen、ReactQuestion、ReactCorrect、ReactReflect、ReactDeflect、ReactStay。胸像另有 ReactStartle、ReactDry、ReactDeny、ReactProud、ReactSigh、ReactLaugh 以及重做的 Nod 和 Shake。第三方播放器要自行选择动作，关闭其自身的鼠标跟随，并避免在手动闭眼期间覆盖眼睛开合参数。
 
-本地构建的 Kurisu-Portrait.html 实时生成待机变化，绘制眼部反光和脸红，协调语音与表情，并根据头肩运动调整领带和发梢。其他播放器只加载模型时，这些效果会有所不同。重新从编辑工程导出模型前，请单独保留调好的运行时物理和动作文件，它们是在自动绑定之后制作的。
+本地构建的 Kurisu-Portrait.html 实时生成待机变化，绘制眼部反光和脸红，协调语音与表情，并根据头肩运动调整领带和发梢。压眉时，播放器沿各自眼角的连线校正上眼睑，把同一处调整应用到睫毛、眼褶和眼白遮罩。闭眼和笑眼时会平滑退出。其他播放器只加载模型时，这些效果会有所不同。重新从编辑工程导出模型前，请单独保留调好的运行时物理和动作文件，它们是在自动绑定之后制作的。
 
 ## 源码与复现
 

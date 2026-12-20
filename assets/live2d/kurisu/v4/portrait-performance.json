@@ -13,13 +13,13 @@
       1200
     ],
     "warmupMs": 1200,
-    "readyMs": 589,
+    "readyMs": 564,
     "measured": {
-      "frames": 3449,
+      "frames": 3448,
       "fps": 60,
       "p95Ms": 16.8,
       "maxMs": 16.8,
-      "cpuP95Ms": 1.7,
+      "cpuP95Ms": 2.3,
       "longerThan25ms": 0
     },
     "clips": [
@@ -28,9 +28,9 @@
         "file": "reaction-Return.motion3.json",
         "frames": 375,
         "fps": 60,
-        "p95Ms": 16.7,
+        "p95Ms": 16.8,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.6,
+        "cpuP95Ms": 2.4,
         "videoStartFrame": 57
       },
       {
@@ -40,7 +40,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.6,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 1987
       },
       {
@@ -48,9 +48,9 @@
         "file": "reaction-Tsundere.motion3.json",
         "frames": 238,
         "fps": 60,
-        "p95Ms": 16.7,
+        "p95Ms": 16.8,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.5,
         "videoStartFrame": 2584
       },
       {
@@ -60,7 +60,7 @@
         "fps": 60,
         "p95Ms": 16.8,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.7,
         "videoStartFrame": 3076
       },
       {
@@ -68,9 +68,9 @@
         "file": "reaction-Listen.motion3.json",
         "frames": 154,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.7,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 447
       },
       {
@@ -80,17 +80,17 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.4,
         "videoStartFrame": 951
       },
       {
         "name": "纠正",
         "file": "reaction-Correct.motion3.json",
-        "frames": 145,
+        "frames": 144,
         "fps": 60,
-        "p95Ms": 16.7,
+        "p95Ms": 16.8,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.7,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 1128
       },
       {
@@ -100,7 +100,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.3,
+        "cpuP95Ms": 2.3,
         "videoStartFrame": 729
       },
       {
@@ -108,9 +108,9 @@
         "file": "reaction-Deflect.motion3.json",
         "frames": 226,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.4,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 2836
       },
       {
@@ -120,7 +120,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.4,
+        "cpuP95Ms": 2.3,
         "videoStartFrame": 3529
       },
       {
@@ -128,9 +128,9 @@
         "file": "reaction-Startle.motion3.json",
         "frames": 142,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.5,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 1609
       },
       {
@@ -140,7 +140,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.2,
         "videoStartFrame": 1287
       },
       {
@@ -150,7 +150,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.6,
+        "cpuP95Ms": 2.2,
         "videoStartFrame": 1765
       },
       {
@@ -160,7 +160,7 @@
         "fps": 60,
         "p95Ms": 16.8,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.3,
         "videoStartFrame": 2392
       },
       {
@@ -170,7 +170,7 @@
         "fps": 60,
         "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.7,
+        "cpuP95Ms": 2.3,
         "videoStartFrame": 2185
       },
       {
@@ -178,9 +178,9 @@
         "file": "reaction-Laugh.motion3.json",
         "frames": 217,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.8,
+        "cpuP95Ms": 2.4,
         "videoStartFrame": 3298
       },
       {
@@ -188,9 +188,9 @@
         "file": "avatar.nod.motion3.json",
         "frames": 100,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.4,
+        "cpuP95Ms": 2.1,
         "videoStartFrame": 615
       },
       {
@@ -198,13 +198,13 @@
         "file": "avatar.shake.motion3.json",
         "frames": 115,
         "fps": 60,
-        "p95Ms": 16.8,
+        "p95Ms": 16.7,
         "maxMs": 16.8,
-        "cpuP95Ms": 1.5,
+        "cpuP95Ms": 2.3,
         "videoStartFrame": 1479
       }
     ],
-    "voiceOverAngryPeak": 0.7719373106956482,
+    "voiceOverAngryPeak": 0.7693068981170654,
     "glError": 0,
     "pageErrors": []
   },
@@ -386,7 +386,7 @@
         "fps": 60,
         "p95": 16.8,
         "model": "kurisu-v4",
-        "audioPeak": 0.9823296070098877,
+        "audioPeak": 0.9816065430641174,
         "gl": 2,
         "glError": 0
       },
@@ -396,9 +396,9 @@
           844
         ],
         "fps": 60,
-        "p95": 16.8,
+        "p95": 16.7,
         "model": "kurisu-v4",
-        "audioPeak": 0.9790140986442566,
+        "audioPeak": 0.9810537695884705,
         "gl": 2,
         "glError": 0
       },
@@ -408,9 +408,9 @@
           820
         ],
         "fps": 60,
-        "p95": 16.8,
+        "p95": 16.7,
         "model": "kurisu-v4",
-        "audioPeak": 0.979851484298706,
+        "audioPeak": 0.9804021120071411,
         "gl": 1,
         "glError": 0
       }
@@ -427,6 +427,18 @@
     "fps": 60,
     "frames": 3804,
     "seconds": 63.4,
-    "sha256": "8977ba69846b10180fa26e93771373fa405b397bba8887d7b2b064c029234bed"
+    "sha256": "523e4476f589f7fa4a6ee3de46b8f178ff4386629255a46c178aee3718cee6f7"
+  },
+  "upperLid": {
+    "baseline": "94eff5b",
+    "hz": 60,
+    "seed": 16573,
+    "frames": 3786,
+    "minOpen": 0.68,
+    "openSamples": 6042,
+    "dippedBefore": 1833,
+    "dippedAfter": 0,
+    "maxClosed": 0.21,
+    "closedUnchanged": 1022
   }
 }

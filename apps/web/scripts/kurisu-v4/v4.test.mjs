@@ -23,7 +23,7 @@ const life = await vite.ssrLoadModule("/src/live2d/kurisu/life.ts");
 const { avatarProfile } = await vite.ssrLoadModule("/src/live2d/profile.ts");
 const { Gaze } = await vite.ssrLoadModule("/src/gaze.ts");
 const { neutralPose } = await vite.ssrLoadModule("/src/pose.ts");
-const { ConversationPose } = await vite.ssrLoadModule("/src/live2d/kurisu/portrait.ts");
+const { ConversationPose, upperLid } = await vite.ssrLoadModule("/src/live2d/kurisu/portrait.ts");
 await vite.close();
 
 test("the conversation selects V4 for Kurisu and preserves the sample benchmark", () => {
@@ -72,6 +72,39 @@ test("Kurisu retains her own idle, looks up to think and returns for the speech 
   assert.ok(Math.abs(cue.eyeY) < .05 && cue.breath > .8);
   gaze.converse(false);
   assert.equal(gaze.directing, false);
+});
+
+test("upper lids follow the eye's tilt, keep the mask aligned and leave smiles and blinks alone", () => {
+  for (const side of ["L", "R"]) {
+    const [a, mid, b] = side === "L" ? [250, 232, 214] : [174, 156, 138];
+    const make = (dip, angle, open = 1, smile = 0) => {
+      const lash = new Float32Array(side === "L" ? 402 : 400);
+      const white = new Float32Array([0, 36 / 368, 0, 24 / 368]);
+      for (const [i, x] of [[a, -9.5], [mid, 0], [b, 9.5]]) lash.set([x / 368, 36 / 368], i);
+      const adjust = upperLid(lash, white, side);
+      const c = Math.cos(angle), s = Math.sin(angle);
+      const point = (x, y) => [(x * c - y * s) / 368, (36 + x * s + y * c) / 368];
+      lash.set(point(-9.5, 0), a);
+      lash.set(point(0, -dip), mid);
+      lash.set(point(9.5, 0), b);
+      white.set(point(0, -dip));
+      const before = [lash.slice(), white.slice()];
+      adjust(open, smile);
+      const rise = (i, j) => ((lash[i + 1] - lash[j + 1]) * c - (lash[i] - lash[j]) * s) * 368;
+      return { lash, white, before, arch: rise(mid, a), tiltChange: rise(a, b) };
+    };
+    for (const angle of [-.32, 0, .32]) {
+      const p = make(1.7, angle);
+      assert.ok(p.arch > .4 && p.arch < .9);
+      assert.ok(Math.abs(p.tiltChange) < .001);
+      assert.deepEqual(p.lash.slice(mid, mid + 2), p.white.slice(0, 2));
+      assert.deepEqual(p.white.slice(2), p.before[1].slice(2));
+    }
+    for (const p of [make(1.7, 0, 0), make(1.7, 0, 1, 1), make(-1.2, .24)]) {
+      assert.deepEqual([p.lash, p.white], p.before);
+    }
+    assert.ok(make(1.7, 0, .45).arch < 0);
+  }
 });
 
 test("a speech cue respects closed eyes, an interruption cancels the intake", () => {

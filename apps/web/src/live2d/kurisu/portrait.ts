@@ -73,6 +73,47 @@ export class ConversationPose {
   }
 }
 
+// Cubism couples the upper lashes to brow movement. Measure the dip in the
+// eye's own frame, so a raised eyebrow or a tilted head keeps its direction.
+// Anchors run left to right along the underside of the upper lash, above the
+// iris. This rig has a different vertex order for each eye.
+export function upperLid(lash: Float32Array, white: Float32Array, side: "L" | "R") {
+  const [a, mid, b] = (side === "L" ? [125, 116, 107] : [87, 78, 69]).map(i => 2 * i);
+  const cx = lash[mid], radius = (lash[b] - lash[a]) / 2;
+  if (!(radius > 0)) throw Error("胸像上眼睑网格和标记点不匹配 " + side);
+  const band = [lash, white].map(vertices => {
+    const weight = new Float32Array(vertices.length / 2);
+    for (let j = 0; j < weight.length; ++j) {
+      const u = Math.abs(vertices[2 * j] - cx) / radius;
+      // Match the slope of the central parabola, easing to a flat tail.
+      const bend = u <= 1 ? u * u : 1.6 - Math.max(0, 1.6 - u) ** 2 / .6;
+      const y = 261 - vertices[2 * j + 1] * 368;
+      // Share the correction with the outer thirds instead of enlarging the
+      // whole eye. Use the same field for the fold and the clipping mask.
+      weight[j] = (.73 - bend) * (1 - fill(y, 227, 235));
+    }
+    return { vertices, weight };
+  });
+  return (open: number, smile: number) => {
+    const strength = fill(open, .21, .68) * (1 - fill(smile, .08, .4));
+    if (!strength) return;
+    const dx = lash[b] - lash[a], dy = lash[b + 1] - lash[a + 1];
+    const span = Math.hypot(dx, dy);
+    if (span < 1e-6) return;
+    const nx = -dy / span, ny = dx / span;
+    const rise = (lash[mid] - lash[a]) * nx + (lash[mid + 1] - lash[a + 1]) * ny;
+    // A shallow arch. Leave already curved lids, smiles and blinks intact.
+    const amount = strength * clamp(.035 * span - rise, 0, 3.4 / 368);
+    if (!amount) return;
+    for (const { vertices, weight } of band) {
+      for (let j = 0; j < weight.length; ++j) {
+        vertices[2 * j] += nx * amount * weight[j];
+        vertices[2 * j + 1] += ny * amount * weight[j];
+      }
+    }
+  };
+}
+
 // The original portrait artboard uses 368 units per model unit. Cache the
 // influence of the clavicle, tie and hair ends on the neutral mesh only.
 // Keep Cubism's animated vertices intact for the next physics step.
@@ -113,10 +154,12 @@ export function portraitDrape(rig: Live2DAvatar) {
   // Both lips follow the mouth. Both lash lines follow the sclera mask.
   const mesh = (name: string) => layers[drawables.ids.indexOf("ArtMesh" + name)].vertices;
   const lips = [mesh("Mouth"), mesh("Mouth_lip_0"), mesh("Mouth_lip_1")];
-  const eyes = ["L", "R"].map(side => ({
+  const eyes = (["L", "R"] as const).map(side => ({
     parts: [mesh("Eyewhite" + side), mesh("Eyelash" + side)],
     open: parameter("Eye" + side + "Open"),
     lift: parameter("Eye" + side + "Bounce"),
+    smile: parameter("Eye" + side + "Smile"),
+    lid: upperLid(mesh("Eyelash" + side), mesh("Eyewhite" + side), side),
   }));
   const jaw = parameter("JawOpen"), mouth = parameter("MouthOpenY"), rollZ = parameter("AngleZ");
   function expand(parts: Float32Array[], amount: number) {
@@ -156,6 +199,9 @@ export function portraitDrape(rig: Live2DAvatar) {
       }
     }
     expand(lips, .245 * jaw() * fill(mouth(), .6, .98));
-    for (const eye of eyes) expand(eye.parts, .21 * eye.lift() * fill(eye.open(), 1.38, 1.86));
+    for (const eye of eyes) {
+      expand(eye.parts, .21 * eye.lift() * fill(eye.open(), 1.38, 1.86));
+      eye.lid(eye.open(), eye.smile());
+    }
   };
 }
