@@ -56,6 +56,14 @@ export class Gaze {
     else this.cueLeft = 0;
   }
 
+  get state(): Attention {
+    return this.talking ? this.attention : "idle";
+  }
+
+  get preparing(): boolean {
+    return this.talking && this.cueLeft > 0;
+  }
+
   /** Rigs with their own eye motion only need the director's explicit cues. */
   get directing(): boolean {
     return this.talking && (this.cueLeft > 0 || this.attention === "thinking" || this.attention === "interrupted");
@@ -64,6 +72,7 @@ export class Gaze {
   setAttention(attention: Attention): void {
     if (attention === "thinking" && this.attention !== "thinking") this.thinkSide = Math.random() < 0.5 ? -1 : 1;
     if (attention === "interrupted" || attention === "listening") this.glanceLeft = 0;
+    if (attention === "interrupted") this.cueLeft = 0;
     this.attention = attention;
   }
 
@@ -101,7 +110,7 @@ export class Gaze {
       const k = Math.sin((1 - this.cueLeft / 0.45) * Math.PI);
       pose.breath = Math.max(pose.breath, k);
       pose.headPitch += 3 * k;
-      pose.eyeOpen = Math.max(pose.eyeOpen, 1);
+      if (!cuesOnly) pose.eyeOpen = Math.max(pose.eyeOpen, 1);
       this.cueLeft -= delta;
     }
   }

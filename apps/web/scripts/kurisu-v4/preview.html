@@ -1,140 +1,112 @@
-<!doctype html><html lang="zh"><meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:">
-    <title>Amadeus · 牧濑红莉栖 · 04</title>
-    <style>body{margin:0;background:#f1eee7;color:#392f2a;font:15px system-ui;text-align:center}
-    canvas{display:block;max-width:100%;height:auto;width:min(100vw,73vh);margin:auto}
-    footer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:6px}
-    [hidden]{display:none}select{border:1px solid #bfae9f;border-radius:12px;padding:7px;background:#fffaf3;color:inherit;font:inherit}
-    button{border:0;background:#45352d;color:white;padding:10px 18px;border-radius:18px}
-    button{cursor:pointer}button:disabled{cursor:default;opacity:.45}button[aria-pressed=true]{opacity:1;background:#a34416}
-    input{accent-color:#934227;vertical-align:middle}output{display:block;margin:.7rem}
-    .lab{color:#d8e8ee;background:#101723;display:flex;align-items:center;justify-content:center;min-height:100svh;gap:3vw}
-    .lab section{overflow:hidden;width:min(60vw,94vh);border-radius:16px;
-      background:radial-gradient(ellipse at 50% 55%,#72969f,#2e485d 58%,#182534 94%)}
-    .lab canvas{width:100%;margin-bottom:-2%}
-    .lab aside{box-sizing:border-box;width:min(35vw,400px);text-align:left;padding:20px 10px}
-    .lab footer{padding:16px 0;justify-content:start;border-top:1px solid #304051}
-    .lab h1{font-size:24px;font-weight:600;margin:12px 0}
-    .lab small{color:#80ddd7;font:12px ui-monospace,monospace;letter-spacing:.16em}
-    .lab button,.lab select{font:14px system-ui;border:1px solid #3a495e;color:#e1edf4;background:#1d2a3a;
-      border-radius:9px;padding:10px 13px;cursor:pointer}
-    .lab button:hover:enabled{border-color:#83e8e4}.lab button[aria-pressed=true]{background:#8ce0d7;color:#101723}
-    .lab output{margin:0 0 20px;color:#a2b5c4;font-size:13px;line-height:1.7}
-    .lab #reactions{display:grid;grid-template-columns:repeat(3,1fr)}
-    .lab #reactions button{font-size:16px;font-weight:500;padding:14px 0}
-    .lab label{font-size:13px;color:#bdd2de}.lab input{accent-color:#7bdacf}.lab audio{width:100%;height:42px}
-    @media(max-width:840px){.lab{display:block}.lab section,.lab aside{margin:auto;width:min(100%,520px)}
-      .lab aside{padding:16px}.lab footer{padding:10px 0}.lab h1{font-size:20px;margin:6px 0}.lab output{margin-bottom:8px}}
-
-.lab{background:linear-gradient(110deg,#0d1019,#211d28 72%,#181823);color:#f6f0ed}
-.lab section{position:relative;background-color:#2e2b3d;background-image:radial-gradient(ellipse at 44% 42%,#f3d7ba4d,#69556522 48%,#161a2cba 88%),linear-gradient(105deg,#51414b,#34384c);box-shadow:0 0 0 1px #ffffff15}
-.lab section:before{content:"";position:absolute;inset:0;background-size:36px 36px;background-image:linear-gradient(#efedfc08 1px,transparent 1px),linear-gradient(90deg,#efedfc08 1px,transparent 1px);pointer-events:none}
-.lab canvas{position:relative}
-.lab.wide canvas{margin:0 auto}
-.lab aside{padding:18px 12px}
-.lab h1{font-size:30px;letter-spacing:.08em;color:#fff6f0}
-.lab nav{display:flex;gap:8px;margin:16px 0}
-.lab button,.lab select{color:#f6eff3;background:#ffffff09;border-color:#ffffff28}
-.lab button:hover:enabled{border-color:#efbba3}.lab button[aria-pressed=true]{background:#eac0ac;color:#312028}
-.lab footer{border-color:#ffffff1d}
-.lab output,.lab label{color:#bab8c8}
-.lab input{accent-color:#eab19b}.lab small{color:#e6b39e}
-.lab #playall{display:block;box-sizing:border-box;width:100%;margin:0 0 18px;color:#ffd7c2;background:#f0c29d0c;border-color:#e8b29470}
-.lab #playall:disabled{opacity:.6}
-@media(max-width:840px){.lab aside{padding:12px 18px}.lab h1{font-size:23px}.lab section{max-height:60svh;max-width:60svh}.lab nav{margin:8px 0}.lab #reactions button{padding:10px 0}}
-.lab .mast{display:flex;justify-content:space-between;align-items:center;gap:8px}.lab #fps{font:500 12px ui-monospace,monospace;font-variant-numeric:tabular-nums;color:#b5decf;white-space:nowrap}
-.lab .edition{font-size:12px;font-weight:500;letter-spacing:.11em;vertical-align:middle;color:#e7bea8;margin-left:8px}
-.lab #reactions{gap:8px;padding:14px 0 10px}.lab #reactions button{padding:11px 0;transition:background .15s,border-color .15s,color .15s}
-.lab #reactions button.fresh:not([aria-pressed=true]){background:#683c3540;border-color:#dc987877;color:#ffd6bd}
-.lab #reactions button.fresh:hover:enabled{border-color:#ffc09b}
-.lab #reactions button[aria-pressed=true]{opacity:1}
-.lab .playlist{display:flex;gap:8px;margin:0 0 16px}
-.lab #playall{margin:0;width:calc((100% - 16px)/3);background:#ffffff05;border-color:#ffffff32;color:#e6dfe5}
-.lab #playnew{flex:1;background:#edd1b8;color:#301c20;border-color:#ffecdf;font-weight:600}
-.lab #playnew:hover:enabled{background:#ffe0c7}
-.lab output{margin-bottom:10px}
-.lab aside{max-width:430px;width:min(37vw,430px);padding-top:16px;padding-bottom:16px}
-.lab nav{margin:12px 0}.lab h1{margin:9px 0}
-.lab footer{padding:12px 0}
-@media(min-width:841px) and (max-height:760px){.lab #reactions button{padding:8px 0}.lab h1{font-size:26px}.lab nav{margin:7px 0}.lab .playlist{margin-bottom:10px}.lab footer{padding:8px 0}.lab aside{padding:10px}.lab button,.lab select{padding:8px 10px}}
-@media(max-width:840px){.lab aside{width:min(100%,520px);max-width:520px}.lab #reactions button{padding:9px 0}.lab .mast small{font-size:10px}.lab section{max-height:none;max-width:min(100%,55svh)}.lab .playlist{margin-bottom:10px}}
-.lab #reactions .recall{grid-column:1/-1;color:#332323;background:#efd0bb;border-color:#f8dfcb;display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:.22em;font-weight:600}
-.lab #reactions .recall::before{content:"▷";font-size:.9em;letter-spacing:0}
-.lab #reactions .recall::after{content:"6 s";font:500 11px ui-monospace,monospace;letter-spacing:0;opacity:.65}
-.lab #reactions .recall:hover:enabled{background:#ffe2c9}
-.lab #playnew{background:#f3c7a00a;color:#f5dbc8;border-color:#e9bc9955;font-weight:500}
-.lab #playnew:hover:enabled{background:#e5bca128}
-.lab #reactions .fresh:not([aria-pressed=true]){border-color:#eda78a59;background:#f9b28d0b}
-.lab #reactions{padding-top:10px}
-@media(min-width:841px) and (max-height:797px){.lab #reactions button{padding:8px 0}.lab footer{padding:9px 0}.lab .playlist{margin-bottom:9px}.lab aside{padding-block:10px}}
-</style><body class="lab">
-    <section><canvas width="960" height="960" data-focus='{{portraitFocus}}'></canvas></section>
-    <aside><div class="mast"><small>AMADEUS　 /　 KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></div><h1>牧濑红莉栖 <span class="edition">白大褂　04</span></h1>
-<nav><button id="portrait">高清胸像</button>
-    <button id="full">全身立绘</button>
-    <button id="half">上半身</button></nav>
-    <output>正在加载本地模型…</output>
-    <footer id="reactions" ><button class="recall" data-file="reaction-Return.motion3.json" title="先看向一侧，转头，再看回来。">回眸</button>
-    <button class="fresh" data-file="reaction-Angry.motion3.json" title="皱眉抬头，忍不住反驳。">生气</button>
-    <button class="fresh" data-file="reaction-Tsundere.motion3.json" title="轻哼一声别过脸，再偷偷看回来。">傲娇</button>
-    <button class="fresh" data-file="reaction-Cute.motion3.json" title="歪头眨一只眼，笑意慢慢收住。">可爱</button>
-    <button data-file="reaction-Listen.motion3.json">倾听</button>
-    <button data-file="reaction-Question.motion3.json">追问</button>
-    <button data-file="reaction-Correct.motion3.json">纠正</button>
-    <button data-file="reaction-Reflect.motion3.json">思考</button>
-    <button data-file="reaction-Deflect.motion3.json">被夸</button>
-    <button data-file="reaction-Stay.motion3.json">陪伴</button>
-    </footer>
-    <div class="playlist"><button id="playnew">▷　连播三组表情</button>
-    <button id="playall">播放全部</button></div>
-<footer id="outfit" hidden>
-    <select id="pose" aria-label="检查动作">
-      <option value="idle">自然待机</option><option value="vertical">上下看</option><option value="turn">左右转脸</option><option value="tilt">左右歪头</option>
-      <option value="still">固定姿势</option>
-    </select><label><input id="wind" type="checkbox" checked>微风</label>
-    <button id="wave">挥手</button>
-    <button id="bow">点头致意</button>
-    <button id="shake">摇头</button>
-    <button id="torso">上半身</button></footer>
-    <footer><button id="pause">暂停动作</button>
-    <button id="blink">慢放眨眼</button>
-    <button id="focus">面部特写</button><label>放大 <input type="range" min="1.95" max="14" step=".01" value="1.95"></label>
-    <label><input type="checkbox" id="slow">语音半速</label>
-    <audio controls muted></audio></footer><small>C1 测试音频　/　默认静音　/　本机预览</small></aside>
-    <script>const files={{portrait}};
-const distant=location.hash==="#full";
-const stage=document.querySelector('canvas');
-if(distant){
- Object.assign(files,{{full}});
- stage.dataset.focus=JSON.stringify({{fullFocus}});
- document.body.classList.add('wide');
-}
-window.onhashchange=()=>location.reload();
-document.querySelector('#portrait').setAttribute('aria-pressed',String(!distant))
-document.querySelector('#full').setAttribute('aria-pressed',String(distant))
-document.querySelector('#portrait').onclick=()=>location.hash="portrait"
-document.querySelector('#full').onclick=()=>location.hash="full"
-const range=document.querySelector('input[type=range]')
-const half=document.querySelector('#half')
-half.hidden=!distant
-half.onclick=()=>{ range.value='3.67';range.dispatchEvent(new Event('input')) }
-for(const command of ['playall','playnew'])document.getElementById(command).onclick=async function(){
- if(this.disabled)return
- const playBtns=[document.getElementById('playnew'),document.getElementById('playall')]
- playBtns.forEach(b=>b.disabled=true)
- const items=[...document.querySelectorAll(command==='playall'?'#reactions button':'#reactions button.fresh')]
- const sleep=()=>new Promise(r=>setTimeout(r,70))
- for(const btn of items){
-   while(btn.disabled)await sleep()
-   btn.click()
-   while(btn.disabled)await sleep()
- }
- playBtns.forEach(b=>b.disabled=false)
-}
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' data:; style-src 'unsafe-inline'; img-src blob: data:; media-src blob:">
+<title>Amadeus · 牧濑红莉栖 · 白大褂胸像</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151319;color:#f6eeea;font:15px system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:clamp(24px,4vw,72px);min-height:100svh;padding:24px}
+section{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;width:min(59vw,89svh);flex-shrink:1;
+ background:radial-gradient(ellipse at 31% 31%,#e3c0a7aa,#a68d8d26 55%,#35334466),linear-gradient(126deg,#967e7f,#494557 66%,#272533)}
+section:before,section:after{position:absolute;z-index:-1;content:"";inset:-30%;pointer-events:none}
+section:before{background:repeating-linear-gradient(90deg,#f6d8b859 0 14%,transparent 14% 17%),repeating-linear-gradient(#52405426 0 5%,transparent 5% 29%);filter:blur(16px);transform:skewY(-18deg) translate(-23%,-25%)}
+section:after{background:linear-gradient(#43384500 39%,#45374996 65%),linear-gradient(90deg,transparent 26%,#9b7c8636 30% 66%,#352c42bc 70%);filter:blur(13px)}
+canvas{display:block;width:100%;height:auto}
+aside{width:min(36vw,402px);flex-shrink:0}
+header{display:flex;align-items:center;justify-content:space-between}
+small,#fps{font:500 11px ui-monospace,monospace;letter-spacing:.13em;color:#eac0ab}
+#fps{color:#b8d9ce;letter-spacing:0}
+h1{margin:12px 0 6px;font:600 30px/1.4 system-ui;letter-spacing:.06em}
+h1 span{font:normal 13px system-ui;letter-spacing:.08em;color:#d5a996;vertical-align:middle;margin-left:9px}
+output{display:block;color:#c6bcca;line-height:1.65;font-size:13px;margin:0 0 16px;min-height:22px}
+button,select{font:inherit;color:inherit;background:#ffffff06;border-radius:9px;border:1px solid #ffffff23;padding:10px 7px;cursor:pointer;transition:background .13s,border-color .13s}
+option{color:#19171c;background:#fcf7f2}button:hover,select:hover{border-color:#ecb49a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff3cf;outline-offset:3px}
+#reactions,.row{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+#reactions button{font-weight:500;letter-spacing:.06em;background:#ffffff08}
+#reactions .recall{grid-column:1/-1;background:#ebc5b1;color:#271c1d;font-weight:650;letter-spacing:.19em}
+.recall:before{content:"▷";margin-right:9px}.recall:after{content:"6 s";font:11px ui-monospace,monospace;margin-left:9px;letter-spacing:0}
+#reactions .fresh{border-color:#e6a99359;color:#ffd2bf;background:#e998710d}
+.row{margin-top:11px;font-size:13px;color:#e5dbde}
+#playall{color:#f6ccb4;border-color:#deb49470}
+button[aria-pressed=true],#reactions button[aria-pressed=true],#playall[aria-pressed=true]{color:#2c1715;background:#ffd8c1;border-color:#ffe9df}
+aside[inert] button{opacity:.56}
+footer{margin-top:16px;padding-top:13px;border-top:1px solid #ffffff24}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#ddd4db}
+.tools button,.tools select{flex:auto;white-space:nowrap}
+.zoom{display:flex;align-items:center;gap:8px;color:#bdb0bd;font-size:12px;margin:12px 0}
+.zoom label{display:flex;align-items:center;gap:4px}
+input{accent-color:#e7bba5;margin:0}input[type=range]{flex:1;min-width:65px}
+audio{width:100%;height:35px}
+.note{font-size:11px;color:#af9fad;margin-top:7px;letter-spacing:.07em}
+@media(min-width:841px) and (max-height:810px){body{padding:13px}button,select{padding:7px 5px}.row{margin-top:8px}h1{margin:6px 0;font-size:25px}footer{margin-top:11px;padding-top:10px}output{margin-bottom:10px}.zoom{margin:9px 0}}
+@media(max-width:840px){
+ html{scroll-padding-top:min(100vw,54svh)}
+ body{display:block;padding:0 0 16px}
+ section{position:sticky;top:0;z-index:1;width:min(100%,54svh);margin:auto;box-shadow:0 9px 16px #151319b0}
+ aside{width:min(100%,510px);margin:16px auto 0;padding:0 15px}h1{font-size:23px;margin:6px 0}output{margin:0 0 10px}button,select{padding:8px 4px}.tools{font-size:12px}small{font-size:10px}}
+</style>
+<body>
+<section><canvas width="1200" height="1200" data-focus='{{portraitFocus}}' aria-label="白大褂红莉栖胸像"></canvas></section>
+<aside inert>
+  <header><small>AMADEUS　/　KURISU MAKISE</small><span id="fps" aria-label="绘制帧率">··· fps</span></header>
+  <h1>牧濑红莉栖<span>白大褂　胸像</span></h1>
+  <output>正在加载本地模型…</output>
+  <div id="reactions">
+    <button class="recall" data-file="reaction-Return.motion3.json" title="听见动静，转头确认，再看回来。">回眸</button>
+    <button class="fresh" data-file="reaction-Angry.motion3.json" title="别乱给我起外号。">生气</button>
+    <button class="fresh" data-file="reaction-Tsundere.motion3.json" title="我才没有在等你。">傲娇</button>
+    <button class="fresh" data-file="reaction-Cute.motion3.json" title="这一次就算你猜对了。">可爱</button>
+    <button data-file="reaction-Listen.motion3.json" title="嗯，然后呢？">倾听</button>
+    <button data-file="reaction-Question.motion3.json" title="等一下，你的依据呢？">追问</button>
+    <button data-file="reaction-Correct.motion3.json" title="这里把相关性当成因果了。">纠正</button>
+    <button data-file="reaction-Reflect.motion3.json" title="让我想想……">思考</button>
+    <button data-file="reaction-Deflect.motion3.json" title="这很正常吧。……不过，谢谢。">被夸</button>
+    <button data-file="reaction-Stay.motion3.json" title="你慢慢说，我在听。">陪伴</button>
+    <button class="extra" data-file="reaction-Startle.motion3.json" title="你刚才说什么？">惊讶</button>
+    <button class="extra" data-file="reaction-Dry.motion3.json" title="你还真敢把这个叫作实验啊。">吐槽</button>
+    <button class="extra" data-file="reaction-Deny.motion3.json" title="谁、谁会去逛那种论坛啊。">慌忙否认</button>
+    <button class="extra" data-file="reaction-Proud.motion3.json" title="这次是我赢了吧。">得意</button>
+    <button class="extra" data-file="reaction-Sigh.motion3.json" title="真是拿你没办法。">轻叹</button>
+    <button class="extra" data-file="reaction-Laugh.motion3.json" title="咳……你继续，我没笑。">忍笑</button>
+  </div>
+  <div class="row">
+    <button id="playnew">三组经典</button>
+    <button id="playmore">六组新动作</button>
+    <button id="playall">全部连播</button>
+  </div>
+  <footer>
+    <div class="tools">
+      <select id="pose" aria-label="检查动作">
+        <option value="idle">自然待机</option><option value="dialogue">对话排练</option><option value="vertical">上下看</option><option value="turn">左右转脸</option>
+        <option value="tilt">左右歪头</option><option value="still">固定姿势</option>
+      </select>
+      <button id="bow" data-file="avatar.nod.motion3.json" data-name="Nod" title="嗯，明白了。">点头</button>
+      <button id="shake" data-file="avatar.shake.motion3.json" data-name="Shake" title="我可没这么说。">摇头</button>
+      <button id="blink">慢放眨眼</button>
+      <button id="pause">暂停</button>
+    </div>
+    <div class="zoom"><button id="focus">面部特写</button><input type="range" aria-label="放大" min="1.95" max="4.8" step=".01" value="1.95">
+      <label><input type="checkbox" id="slow">语音半速</label>
+    </div>
+    <audio controls muted></audio>
+    <div class="note">C1 口型样音　/　默认静音　/　离线预览</div>
+  </footer>
+</aside>
+<script>
+const stage=document.querySelector('canvas')
+stage.width=stage.height=Math.round(Math.min(2048, Math.max(1200, stage.clientWidth*window.devicePixelRatio)))
+const files={{portrait}}
 window.fetch = async path => {
-        if(!Object.hasOwn(files,path)) throw Error("Missing offline resource");
-        return new Response(Uint8Array.from(atob(files[path]),c=>c.charCodeAt(0)));
-      };</script>
-    <script src="data:text/javascript;base64,{{core}}"></script>
-    <script src="data:text/javascript;base64,{{player}}"></script></html>
+  if(!Object.hasOwn(files,path)) throw Error("Missing offline resource");
+  const data=files[path]
+  if(Uint8Array.fromBase64)return new Response(Uint8Array.fromBase64(data))
+  const raw=atob(data), bytes=new Uint8Array(raw.length)
+  for(let i=0;i<bytes.length;i++)bytes[i]=raw.charCodeAt(i)
+  return new Response(bytes)
+}
+</script>
+<script src="data:text/javascript;base64,{{core}}"></script>
+<script src="data:text/javascript;base64,{{player}}"></script>
+</body></html>

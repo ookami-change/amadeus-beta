@@ -507,7 +507,7 @@
             "Id": "ParamHairBack1L1"
           },
           "VertexIndex": 1,
-          "Scale": 0.97,
+          "Scale": 1.096,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -518,7 +518,7 @@
             "Id": "ParamHairBack1L2"
           },
           "VertexIndex": 2,
-          "Scale": 1.086,
+          "Scale": 1.228,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -529,7 +529,7 @@
             "Id": "ParamHairBack1L3"
           },
           "VertexIndex": 3,
-          "Scale": 1.203,
+          "Scale": 1.359,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -552,7 +552,7 @@
             "Y": 4.6666665
           },
           "Mobility": 0.831,
-          "Delay": 0.665,
+          "Delay": 0.7448,
           "Acceleration": 1.14,
           "Radius": 4.6666665
         },
@@ -562,7 +562,7 @@
             "Y": 9.333333
           },
           "Mobility": 0.848,
-          "Delay": 0.6145,
+          "Delay": 0.6882,
           "Acceleration": 1.14,
           "Radius": 4.6666665
         },
@@ -572,7 +572,7 @@
             "Y": 14
           },
           "Mobility": 0.865,
-          "Delay": 0.5639,
+          "Delay": 0.6316,
           "Acceleration": 1.14,
           "Radius": 4.6666665
         }
@@ -637,7 +637,7 @@
             "Id": "ParamHairBack1R1"
           },
           "VertexIndex": 1,
-          "Scale": 1.02,
+          "Scale": 1.122,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -648,7 +648,7 @@
             "Id": "ParamHairBack1R2"
           },
           "VertexIndex": 2,
-          "Scale": 1.142,
+          "Scale": 1.257,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -659,7 +659,7 @@
             "Id": "ParamHairBack1R3"
           },
           "VertexIndex": 3,
-          "Scale": 1.265,
+          "Scale": 1.391,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -682,7 +682,7 @@
             "Y": 4.9466662
           },
           "Mobility": 0.834,
-          "Delay": 0.708,
+          "Delay": 0.7646,
           "Acceleration": 1.18,
           "Radius": 4.9466662
         },
@@ -692,7 +692,7 @@
             "Y": 9.8933325
           },
           "Mobility": 0.851,
-          "Delay": 0.6542,
+          "Delay": 0.7065,
           "Acceleration": 1.18,
           "Radius": 4.9466662
         },
@@ -702,7 +702,7 @@
             "Y": 14.839998
           },
           "Mobility": 0.868,
-          "Delay": 0.6004,
+          "Delay": 0.6484,
           "Acceleration": 1.18,
           "Radius": 4.9466662
         }
@@ -1094,7 +1094,7 @@
             "Id": "ParamHairSide31"
           },
           "VertexIndex": 1,
-          "Scale": 0.88,
+          "Scale": 0.924,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1105,7 +1105,7 @@
             "Id": "ParamHairSide32"
           },
           "VertexIndex": 2,
-          "Scale": 0.986,
+          "Scale": 1.035,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1116,7 +1116,7 @@
             "Id": "ParamHairSide33"
           },
           "VertexIndex": 3,
-          "Scale": 1.091,
+          "Scale": 1.146,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1138,8 +1138,8 @@
             "X": 0,
             "Y": 3.7333333
           },
-          "Mobility": 0.81,
-          "Delay": 0.72,
+          "Mobility": 0.7776,
+          "Delay": 0.6768,
           "Acceleration": 1.42,
           "Radius": 3.7333333
         },
@@ -1148,8 +1148,8 @@
             "X": 0,
             "Y": 7.4666667
           },
-          "Mobility": 0.827,
-          "Delay": 0.6653,
+          "Mobility": 0.7939,
+          "Delay": 0.6254,
           "Acceleration": 1.42,
           "Radius": 3.7333333
         },
@@ -1158,8 +1158,8 @@
             "X": 0,
             "Y": 11.2
           },
-          "Mobility": 0.844,
-          "Delay": 0.6106,
+          "Mobility": 0.8102,
+          "Delay": 0.574,
           "Acceleration": 1.42,
           "Radius": 3.7333333
         }
@@ -1224,7 +1224,7 @@
             "Id": "ParamHairFront41"
           },
           "VertexIndex": 1,
-          "Scale": 1.04,
+          "Scale": 0.905,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1235,7 +1235,7 @@
             "Id": "ParamHairFront42"
           },
           "VertexIndex": 2,
-          "Scale": 1.165,
+          "Scale": 1.013,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1257,8 +1257,8 @@
             "X": 0,
             "Y": 3.29
           },
-          "Mobility": 0.79,
-          "Delay": 0.965,
+          "Mobility": 0.7347,
+          "Delay": 0.7623,
           "Acceleration": 1.56,
           "Radius": 3.29
         },
@@ -1267,8 +1267,8 @@
             "X": 0,
             "Y": 6.58
           },
-          "Mobility": 0.807,
-          "Delay": 0.8917,
+          "Mobility": 0.7505,
+          "Delay": 0.7044,
           "Acceleration": 1.56,
           "Radius": 3.29
         }
@@ -1333,7 +1333,7 @@
             "Id": "ParamHairFront51"
           },
           "VertexIndex": 1,
-          "Scale": 0.85,
+          "Scale": 1.028,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1344,7 +1344,7 @@
             "Id": "ParamHairFront52"
           },
           "VertexIndex": 2,
-          "Scale": 0.952,
+          "Scale": 1.152,
           "Weight": 100,
           "Type": "Angle",
           "Reflect": false
@@ -1366,8 +1366,8 @@
             "X": 0,
             "Y": 3.7099998
           },
-          "Mobility": 0.858,
-          "Delay": 0.596,
+          "Mobility": 0.828,
+          "Delay": 0.6675,
           "Acceleration": 1.16,
           "Radius": 3.7099998
         },
@@ -1376,8 +1376,8 @@
             "X": 0,
             "Y": 7.4199996
           },
-          "Mobility": 0.875,
-          "Delay": 0.5507,
+          "Mobility": 0.8444,
+          "Delay": 0.6168,
           "Acceleration": 1.16,
           "Radius": 3.7099998
         }

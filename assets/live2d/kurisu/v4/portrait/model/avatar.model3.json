@@ -113,6 +113,36 @@
         {
           "File": "reaction-Return.motion3.json"
         }
+      ],
+      "ReactStartle": [
+        {
+          "File": "reaction-Startle.motion3.json"
+        }
+      ],
+      "ReactDry": [
+        {
+          "File": "reaction-Dry.motion3.json"
+        }
+      ],
+      "ReactDeny": [
+        {
+          "File": "reaction-Deny.motion3.json"
+        }
+      ],
+      "ReactProud": [
+        {
+          "File": "reaction-Proud.motion3.json"
+        }
+      ],
+      "ReactSigh": [
+        {
+          "File": "reaction-Sigh.motion3.json"
+        }
+      ],
+      "ReactLaugh": [
+        {
+          "File": "reaction-Laugh.motion3.json"
+        }
       ]
     }
   },

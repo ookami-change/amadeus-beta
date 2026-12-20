@@ -1,0 +1,432 @@
+{
+  "date": "2026-12-20",
+  "device": "Apple M4 Pro",
+  "browser": "Chrome 159.0.8154.108 headless arm64",
+  "webgl": 2,
+  "offline": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "canvas": [
+      1200,
+      1200
+    ],
+    "warmupMs": 1200,
+    "readyMs": 589,
+    "measured": {
+      "frames": 3449,
+      "fps": 60,
+      "p95Ms": 16.8,
+      "maxMs": 16.8,
+      "cpuP95Ms": 1.7,
+      "longerThan25ms": 0
+    },
+    "clips": [
+      {
+        "name": "回眸",
+        "file": "reaction-Return.motion3.json",
+        "frames": 375,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.6,
+        "videoStartFrame": 57
+      },
+      {
+        "name": "生气",
+        "file": "reaction-Angry.motion3.json",
+        "frames": 184,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.6,
+        "videoStartFrame": 1987
+      },
+      {
+        "name": "傲娇",
+        "file": "reaction-Tsundere.motion3.json",
+        "frames": 238,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 2584
+      },
+      {
+        "name": "可爱",
+        "file": "reaction-Cute.motion3.json",
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 3076
+      },
+      {
+        "name": "倾听",
+        "file": "reaction-Listen.motion3.json",
+        "frames": 154,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.7,
+        "videoStartFrame": 447
+      },
+      {
+        "name": "追问",
+        "file": "reaction-Question.motion3.json",
+        "frames": 163,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 951
+      },
+      {
+        "name": "纠正",
+        "file": "reaction-Correct.motion3.json",
+        "frames": 145,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.7,
+        "videoStartFrame": 1128
+      },
+      {
+        "name": "思考",
+        "file": "reaction-Reflect.motion3.json",
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.3,
+        "videoStartFrame": 729
+      },
+      {
+        "name": "被夸",
+        "file": "reaction-Deflect.motion3.json",
+        "frames": 226,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.4,
+        "videoStartFrame": 2836
+      },
+      {
+        "name": "陪伴",
+        "file": "reaction-Stay.motion3.json",
+        "frames": 217,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.4,
+        "videoStartFrame": 3529
+      },
+      {
+        "name": "惊讶",
+        "file": "reaction-Startle.motion3.json",
+        "frames": 142,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.5,
+        "videoStartFrame": 1609
+      },
+      {
+        "name": "吐槽",
+        "file": "reaction-Dry.motion3.json",
+        "frames": 178,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 1287
+      },
+      {
+        "name": "慌忙否认",
+        "file": "reaction-Deny.motion3.json",
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.6,
+        "videoStartFrame": 1765
+      },
+      {
+        "name": "得意",
+        "file": "reaction-Proud.motion3.json",
+        "frames": 178,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 2392
+      },
+      {
+        "name": "轻叹",
+        "file": "reaction-Sigh.motion3.json",
+        "frames": 193,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.7,
+        "videoStartFrame": 2185
+      },
+      {
+        "name": "忍笑",
+        "file": "reaction-Laugh.motion3.json",
+        "frames": 217,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.8,
+        "videoStartFrame": 3298
+      },
+      {
+        "name": "点头",
+        "file": "avatar.nod.motion3.json",
+        "frames": 100,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.4,
+        "videoStartFrame": 615
+      },
+      {
+        "name": "摇头",
+        "file": "avatar.shake.motion3.json",
+        "frames": 115,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8,
+        "cpuP95Ms": 1.5,
+        "videoStartFrame": 1479
+      }
+    ],
+    "voiceOverAngryPeak": 0.7719373106956482,
+    "glError": 0,
+    "pageErrors": []
+  },
+  "interaction": {
+    "fixedHz": 60,
+    "pointerComparisonFrames": 320,
+    "abruptSwitch": {
+      "from": "Angry",
+      "to": "Startle",
+      "frame": 41,
+      "absChange": {
+        "gaze": 0.0007039010524749756,
+        "lean": 0.5363242626190186,
+        "yaw": 0.005626678466796875,
+        "tilt": 0.012018203735351562,
+        "blush": 0.0007483363151550293,
+        "eyeL": 0.00533747673034668,
+        "eyeR": 0.005289793014526367,
+        "open": 0.005468785762786865
+      }
+    },
+    "closedLids": 0,
+    "zoom": 4.09,
+    "playlists": {
+      "playnew": [
+        "reaction-Angry.motion3.json",
+        "reaction-Tsundere.motion3.json",
+        "reaction-Cute.motion3.json"
+      ],
+      "playmore": [
+        "reaction-Startle.motion3.json",
+        "reaction-Dry.motion3.json",
+        "reaction-Deny.motion3.json",
+        "reaction-Proud.motion3.json",
+        "reaction-Sigh.motion3.json",
+        "reaction-Laugh.motion3.json"
+      ]
+    },
+    "manualOverride": true,
+    "dialogue": [
+      {
+        "label": "侧耳听你说完",
+        "frame": 0
+      },
+      {
+        "label": "整理思路",
+        "frame": 156
+      },
+      {
+        "label": "吸气，正要接话",
+        "frame": 261
+      },
+      {
+        "label": "被打断，收住话头",
+        "frame": 283
+      },
+      {
+        "label": "嗯？你说。",
+        "frame": 333
+      },
+      {
+        "label": "可直接切换动作，视线不跟随鼠标。",
+        "frame": 516
+      }
+    ],
+    "layout": [
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "document": [
+          1440,
+          900
+        ],
+        "stage": [
+          90,
+          50,
+          801,
+          801
+        ],
+        "controls": [
+          948,
+          122,
+          402,
+          657
+        ]
+      },
+      {
+        "viewport": [
+          1280,
+          720
+        ],
+        "document": [
+          1280,
+          720
+        ],
+        "stage": [
+          93,
+          40,
+          641,
+          641
+        ],
+        "controls": [
+          785,
+          77,
+          402,
+          567
+        ]
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "document": [
+          390,
+          1018
+        ],
+        "stage": [
+          0,
+          0,
+          390,
+          390
+        ],
+        "controls": [
+          0,
+          406,
+          390,
+          596
+        ],
+        "scrolled": {
+          "at": 174,
+          "top": 0,
+          "tool": 720.1875,
+          "margin": 330.1875
+        }
+      },
+      {
+        "viewport": [
+          360,
+          820
+        ],
+        "document": [
+          360,
+          988
+        ],
+        "stage": [
+          0,
+          0,
+          360,
+          360
+        ],
+        "controls": [
+          0,
+          376,
+          360,
+          596
+        ],
+        "scrolled": {
+          "at": 168,
+          "top": 0,
+          "tool": 696.1875,
+          "margin": 336.1875
+        }
+      }
+    ]
+  },
+  "chat": {
+    "driver": "local Vite dist, data-persona=kurisu, ?demo",
+    "warmupMs": 1350,
+    "intervals": 230,
+    "measurements": [
+      {
+        "viewport": [
+          1440,
+          900
+        ],
+        "fps": 60,
+        "p95": 16.8,
+        "model": "kurisu-v4",
+        "audioPeak": 0.9823296070098877,
+        "gl": 2,
+        "glError": 0
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "fps": 60,
+        "p95": 16.8,
+        "model": "kurisu-v4",
+        "audioPeak": 0.9790140986442566,
+        "gl": 2,
+        "glError": 0
+      },
+      {
+        "viewport": [
+          360,
+          820
+        ],
+        "fps": 60,
+        "p95": 16.8,
+        "model": "kurisu-v4",
+        "audioPeak": 0.979851484298706,
+        "gl": 1,
+        "glError": 0
+      }
+    ],
+    "pageErrors": []
+  },
+  "video": {
+    "file": "Portrait.mp4",
+    "format": "H.264",
+    "resolution": [
+      1080,
+      1080
+    ],
+    "fps": 60,
+    "frames": 3804,
+    "seconds": 63.4,
+    "sha256": "8977ba69846b10180fa26e93771373fa405b397bba8887d7b2b064c029234bed"
+  }
+}

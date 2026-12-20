@@ -10,23 +10,27 @@ pnpm download:live2d
 pnpm --filter @amadeus/web kurisu:v4
 ```
 
-构建脚本在临时目录生成 `Kurisu.html` 并打印路径。页面内嵌本机安装的 SDK，仅用于本地查看。仓库保留预览源码，不包含 SDK。想先看效果可以直接播放 [视线与发束演示](Gaze.mp4)。
+构建脚本打印临时目录中的 `Kurisu-Portrait.html`。用支持 WebGL 2 的浏览器打开即可离线播放。页面内嵌本机安装的 SDK，仅供本地查看。仓库保留播放器源码。想先看效果可以直接播放[白大褂胸像演示](Portrait.mp4)。
 
-用支持 WebGL 2 的浏览器打开 **Kurisu.html**。先看几秒自然待机，再点「回眸」。想看清视线变化，可以用「面部特写」。切换到「全身立绘」后，还可选「上半身」。切换模型会重新加载本地画面。播放器使用内嵌资源，可独立离线打开。
+预览只加载胸像。点「全部连播」看 16 组表情、点头和摇头，途中可以直接点下一种表情。点「面部特写」可检查眼睑闭合和口型。在「自然待机」菜单里选「对话排练」，可以连续看她侧耳听、思考、吸气、被打断和重新倾听。这段排练约 8.6 秒，不需要麦克风。
 
 ## 这一版的动作
 
 - 额前碎发、脸侧短发和垂在白大褂上的长发分成三个新增图层，连同原有主发和后发共五层。每层都有独立的物理响应。长发随转头和转身产生滞后，短发先停，长发稍晚落稳。眨眼不驱动发丝。
 - 待机间歇改变注视点。转移视线时，眼睛先找目标，头和肩膀依次转动。头转到位时，眼睛稍微回收，保持注视。双眼快闭慢睁，偶尔二次浅眨。保留微笑待机和关闭光标跟随的设置。
 - 眼睛高光随视角轻微偏移，使用原眼白的遮罩，闭眼时一起隐藏。口型以样音播放时间为准。播放器附本机 C1 测试句，默认静音，拖动音轨可检查口型。音轨回到起点或播完后恢复表情自身的口型。
-- 「回眸」长 6.25 秒。先低头一瞥，再侧过脸。约 3.1 秒时她先看回来，转正后笑一下。「连播三组表情」依次播放生气、傲娇、可爱。「播放全部」依次播放回眸、这三组表情和原有六组对话动作。
+- 「回眸」长 6.25 秒。听见动静时先看向一旁，肩膀随后转过去。约 3.1 秒时视线先回到对方身上，转正后才露出笑意。
+- 「三组经典」播放生气、傲娇、可爱。反驳时先收下巴，再仰头开口。别过脸后会偷偷看回来，随后才低头。眨单眼时两边眉毛和嘴角分别运动。
+- 「六组新动作」播放惊讶、吐槽、慌忙否认、得意、轻叹、忍笑。另有倾听、追问、纠正、思考、被夸、陪伴六组对话表情。
+- 表演参考[仓库人设](../../../../services/agent/src/agent/prompts/personas/kurisu.md)和[动画配音访谈中今井麻美对红莉栖的描述](https://www.animatetimes.com/news/details.php?id=1292547446)。动作按白大褂设定图重新编排，嘴硬时的回避和关心对方时的回望错开半拍。
 
 ## 视频
 
-三段视频均为静音，每秒渲染 60 帧。
+视频均为静音，每秒渲染 60 帧。第一段为本次胸像演示，下面三段保留了早期版本的效果。
 
 | 文件 | 时长 | 内容 |
 | --- | ---: | --- |
+| [Portrait.mp4](Portrait.mp4) | 63.4 秒 | 18 段胸像动作，26.8 秒惊讶，33.1 秒反驳，43.1 秒傲娇，55 秒忍笑 |
 | [Gaze.mp4](Gaze.mp4) | 15.5 秒 | 待机、回眸、傲娇的连续胸像，4.4 秒开始回眸 |
 | [Compare.mp4](Compare.mp4) | 12 秒 | 左 V3 右 V4，对齐取景，依次演示待机、摇头、被夸和慢眨眼 |
 | [Kurisu.mp4](Kurisu.mp4) | 37.4 秒 | 胸像和全身并排播放十组动作 |
@@ -40,24 +44,28 @@ pnpm --filter @amadeus/web kurisu:v4
 | 胸像 | portrait/model/avatar.model3.json | portrait/kurisu.psd，2048 × 2048，24 层 | portrait/model/avatar.cmo3 |
 | 全身 | full/model/avatar.model3.json | full/kurisu.psd，3360 × 3360，26 层 | full/model/avatar.cmo3 |
 
-每套模型有 88 个参数、40 个变形器。运行时需保留 model 目录里的纹理和依赖文件。调校后的物理存放在 avatar.physics3.json。原生 Idle 组为 27 秒的待机循环。Blink 组是单次双眼眨眼。十组动作在 model3.json 中分别登记为 ReactReturn、ReactAngry、ReactTsundere、ReactCute、ReactListen、ReactQuestion、ReactCorrect、ReactReflect、ReactDeflect、ReactStay。第三方播放器要自行选择动作，关闭其自身的鼠标跟随，并避免在手动闭眼期间覆盖眼睛开合参数。
+每套模型有 88 个参数、40 个变形器。运行时需保留 model 目录里的纹理和依赖文件。调校后的物理存放在 avatar.physics3.json。原生 Idle 组为 27 秒的待机循环。Blink 组是单次双眼眨眼。胸像和归档全身模型共用十个动作名，分别为 ReactReturn、ReactAngry、ReactTsundere、ReactCute、ReactListen、ReactQuestion、ReactCorrect、ReactReflect、ReactDeflect、ReactStay。胸像另有 ReactStartle、ReactDry、ReactDeny、ReactProud、ReactSigh、ReactLaugh 以及重做的 Nod 和 Shake。第三方播放器要自行选择动作，关闭其自身的鼠标跟随，并避免在手动闭眼期间覆盖眼睛开合参数。
 
-本地构建的 Kurisu.html 使用实时生成的待机变化，另外绘制眼部反光和脸红、协调语音与表情。其他播放器只加载模型时，这些效果会有所不同。重新从编辑工程导出模型前，请单独保留调好的运行时物理和动作文件，它们是在自动绑定之后制作的。
+本地构建的 Kurisu-Portrait.html 实时生成待机变化，绘制眼部反光和脸红，协调语音与表情，并根据头肩运动调整领带和发梢。其他播放器只加载模型时，这些效果会有所不同。重新从编辑工程导出模型前，请单独保留调好的运行时物理和动作文件，它们是在自动绑定之后制作的。
 
 ## 源码与复现
 
-[预览与绘制源码](../../../../apps/web/scripts/kurisu-v4) 使用 Web 项目已有的依赖。`player.ts` 和 `preview.html` 负责播放与控制。预览与对话页共用[角色动画](../../../../apps/web/src/live2d/kurisu)，其中 `life.ts` 生成视线和眨眼，`face.ts` 处理眼部高光、脸红和口型。修改源码后需重新构建预览。
+[预览与绘制源码](../../../../apps/web/scripts/kurisu-v4) 使用 Web 项目已有的依赖。`player.ts` 和 `preview.html` 负责播放与控制。预览与对话页共用[角色动画](../../../../apps/web/src/live2d/kurisu)，其中 `life.ts` 生成视线和眨眼，`face.ts` 处理眼部高光、脸红、表情过渡和口型，`portrait.ts` 处理对话状态、衣领和搭在肩上的发束。修改源码后需重新构建预览。
 
-测试页按部署时的人设选择形象。`kurisu` 使用白大褂胸像，保持微笑待机和独立视线。竖屏会随屏幕宽度调整取景，给头发摆动留出空间。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。离线预览保留胸像、全身像和十组表情动作的单独播放与连播。
+测试页按部署时的人设选择形象。`kurisu` 使用白大褂胸像，保持微笑待机和独立视线。竖屏会随屏幕宽度调整取景，给头发摆动留出空间。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。对话页根据倾听、思考、准备开口、播放语音和打断状态驱动动作。嘴型和重音使用播放时钟。16 组情绪表演由离线预览手动选择或连播，对话页不会从台词猜测表情。
 
 - 从一个空目录运行 `node /path/to/Amadeus-beta/apps/web/scripts/kurisu-v4/draw.cjs`，加参数 `full` 绘制全身。需要本机 Chrome，分层 PSD、SVG 和 PNG 会写入当前目录下的 `redraw/`。绑定步骤见[后台自动绑定实验](../../../../docs/background-rig.md)。
-- `physics.mjs` 从 `work/*-stock.json` 调校发束物理，`expressions.mjs` 与原有六组对话动作生成十段表演，`idle.mjs` 采样原生待机和眨眼。运行 `pnpm --filter @amadeus/web test` 可在内存中重新生成这些数据，逐项核对模型、PSD、物理和动作文件。
+- 调整胸像曲线用 `portrait.mjs`，发束物理用 `physics.mjs`，原生待机与眨眼用 `idle.mjs`。在仓库根目录运行 `pnpm --filter @amadeus/web exec node scripts/kurisu-v4/export-portrait.mjs` 重新生成胸像运行文件，再执行 `pnpm --filter @amadeus/web test` 核对两套模型、PSD、物理和动作。全身模型的十段旧动作保留在 `expressions.mjs`。
 
 ## 已做的检查
 
+[胸像动作实测](portrait-performance.md) · [测量数据](portrait-performance.json)
+
+早期版本另有以下记录。
+
 [发束和视线](motion.md) · [帧率](fps.md) · [表情连播](expressions-fps.md) · [基础模型](checks.md) · [光标独立性](pointer.md) · [原生待机](native-idle.md) · [语音联动](overlap.md) · [视频](video.md)
 
-每份检查附同名 JSON。各模型的 motions.md 和 motions.json 是十个动作的逐段渲染统计。preview 目录的静态图与 report.json 来自初次绑定检查，运行效果以新版播放器为准。
+每份检查附同名 JSON。各模型的 motions.md 和 motions.json 是早期十个动作的逐段渲染统计。preview 目录的静态图与 report.json 来自初次绑定检查，运行效果以新版播放器为准。
 
 ## 来源与验证范围
 

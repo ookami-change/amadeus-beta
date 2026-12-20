@@ -50,6 +50,9 @@ export class LivingIdle {
   private time = 0;
   private breath = 0;
   private period = 3.81;
+  private intake = .405;
+  private depth = 1;
+  private occupied = false;
   private weight = new Follow();
   private hip = 0;
   private nextShift = 4.7;
@@ -78,8 +81,8 @@ export class LivingIdle {
   private phrase = 0;
   private lastVoice = -2;
   private lastClock = -2;
-  constructor(private readonly rand: () => number = Math.random) {
-    this.nextLook = 1.25 + rand() * .35;
+  constructor(private readonly rand: () => number = Math.random, private readonly portrait = false) {
+    this.nextLook = (portrait ? 2.12 : 1.25) + rand() * .35;
     this.side = rand() < .5 ? -1 : 1;
     this.blinkAt = 2.6 + rand() * .5;
   }
@@ -190,9 +193,14 @@ export class LivingIdle {
     if (this.breath >= 1) {
       this.breath -= 1;
       this.period = this.between(3.18, 4.76);
+      if (this.portrait) {
+        // Vary the breath at end expiration, when speed and displacement are zero.
+        this.intake = this.between(.335, .46);
+        this.depth = this.between(.62, .99);
+      }
     }
     const b = this.breath;
-    const lift = b < .405 ? fill(b, 0, .405) : 1 - fill(b, .405, 1);
+    const lift = this.depth * (b < this.intake ? fill(b, 0, this.intake) : 1 - fill(b, this.intake, 1));
     p.breath = .14 + lift * .8;
     if (t >= this.nextShift) {
       this.hip = this.hip > 0 ? this.between(-2.5, -.83) : this.between(.84, 2.65);
@@ -205,7 +213,8 @@ export class LivingIdle {
     if (busy) {
       this.nextLook = Math.max(t + 1.22, this.nextLook);
       this.eyesAt = Math.max(t + .2, this.eyesAt);
-      if (this.away) {
+      // Do not resume a stale fixation after a cue or directed action.
+      if (this.away || (this.portrait && !this.occupied)) {
         this.lead = [0, 0, 0];
         this.desire = this.lead;
         this.glance(0, 0);
@@ -215,6 +224,7 @@ export class LivingIdle {
     }
     else
       this.schedule();
+    this.occupied = busy;
     const a = fill(t, this.start, this.start + this.length);
     const x = mix4(this.old[0], this.gaze[0], a), y = mix4(this.old[1], this.gaze[1], a);
     const [yaw, pitch, roll] = this.head.map((v, i) => v.at(dt, this.desire[i], (this.away ? 10.4 : 7.8) - i * 1.13));
