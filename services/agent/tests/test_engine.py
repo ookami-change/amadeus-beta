@@ -401,6 +401,37 @@ class VoicesTests(unittest.TestCase):
         self.assertEqual((how1, how2, how3), ("new", "warm", "prefetched"))
         self.assertEqual(opened, 2)
 
+    def test_a_socket_opened_in_the_background_goes_stale_too(self) -> None:
+        """12-19: after she spoke, the next socket opened in the background and sat there;
+        the next session's opening took it minutes later, dead, and she said nothing."""
+        now = {"t": 0.0}
+
+        async def go() -> tuple[str, str, bool, bool]:
+            MockVoice.opened = 0
+            MockVoice.failures = []
+            voices = Voices(MockVoice, RateGate(100), clock=lambda: now["t"])
+            spoken, _ = await voices.take()
+            await voices.give_back(spoken, spoke=True)  # opens the next one in the background
+            await asyncio.sleep(0.01)
+            pending = voices._pending
+            assert pending is not None and pending.done()
+            old = pending.result()
+            now["t"] = 30.0
+            recent, how_recent = await voices.take()  # still fresh: handed out
+            await voices.give_back(recent, spoke=True)
+            await asyncio.sleep(0.01)
+            pending = voices._pending
+            assert pending is not None
+            stale = pending.result()
+            now["t"] = 30.0 + 19 * 60  # the next session, 19 minutes later
+            fresh, how_fresh = await voices.take()
+            await voices.close()
+            return how_recent, how_fresh, recent is old, fresh is not stale and stale.closed
+
+        how_recent, how_fresh, reused, replaced = asyncio.run(go())
+        self.assertEqual((how_recent, how_fresh), ("prefetched", "new"))
+        self.assertTrue(reused and replaced)
+
 
 def tone(ms: float, amplitude: int = 3000) -> bytes:
     n = int(ms * 16)

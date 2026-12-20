@@ -64,6 +64,10 @@ SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
 PROTOCOL = "0.4.0"
+STALL_MIN_MS = 20.0
+"""Shorter pauses in her audio are frame jitter; at least this long is recorded."""
+STALL_AUDIBLE_MS = 100.0
+"""A pause this long in the middle of a sentence is heard as a stutter."""
 USER: str | None = None
 """``--user``: sessions carry a memory (MEM-0); run the server with ``--memory-frozen``."""
 RECORD_LIST = Path(__file__).resolve().parent / "turns" / "record" / "overlap.json"
@@ -91,6 +95,8 @@ class Player:
                 "first_at": None,
                 "halted_at": None,
                 "events": [],
+                "starved_at": None,
+                "stalls": [],
             },
         )
 
@@ -114,6 +120,13 @@ class Player:
         u = self._get(utterance)
         if u["stopped"]:
             return
+        if u["starved_at"] is not None:
+            # A real player stops when it runs out and goes on when audio arrives: that pause
+            # is what the listener hears as a stutter (the owner heard 3-4 on 12-19).
+            stall = at - float(u["starved_at"])
+            if stall >= STALL_MIN_MS:
+                u["stalls"].append([round(float(u["received_ms"]), 1), round(stall, 1)])
+            u["starved_at"] = None
         u["received_ms"] += nbytes / SPEECH_BYTES_PER_MS
         if u["first_at"] is None:
             u["first_at"] = at
@@ -158,6 +171,8 @@ class Player:
             if position >= u["received_ms"]:
                 # Underrun or the end: hold the position until more audio or speak_end.
                 u["played_ms"], u["run_from"] = position, at
+                if u["ended"] is None and not u["paused"] and u["starved_at"] is None:
+                    u["starved_at"] = at
                 if u["ended"] is not None:
                     u["finished"] = True
                     u["run_from"] = None
@@ -168,7 +183,11 @@ class Player:
 
     def summary(self) -> dict[int, dict[str, Any]]:
         return {
-            k: {key: (round(v, 1) if isinstance(v, float) else v) for key, v in u.items() if key != "run_from"}
+            k: {
+                key: (round(v, 1) if isinstance(v, float) else v)
+                for key, v in u.items()
+                if key not in ("run_from", "starved_at")
+            }
             for k, u in self.utts.items()
         }
 
@@ -401,6 +420,8 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         if r["breakdown"]["first_token"] is not None and r["breakdown"]["launch"] is not None
     ]
     waits = [float(w) for r in clean if (w := r.get("voice_wait_ms")) is not None]
+    stalls = [(r["id"], s) for r in rows for u in (r.get("player") or {}).values() for s in u.get("stalls", [])]
+    audible = [(i, s) for i, s in stalls if s[1] >= STALL_AUDIBLE_MS]
     yields = [r for r in rows if r.get("yield")]
     stops = [float(y["stop_ms"]) for r in yields if (y := r["yield"])["stop_ms"] is not None]
     return {
@@ -429,6 +450,15 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "sockets": sum(r.get("sockets", 0) for r in rows),
         "voice_wait_ms": {"p50": percentile(waits, 50), "p95": percentile(waits, 95)},
         "trial_retries": sum(r.get("trial_retries", 0) for r in rows),
+        "stalls": {
+            "audible": len(audible),
+            "rows_with_audible": len({i for i, _ in audible}),
+            "ms": {
+                "p50": percentile([s[1] for _, s in audible], 50),
+                "max": max((s[1] for _, s in audible), default=None),
+            },
+            "where": [[i, *s] for i, s in audible],
+        },
         "vendor_errors": sum(len(r["vendor_errors"]) for r in rows),
     }
 

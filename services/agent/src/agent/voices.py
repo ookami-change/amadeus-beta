@@ -2,8 +2,12 @@
 
 One socket is kept open and handed to whichever attempt reaches its first
 clause. An attempt cancelled before it spoke gives the socket back; one that
-spoke closes it, and the next one is opened in the background. A spare that
-has idled too long is replaced, since the vendor may have dropped it.
+spoke closes it, and the next one is opened in the background. A socket that
+has idled too long is replaced, since the vendor drops it (MiniMax: about 120 s
+without a message). That holds for the one opened in the background too: until
+2026-12-19 it was handed out however old it was, so the first line of a session
+that began minutes after the last one (her opening) went to a dead socket and
+she said nothing.
 """
 
 from __future__ import annotations
@@ -35,6 +39,8 @@ class Voices:
         self._backoff_s = backoff_s
         self._spare: tuple[Voice, float] | None = None
         self._pending: asyncio.Task[Voice] | None = None
+        self._pending_ready: float | None = None
+        """When the background open finished; None while it runs."""
         self.opened = 0
         self.retries: list[str] = []
 
@@ -63,7 +69,24 @@ class Voices:
     def prefetch(self) -> None:
         """Open a spare in the background if there is none."""
         if self._spare is None and self._pending is None:
-            self._pending = asyncio.create_task(self._open())
+            self._pending_ready = None
+            task = asyncio.create_task(self._open())
+            task.add_done_callback(lambda done: self._ready(done))
+            self._pending = task
+
+    def _ready(self, task: asyncio.Task[Voice]) -> None:
+        if task is self._pending:
+            self._pending_ready = self._clock()
+
+    async def _drop_stale_pending(self) -> None:
+        pending, ready = self._pending, self._pending_ready
+        if pending is None or ready is None or self._clock() - ready <= MAX_IDLE_S:
+            return
+        self._pending, self._pending_ready = None, None
+        try:
+            await _quiet_close(pending.result())
+        except BaseException:
+            pass
 
     async def refresh(self) -> None:
         """Replace a spare that has idled too long. Called when the user starts talking."""
@@ -71,6 +94,7 @@ class Voices:
             voice, _ = self._spare
             self._spare = None
             await _quiet_close(voice)
+        await self._drop_stale_pending()
         self.prefetch()
 
     async def take(self) -> tuple[Voice, str]:
@@ -81,8 +105,10 @@ class Voices:
             if self._clock() - since <= MAX_IDLE_S:
                 return voice, "warm"
             await _quiet_close(voice)
+        await self._drop_stale_pending()
         if self._pending is not None:
             pending, self._pending = self._pending, None
+            self._pending_ready = None
             try:
                 return await pending, "prefetched"
             except Exception:
@@ -100,6 +126,7 @@ class Voices:
 
     async def close(self) -> None:
         pending, self._pending = self._pending, None
+        self._pending_ready = None
         if pending is not None:
             pending.cancel()
             try:
