@@ -49,8 +49,7 @@ const stopButton = document.querySelector<HTMLButtonElement>("#stop");
 const audioMode = document.querySelector<HTMLInputElement>("#mode-audio");
 const timeMode = document.querySelector<HTMLInputElement>("#mode-time");
 const talkNode = document.querySelector<HTMLElement>("#talk");
-const enterButton = document.querySelector<HTMLButtonElement>("#enter");
-const leaveButton = document.querySelector<HTMLButtonElement>("#leave");
+const pauseButton = document.querySelector<HTMLButtonElement>("#pause");
 const captionNode = document.querySelector<HTMLElement>("#caption");
 const heardNode = document.querySelector<HTMLElement>("#heard");
 const t1Node = document.querySelector<HTMLElement>("#t1");
@@ -72,8 +71,7 @@ if (
   !audioMode ||
   !timeMode ||
   !talkNode ||
-  !enterButton ||
-  !leaveButton ||
+  !pauseButton ||
   !captionNode ||
   !heardNode ||
   !t1Node ||
@@ -89,7 +87,7 @@ const lineAudio = audio;
 const mouthLabel = mouthNode;
 const caption = captionNode;
 const heard = heardNode;
-const enterBtn = enterButton;
+const enterBtn = pauseButton;
 const t1Label = t1Node;
 const rttLabel = rttNode;
 lineAudio.src = asset("audio/sample.wav");
@@ -162,11 +160,53 @@ for (const input of verbosityInputs) {
 }
 let stallCount = 0;
 
-enterButton.addEventListener("click", () => void enter());
-leaveButton.addEventListener("click", () => leave("你离开了。"));
+// No entrance (12-20): the talk starts with the page; the one button pauses and carries on.
+// Pausing ends the session (the mic is released); carrying on opens a new one.
+let waitingForTap = false;
+let enteredAt = -Infinity;
+pauseButton.addEventListener("click", () => {
+  // The tap that started a waiting page ends in a click on this button too: not a pause.
+  if (performance.now() - enteredAt < 1000) return;
+  if (talk !== null) leave("暂停了。她没在听，点「继续」接着聊。");
+  else if (!enterBtn.disabled) void start();
+});
+
+/** The page may make sound: a tap earlier, or the browser lets this site autoplay. */
+async function audioAllowed(): Promise<boolean> {
+  if (audioContext.state === "running") return true;
+  // Without permission resume() neither resolves nor fails until a tap, so give it a moment.
+  const resumed = audioContext.resume().then(
+    () => true,
+    () => false,
+  );
+  const later = new Promise<boolean>((resolve) => window.setTimeout(() => resolve(false), 400));
+  const ok = await Promise.race([resumed, later]);
+  return ok && (audioContext.state as AudioContextState) === "running"; // resume() changed it
+}
+
+async function start(): Promise<void> {
+  if (talk !== null || enterBtn.disabled || waitingForTap) return;
+  if (await audioAllowed()) {
+    void enter();
+    return;
+  }
+  waitingForTap = true;
+  enterBtn.textContent = "开始";
+  status.textContent = "点一下屏幕就开始。";
+  const go = () => {
+    document.removeEventListener("pointerdown", go);
+    document.removeEventListener("keydown", go);
+    waitingForTap = false;
+    void enter(); // inside the tap, so the browser lets her sound play
+  };
+  document.addEventListener("pointerdown", go);
+  document.addEventListener("keydown", go);
+}
 
 async function enter(): Promise<void> {
   enterBtn.disabled = true;
+  enterBtn.textContent = "暂停";
+  enteredAt = performance.now();
   status.textContent = "正在请求麦克风…";
   try {
     io = new VoiceIO(audioContext);
@@ -231,6 +271,7 @@ async function enter(): Promise<void> {
     await talk.open();
     gaze.converse(true);
     document.body.classList.add("talking");
+    enterBtn.disabled = false;
     status.textContent = "在听。直接说话就可以。";
   } catch (error) {
     const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
@@ -252,6 +293,7 @@ function leave(reason: string): void {
   gaze.converse(false);
   document.body.classList.remove("talking");
   enterBtn.disabled = false;
+  enterBtn.textContent = "继续";
   caption.textContent = "";
   heard.textContent = "";
   status.textContent = reason;
@@ -277,11 +319,14 @@ timeMode.addEventListener("change", () => {
   if (timeMode.checked) lips.mode = "timestamp";
 });
 
-void boot();
+// The talk starts once she is on screen (or the model failed): not a voice before a face.
+void boot().then(() => {
+  if (!demoOn) void start();
+});
 
 /** Loading messages; once the user has walked in, the conversation owns the status line. */
 function bootStatus(text: string): void {
-  if (talk === null && !enterBtn.disabled) status.textContent = text;
+  if (talk === null && !enterBtn.disabled && !waitingForTap) status.textContent = text;
 }
 
 async function boot(): Promise<void> {

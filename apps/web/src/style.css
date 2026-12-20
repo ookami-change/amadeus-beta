@@ -125,13 +125,8 @@ body:not(.debug) #heard {
   opacity: 0.8;
 }
 
-#leave,
-body.talking #enter {
-  display: none;
-}
-
-body.talking #leave {
-  display: inline-block;
+/* One button (12-20): 暂停 while talking (she stops listening), 继续 otherwise. */
+body.talking #pause {
   opacity: 0.7;
 }
 
@@ -167,7 +162,7 @@ body.talking #leave {
   outline-offset: -2px;
 }
 
-#enter {
+#pause {
   min-width: 120px;
   min-height: 44px;
   font-size: 17px;
