@@ -14,7 +14,10 @@ The rules are the ones M0 measured (``evals/latency/REPORT.md``, R3c and R6b):
   A socket that has been sent text cannot be reused, and MiniMax allows 10 a
   minute on this account. The first M1-2 replay synthesized every speculation
   and queued for sockets for up to 13 s.
-* **Two requests a reply**: MiniMax counts each ``task_continue`` against the
+* **Japanese with translated captions**: each paired line uses a separate TTS task
+  so the next caption starts at the exact PCM boundary. Opens and sends share the
+  gate. The next task opens in the background while the current audio drains.
+* **Chinese, two sends a reply**: MiniMax counts each ``task_continue`` against the
   same quota (the second replay met RPM refusals mid-synthesis at 5 opens a
   minute). The first send waits for ``first_send_chars``; the rest of the reply
   goes in one send when the LLM is done. Every send passes the rate gate.
@@ -54,11 +57,13 @@ from contextlib import aclosing
 from dataclasses import dataclass, field
 from typing import Literal, Protocol
 
+from agent import bilingual
 from agent import protocol as p
 from agent.cast import SHOP
 from agent.knowledge import Knowledge, context
 from agent.persona import TagRation, speakable
 from agent.streams import Channel
+from agent.style import Style
 from agent.text import (
     ClauseBuffer,
     content,
@@ -137,6 +142,8 @@ class Attempt:
     """What the LLM is asked: ``text`` after any carried words."""
     owner: Turn | None = field(default=None, repr=False)
     utterance: int | None = None
+    pairs: list[bilingual.Line] = field(default_factory=list)
+    segments: list[tuple[float, float, str]] = field(default_factory=list)
     audio_ms: float = 0.0
     """Audio sent to the client so far."""
     synth_done: bool = False
@@ -235,6 +242,8 @@ class Engine:
         config: TurnConfig | None = None,
         clock: Callable[[], float] = time.monotonic,
         knowledge: Knowledge | None = None,
+        style: Style | None = None,
+        japanese: bool = False,
     ) -> None:
         self.asr = asr
         self.llm = llm
@@ -245,6 +254,9 @@ class Engine:
         self.history: list[dict[str, str]] = list(history or [])
         self.config = config or TurnConfig()
         self.knowledge = knowledge
+        self.style = style
+        self.japanese = japanese
+        self._scripts: dict[str, str] = {}
         self.reminder: str | None = None
         """A note for every free reply, after any recalled knowledge (how much to say)."""
         self._clock = clock
@@ -411,7 +423,11 @@ class Engine:
         if silence is None:
             return
         text = turn.partial
-        need = self.config.long_ms if ends_with_connector(text) else self.config.short_ms
+        need = (
+            self.config.long_ms
+            if ends_with_connector(text, japanese=self.japanese)
+            else self.config.short_ms
+        )
         if silence + 1e-6 >= need:
             await self._commit(turn, text)
             return
@@ -479,8 +495,15 @@ class Engine:
             picked = self.knowledge.pick(att.user, self._previous_user())
             att.context = context(picked)
             att.recalled = tuple(entry.title for entry in picked)
+        if self.style is not None and fixed is None and not turn.opening:
+            last = self.history[-1]["content"] if self.history else ""
+            hint = self.style.pick(att.user, self._previous_user(), last)
+            if hint:
+                att.context = f"{att.context}\n\n{hint}" if att.context else hint
         if self.reminder is not None and fixed is None:
             att.context = f"{att.context}\n\n{self.reminder}" if att.context else self.reminder
+        if self.japanese and fixed is None:
+            att.context = bilingual.instructions(att.context)
         turn.attempts.append(att)
         turn.active = att
         att.task = self._spawn(self._drive(turn, att))
@@ -489,7 +512,103 @@ class Engine:
     def _previous_user(self) -> str:
         return next((m["content"] for m in reversed(self.history) if m.get("role") == "user"), "")
 
+    async def _translated(self, att: Attempt) -> None:
+        """One TTS task per line gives the exact caption boundary, even without word marks.
+
+        Read tokens continuously while the current line is playing. A separate consumer
+        drains the paired lines in order. Both belong to this speculative attempt.
+        """
+        lines: Channel[bilingual.Line] = Channel()
+
+        async def read() -> None:
+            try:
+                if att.fixed is not None:
+                    att.first_token_ms = self.now_ms()
+                    line = bilingual.parse_line(att.fixed)
+                    if line:
+                        lines.put(line)
+                    return
+                tokens = self.llm.stream(
+                    system=self.system,
+                    history=bilingual.for_prompt(self.history, self._scripts),
+                    user=att.user,
+                    context=att.context,
+                )
+                parser = bilingual.Lines()
+                async with aclosing(tokens):
+                    async for token in tokens:
+                        if att.first_token_ms is None:
+                            att.first_token_ms = self.now_ms()
+                        for line in parser.push(token):
+                            lines.put(line)
+                tail = parser.flush()
+                if tail:
+                    lines.put(tail)
+            except Exception as exc:
+                lines.close(exc)
+            finally:
+                lines.close()
+
+        producer = asyncio.create_task(read())
+        try:
+            offset = 0.0
+            async for pair in lines:
+                await att.may_speak.wait()
+                asked = self.now_ms()
+                voice, _ = await self.voices.take()
+                sent = False
+                try:
+                    await self.voices.request()
+                    if not att.spoke:
+                        att.voice_wait_ms = self.now_ms() - asked
+                    att.spoke = sent = True
+                    await voice.say(pair.spoken)
+                    await voice.finish()
+                    self.voices.prefetch()
+                    start = offset
+                    async with asyncio.timeout(30):
+                        async for event in voice.events:
+                            if isinstance(event, WordMark):
+                                mark = WordMark(
+                                    start + event.start_ms, start + event.end_ms, event.text
+                                )
+                                att.marks.append(mark)
+                                await self._emit(att, mark)
+                                continue
+                            if not event.pcm:
+                                continue
+                            if offset == start:
+                                if att.ready_ms is None:
+                                    att.ready_ms = self.now_ms()
+                                att.clauses.append(pair.spoken)
+                                att.pairs.append(pair)
+                                att.segments.append((start, start, pair.spoken))
+                                await self._emit(att, pair.subtitle)
+                            offset += len(event.pcm) * 500 / event.sample_rate
+                            att.segments[-1] = (start, offset, pair.spoken)
+                            await self._emit(att, event)
+                    if start == offset:
+                        raise ValueError("empty Japanese audio")
+                finally:
+                    await self.voices.give_back(voice, spoke=sent)
+            if not att.clauses:
+                raise ValueError("missing Japanese and Chinese pair")
+            att.synth_done = True
+        finally:
+            producer.cancel()
+            await asyncio.gather(producer, return_exceptions=True)
+
     async def _drive(self, turn: Turn, att: Attempt) -> None:
+        if self.japanese:
+            try:
+                await self._translated(att)
+            except Exception as exc:
+                att.error = redact(str(exc)) or type(exc).__name__
+            finally:
+                att.done.set()
+            if turn.active is att:
+                await self._attempt_over(turn, att)
+            return
         voice = None
         reader: asyncio.Task[None] | None = None
         try:
@@ -625,7 +744,8 @@ class Engine:
         rest = [one for one in held if not isinstance(one, AudioChunk)]
         if audio:
             await self._start_utterance(att)
-        for one in rest + audio:
+        # Translated captions immediately precede their PCM, including after speculation.
+        for one in held if self.japanese else rest + audio:
             await self._emit(att, one)
 
     async def _retire(self, turn: Turn, att: Attempt, fate: str) -> None:
@@ -666,6 +786,8 @@ class Engine:
                 {"role": "assistant", "content": "".join(att.clauses)},
             )
             self.history += entries
+            if att.pairs:
+                self._scripts[entries[1]["content"]] = bilingual.script(att.pairs)
             if self.speech is not None and self.speech.att is att:
                 self.speech.entries = entries  # still playing: an interruption may cut it
             await self._finish_turn(turn, None)
@@ -687,7 +809,8 @@ class Engine:
                 await self._release(self._launch(turn, att.text, "retry"))
         else:
             await self.sink.message(p.Error("reply", att.error, retryable(att.error)))
-            await self._release(self._launch(turn, att.text, "fallback", fixed=FALLBACK_LINE))
+            line = bilingual.FALLBACK if self.japanese else FALLBACK_LINE
+            await self._release(self._launch(turn, att.text, "fallback", fixed=line))
 
     # ---- turn end ----
 
@@ -725,7 +848,7 @@ class Engine:
             return
         now = self.now_ms()
         text = overlap.turn.partial
-        if text.strip() and not is_backchannel(text):
+        if text.strip() and not is_backchannel(text, japanese=self.japanese):
             await self._cut_in(overlap)  # words that ask her to stop: no need to wait
             return
         if self.tracker.speaking:
@@ -802,6 +925,16 @@ class Engine:
         if att.marks and total:
             spoken = sum(len(content(m.text)) for m in att.marks if m.end_ms <= played + 1e-6)
             return cut_heard(text, spoken / total)
+        if att.segments and total:
+            # Without word timings, apportion only the phrase actually being heard.
+            said = 0.0
+            for index, (start, end, clause) in enumerate(att.segments):
+                size = len(content(clause))
+                duration = end - start
+                if not att.synth_done and index == len(att.segments) - 1:
+                    duration = max(duration, size * MS_PER_CHAR)
+                said += size * min(1.0, max(0.0, (played - start) / max(1.0, duration)))
+            return cut_heard(text, said / total)
         length = att.audio_ms if att.synth_done else max(att.audio_ms, total * MS_PER_CHAR)
         return cut_heard(text, played / length if length > 0 else 0.0)
 

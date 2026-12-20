@@ -1,0 +1,59 @@
+# 13 红莉栖的日语、字幕和角色语料
+
+2026-12-20，分支 `dev/kur-jp-voice-corpus`。只切换 `kurisu`。克劳德和小满沿用中文配置。
+
+## 角色与语料
+
+红莉栖是 Amadeus 中由记忆建成的牧濑红莉栖。她的记忆截止到 2010 年夏天动身去日本之前。之后的经历只从实际对话和已保存的记忆里了解。角色语气、人物事实、与用户的经历分开存放。
+
+- [事实库](../services/agent/src/agent/prompts/knowledge/kurisu.md)保留 47 条，增加日语检索词。每轮至多取两条。
+- [语气库](../services/agent/src/agent/prompts/style/kurisu.tsv)包含 103 个场景、206 组新编的中日对照短句。每行含场景、中日关键词、应答建议和两组示例。示例学习说话方式，不能当作实际发生过的事。
+- [检索](../services/agent/src/agent/style.py)在本机按当前问题选一个场景。只有“然后呢”这类简短追问才参考上一轮话题。普通问候让位给具体内容。选例时避开上一句已用的表达。没有匹配的场景就不注入示例。
+
+例如，用户说测了五次，读数都偏高。她可以先问五次偏差方向是否相同，再追问对照组和仪器条件。对方因为失败而难过时，先听对方最在意哪一步。称她为助手时，简短纠正称呼，再接住正事。刚认识时用敬体，熟悉后适当转为常体，避免每句都叫「あんた」或说「別に」。
+
+### 覆盖依据
+
+使用 [Makise_Kurisu_Voice 的三个日语元数据分区](https://huggingface.co/datasets/starrydark/Makise_Kurisu_Voice/tree/301a7feda75e517657c7cb8cccbfaf2f3d274f5e)和 [steinsgate-voice 两个游戏的八个分区](https://huggingface.co/datasets/ntaquan0125/steinsgate-voice/tree/13fea3628fdd0b190db3a469509cc6c2677a091c)。第二套只读文件名、说话人、转写。保留单人日语对白，排除歌曲、隔离区、低质量分级和纯声音标签。用 NFKC 归一化，去除标点和发声标签后按文字去重。第一套的来源名沿用数据标签。
+
+统计覆盖电视动画两部、OVA、剧场版、Divide By Zero、Cognitive Computing 和 SG、SG0、SGRE、PHENO 游戏分组。电视动画两部各出现 24、16 个集标签。标签数不代表每集完整。尚未独立核实《比翼恋理的爱人》、ELITE 新增片段、全部分支和未配音邮件。转写和角色标注也可能漏标、误标。
+
+共扫描 13,765 条，清洗后 13,273 条，跨来源去重后 7,075 条，第二套游戏数据补入 134 条。Amadeus 和本人分组中，包含「です」或「ます」的比例分别约 28.1% 和 4.7%。这是字符串频率，用于选择敬体出现的场合。Amadeus 的 859 条独立对白里只有 6 条出现「別に」。详见[按来源统计](../evals/knowledge/results/kurisu-jp-corpus.md)和[明细计数](../evals/knowledge/results/kurisu-jp-corpus.json)。
+
+在仓库根目录复算，`data` 指向本机 JSONL 导出目录。脚本只生成统计，场景和双语例句由人工编写。
+
+```bash
+python3 services/agent/scripts/kurisu_corpus.py \
+  --metadata "$data"/*-metadata.jsonl \
+  --game "$data"/steinsgate*-train-*.jsonl \
+  --out evals/knowledge/results/kurisu-jp-corpus
+```
+
+## 声线选择
+
+1. 默认沿用 MiniMax `speech-2.8-turbo`，语言设为 `Japanese`，情绪设为 `calm`。优先读 `KURISU_VOICE_ID`，其次读 `services/agent/models/kurisu/voice-id`。本次音色来自负责人提供的今井麻美试音集，取连续 15.2 秒单人日语。它是合成音色，试音集含不同角色。没有私有配置的环境使用 `Japanese_IntellectualSenior` 预设。
+2. 设置 `KURISU_LOCAL_DIR` 可在 Apple Silicon 上改用本机合成。目录里放 `base/`、`ref.wav`、`ref.txt` 和独立的 `.venv/`。模型为 [Qwen3-TTS 1.7B Base 4bit](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit/tree/37e955a1deb861c088ae5f3a67043185f3d1a60c)，使用 `mlx-audio==0.6.12`。参考音选用游戏标注的 Amadeus 单人片段，时长 6.30 秒。模型在单独线程预热，边生成边送出 32 kHz PCM，打断时终止旧任务。ASR 和聊天仍使用各自的服务。
+3. 复刻原始录音、模型、转写和个人音色 ID 均不提交。部署脚本的 `keys` 步骤将自定义 ID 随运行时配置传给服务器，跳过参考音及模型。切换音色无需修改其他角色。部署仍按项目的 main 流程执行。
+
+在仓库根目录启动。先按 [agent README](../services/agent/README.md) 准备 VAD 和运行环境。
+
+```bash
+# 在本机用模拟供应商检查双语消息
+pnpm agent --mock --persona kurisu
+# 使用既有云端服务
+op run --env-file=.env.tpl -- pnpm agent --persona kurisu
+# 仅语音合成在本地执行，默认目录为 services/agent/models/kurisu
+op run --env-file=.env.tpl -- services/agent/scripts/kurisu_local.sh
+```
+
+## 从双语句对到播放
+
+模型流式生成 `中文：字幕|日语：口语`。每个完整句对交给独立的语音任务，同时继续读后续 token，提前打开下一路语音连接。只把日语送入合成器。收到首块音频时在这块 PCM 前发送对应的中文 `speak_text`，沿用现有协议。跨句逐词时间戳按累计音频长度平移。
+
+客户端在 AudioWorklet 中把字幕绑定到下一块 PCM 的首个采样点。暂停时冻结，继续时随播放推进，打断时丢弃尚未播放的字幕。记忆服务只收到实际说出的日语，当前对话中完整的回复可在下轮推理时恢复双语格式。旧的中文开场作为话题重新生成，原记忆库无需迁移。双语解析失败不会把中文交给日语音色。
+
+## 验证范围
+
+- [14 个场景](../evals/tts/kurisu/lines.tsv) × 四组声线的[首包测量](../evals/tts/kurisu/timings.md)包含 42 条本机和 14 条云端样音。三组本机使用相同生成参数。云端逐句建连，分别记录连接、首包和逐词时间戳数，见[原始测量值](../evals/tts/kurisu/measurements.json)。试听文件独立做过响度匹配，测量使用原始音频。
+- 本机语音集成测试用模拟文本生成器暂停第二句，等首句送出音频再放行。两条字幕位于 0 和 880 ms，总音频 2,320 ms，打断后能继续合成。浏览器播放测试覆盖暂停、继续和丢弃。
+- [离线文本复测](../evals/knowledge/results/kurisu-jp-dialogue.md)单独列出知识、跨轮和语气检索检查。离线模型、分段合成和单元测试的结果不能代替测试机上的真实麦克风、完整链路延迟与人物听感验收。

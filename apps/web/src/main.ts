@@ -210,6 +210,11 @@ async function enter(): Promise<void> {
   status.textContent = "正在请求麦克风…";
   try {
     io = new VoiceIO(audioContext);
+    if (kurisu) {
+      io.onCaption = (utterance, text) => {
+        if (audibleNow.has(utterance)) caption.textContent = text;
+      };
+    }
     await io.start();
     lips = new LipSync(io.analyser, { playing: () => io?.playing() ?? false, time: () => audioContext.currentTime });
     status.textContent = "正在连接…";
@@ -223,6 +228,10 @@ async function enter(): Promise<void> {
         heard.textContent = text ? `你：${text}${final ? "" : "…"}` : "";
       },
       said: (utterance, text) => {
+        if (kurisu) {
+          io?.caption(utterance, text);
+          return;
+        }
         const line = lines.get(utterance) ?? { text: "", audible: false };
         line.text += text.replace(/\((sighs|breath)\)/gi, "");
         lines.set(utterance, line);

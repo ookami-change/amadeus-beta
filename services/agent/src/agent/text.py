@@ -14,9 +14,12 @@ STRIP = "，,、；;：: \t\n"
 _NOT_CONTENT = re.compile(r"[\s\W_]+", re.UNICODE)
 
 
-def ends_with_connector(text: str) -> bool:
+JP_CONNECTORS = ("ええと", "えっと", "そのね", "それから", "だけど", "例えば", "それでね")
+
+
+def ends_with_connector(text: str, *, japanese: bool = False) -> bool:
     bare = text.rstrip(STRIP)
-    return bool(bare) and bare.endswith(CONNECTORS)
+    return bare.endswith(CONNECTORS) or (japanese and bare.endswith(JP_CONNECTORS))
 
 
 def content(text: str) -> str:
@@ -74,12 +77,23 @@ BACKCHANNEL_WORDS = (
 )  # fmt: skip
 
 
-def is_backchannel(text: str) -> bool:
+def is_backchannel(text: str, *, japanese: bool = False) -> bool:
     """True for 「嗯」「对对」「好的」「嗯，是的」: nothing that asks her to stop.
 
     An empty transcript also counts: a cough or a sigh is not a request either.
     """
     bare = content(text).lower()
+    if japanese and bare in {
+        "はい",
+        "ええ",
+        "うん",
+        "うんうん",
+        "へえ",
+        "そう",
+        "そうね",
+        "なるほど",
+    }:
+        return True
     for word in BACKCHANNEL_WORDS:
         bare = bare.replace(word, "")
     return all(char in BACKCHANNEL_CHARS for char in bare)

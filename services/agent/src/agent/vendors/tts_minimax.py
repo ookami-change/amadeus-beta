@@ -70,7 +70,7 @@ class MiniMaxVoice:
             },
             "subtitle_enable": True,
             "subtitle_type": "word",
-            "language_boost": "Chinese",
+            "language_boost": self._settings.speech_language,
         }
         await self._send(start)
         started = await self._next_control()

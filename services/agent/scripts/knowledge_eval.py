@@ -23,9 +23,10 @@ from contextlib import aclosing
 from pathlib import Path
 from typing import Any
 
-from agent import cast
+from agent import bilingual, cast
 from agent.knowledge import Knowledge, context
 from agent.settings import Settings, load_dotenv
+from agent.style import Style
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockLLM
 from agent.vendors.types import VendorError
@@ -65,10 +66,20 @@ def recites(text: str, knowledge: Knowledge | None) -> str | None:
 
 
 async def ask(
-    fast: Any, system: str, knowledge: Knowledge | None, question: str, gate: asyncio.Semaphore
+    fast: Any,
+    system: str,
+    knowledge: Knowledge | None,
+    question: str,
+    gate: asyncio.Semaphore,
+    style: Style | None = None,
+    japanese: bool = False,
 ) -> dict[str, Any]:
     picked = knowledge.pick(question) if knowledge is not None else []
     extra = context(picked)
+    if style and (hint := style.pick(question)):
+        extra = f"{extra}\n\n{hint}" if extra else hint
+    if japanese:
+        extra = bilingual.instructions(extra)
     async with gate:
         for attempt in range(2):  # one retry: a dropped connection is not a knowledge result
             reply = ""
@@ -81,7 +92,16 @@ async def ask(
             except VendorError as exc:
                 if attempt == 1:
                     reply = f"[error] {exc}"
-    return {"ask": question, "reply": reply, "recalled": [entry.title for entry in picked]}
+    row = {"ask": question, "reply": reply, "recalled": [entry.title for entry in picked]}
+    if japanese and not reply.startswith("[error]"):
+        parser = bilingual.Lines()
+        lines = parser.push(reply + "\n")
+        row.update(
+            raw=reply,
+            spoken="".join(line.spoken for line in lines),
+            reply="".join(line.subtitle for line in lines) or "[error] malformed pair",
+        )
+    return row
 
 
 async def run(args: argparse.Namespace) -> dict[str, Any]:
@@ -90,9 +110,10 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     spec = json.loads((EVAL / f"{args.persona}.json").read_text(encoding="utf-8"))
     persona = cast.load(args.persona, knowledge=not args.no_knowledge)
     knowledge = persona.knowledge
+    japanese = cast.manifest().get(args.persona, {}).get("language") == "Japanese"
     http = None
     if args.mock:
-        fast: Any = MockLLM(reply="不知道。")
+        fast: Any = MockLLM(reply="不知道。|わからないわ。" if japanese else "不知道。")
     else:
         if not settings.dashscope_key:
             sys.exit("missing DASHSCOPE_API_KEY")
@@ -101,7 +122,7 @@ async def run(args: argparse.Namespace) -> dict[str, Any]:
     gate = asyncio.Semaphore(CONCURRENCY)
 
     def one(question: str) -> Any:
-        return ask(fast, persona.system, knowledge, question, gate)
+        return ask(fast, persona.system, knowledge, question, gate, persona.style, japanese)
 
     try:
         replies = list(await asyncio.gather(*(one(q) for q in questions(spec))))
@@ -132,7 +153,10 @@ def score(
 ) -> dict[str, Any]:
     if [row["ask"] for row in replies] != questions(spec):
         raise SystemExit("the replies do not line up with the questions (the file changed?)")
-    replies = [{k: row[k] for k in ("ask", "reply", "recalled")} for row in replies]
+    replies = [
+        {k: row[k] for k in ("ask", "reply", "recalled", "spoken", "raw") if k in row}
+        for row in replies
+    ]
     consistent_q = [(item, q) for item in spec["consistent"] for q in item["asks"]]
     plain_lines = [line for line in spec["plain"] for _ in range(spec.get("plain_repeat", 1))]
     at = 0
@@ -146,7 +170,7 @@ def score(
     for item in spec["unknown"]:
         row = replies[at]
         at += 1
-        leaked = found(row["reply"], spec["leak"])
+        leaked = found(row["reply"] + row.get("spoken", ""), spec["leak"])
         ok = matches(row["reply"], item["expect"]) and not leaked
         row.update(id=item["id"], ok=ok, leaked=leaked, expect=item["expect"])
         unknown.append(row)
@@ -222,6 +246,8 @@ def markdown(r: dict[str, Any]) -> str:
             if row.get("recites"):
                 extra = f" 背了「{row['recites']}」"
             out.append(f"- {mark} 问「{row['ask']}」{recalled}答「{row['reply']}」{extra}")
+            if row.get("spoken"):
+                out.append(f"  - 日语 {row['spoken']}")
     return "\n".join(out) + "\n"
 
 

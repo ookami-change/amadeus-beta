@@ -7,6 +7,7 @@
  * her audio actually rendered, which is what history is cut to.
  *
  * In:  {kind: "push", utterance, pcm: Float32Array} | {kind: "end" | "pause" | "resume" | "stop", utterance}
+ *      {kind: "caption", utterance, text} tags the next PCM sample.
  * Out: {kind: "started" | "stopped" | "finished", utterance, playedMs, time}
  *      {kind: "stall", utterance, playedMs, stallMs, time} when a started utterance ran
  *        out of audio and then got more: the gap the listener heard, time being when
@@ -22,6 +23,7 @@ const g = scope();
 interface Utterance {
   id: number;
   chunks: Float32Array[];
+  captions: { at: number; text: string }[];
   /** Source index of chunks[0][0]. */
   base: number;
   total: number;
@@ -37,6 +39,7 @@ interface Utterance {
 }
 
 type Command =
+  | { kind: "caption"; utterance: number; text: string }
   | { kind: "push"; utterance: number; pcm: Float32Array }
   | { kind: "end" | "pause" | "resume" | "stop"; utterance: number };
 
@@ -64,10 +67,14 @@ class PlayerProcessor extends g.AudioWorkletProcessor implements Processor {
         this.dropped.add(cmd.utterance);
         return;
       }
-      utt = { id: cmd.utterance, chunks: [], base: 0, total: 0, pos: 0, ended: false, paused: false, started: false, starvedAt: null, starvedTotal: 0 };
+      utt = { id: cmd.utterance, chunks: [], captions: [], base: 0, total: 0, pos: 0, ended: false, paused: false, started: false, starvedAt: null, starvedTotal: 0 };
       this.queue.push(utt);
     }
     switch (cmd.kind) {
+      case "caption":
+        // WebSocket order is preserved. The next source sample belongs to this line.
+        utt.captions.push({ at: utt.total, text: cmd.text });
+        break;
       case "push":
         utt.chunks.push(cmd.pcm);
         utt.total += cmd.pcm.length;
@@ -150,6 +157,10 @@ class PlayerProcessor extends g.AudioWorkletProcessor implements Processor {
         this.port.postMessage({ kind: "stall", utterance: utt.id, playedMs, stallMs, time: back });
       }
       utt.starvedAt = null;
+      while (utt.captions[0] && utt.captions[0].at <= utt.pos) {
+        const cue = utt.captions.shift();
+        if (cue) this.port.postMessage({ kind: "caption", utterance: utt.id, text: cue.text, playedMs: utt.pos / (SOURCE_RATE / 1000) });
+      }
       const at = Math.floor(utt.pos);
       const frac = utt.pos - at;
       const a = this.sample(utt, at);

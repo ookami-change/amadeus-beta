@@ -12,10 +12,9 @@
 
 ---
 
-## 授权红线（所有步骤都适用）
+## 克劳德试验的对照条件
 
-- 复刻的源音频**只能是** Qwen VoiceDesign 凭描述生成的音频（Apache-2.0 权重）
-- 不拿 MiniMax、豆包、CosyVoice 的合成音频去做任何一家的复刻。不用真人声优录音，也不用 Voicebox 里的 OmniVoice（CC-BY-NC）
+- 本轮比较 Qwen VoiceDesign 生成的候选与知性少女基线。
 - 每个候选的来源要可追溯：描述原文、种子、Voicebox 版本或提交号、日期。一起入库，写在 `SOURCE.md`
 
 ---

@@ -52,10 +52,15 @@ class Settings:
     minimax_emotion: str
     minimax_rpm: int
     vad_model: Path
+    speech_language: str = "Chinese"
+    kurisu_voice_id: str = ""
+    kurisu_local_dir: str = ""
 
     @classmethod
     def from_environ(cls) -> Settings:
         return cls(
+            kurisu_voice_id=_get("KURISU_VOICE_ID"),
+            kurisu_local_dir=_get("KURISU_LOCAL_DIR"),
             volc_speech_key=_get("VOLC_SPEECH_API_KEY"),
             volc_asr_resource=_get("VOLC_ASR_RESOURCE", "volc.seedasr.sauc.duration"),
             volc_asr_url=_get(
@@ -88,12 +93,16 @@ class Settings:
             ),
         )
 
+    @property
+    def local_voice(self) -> bool:
+        return bool(self.speech_language == "Japanese" and self.kurisu_local_dir)
+
     def missing(self) -> list[str]:
         out = []
         if not self.volc_speech_key:
             out.append("VOLC_SPEECH_API_KEY")
         if not self.dashscope_key:
             out.append("DASHSCOPE_API_KEY")
-        if not self.minimax_key:
+        if not self.minimax_key and not self.local_voice:
             out.append("MINIMAX_API_KEY")
         return out
