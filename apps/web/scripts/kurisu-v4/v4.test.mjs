@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { initializeCanvas, readPsd } from "ag-psd";
 import { createServer } from "vite";
 import { reactionsFor } from "./expressions.mjs";
 import { portraitMotions } from "./portrait.mjs";
@@ -23,7 +24,7 @@ const life = await vite.ssrLoadModule("/src/live2d/kurisu/life.ts");
 const { avatarProfile } = await vite.ssrLoadModule("/src/live2d/profile.ts");
 const { Gaze } = await vite.ssrLoadModule("/src/gaze.ts");
 const { neutralPose } = await vite.ssrLoadModule("/src/pose.ts");
-const { ConversationPose, upperLid } = await vite.ssrLoadModule("/src/live2d/kurisu/portrait.ts");
+const { ConversationPose, upperLid, lapelWisp } = await vite.ssrLoadModule("/src/live2d/kurisu/portrait.ts");
 await vite.close();
 
 test("the conversation selects V4 for Kurisu and preserves the sample benchmark", () => {
@@ -72,6 +73,58 @@ test("Kurisu retains her own idle, looks up to think and returns for the speech 
   assert.ok(Math.abs(cue.eyeY) < .05 && cue.breath > .8);
   gaze.converse(false);
   assert.equal(gaze.directing, false);
+});
+
+test("portrait hair stays continuous at the ear and clears the white lapel", () => {
+  initializeCanvas(() => { throw Error("Unexpected canvas"); }, (width, height) => ({
+    width, height, data: new Uint8ClampedArray(width * height * 4),
+  }));
+  const psd = readPsd(read("portrait/kurisu.psd"), { useImageData: true, skipCompositeImageData: true });
+  const back = psd.children.find(l => l.name === "back hair");
+  const front = psd.children.find(l => l.name === "front hair");
+  // Coordinates refer to draw.cjs's portrait viewBox. A detached ink stroke
+  // creates another opaque run, even if the main silhouette looks unchanged.
+  const px = x => Math.ceil((x - 106) * psd.width / 368);
+  const py = y => Math.ceil((y - 77) * psd.height / 368);
+  function check(layer, x0, x1, y0, y1, expected) {
+    const { left, top, imageData: { width, data } } = layer;
+    for (let y = py(y0); y < py(y1); y++) {
+      let count = 0, inside = false;
+      for (let x = Math.max(left, px(x0)); x < Math.min(left + width, px(x1)); x++) {
+        const opaque = data[4 * ((y - top) * width + x - left) + 3] >= 128;
+        if (opaque && !inside) count++;
+        inside = opaque;
+      }
+      assert.equal(count, expected, layer.name + " at row " + y);
+    }
+  }
+  check(back, 330, 397, 242, 310, 1);
+  check(front, 305, 370, 350, 388, 1);
+  check(front, 215, 244, 316, 340, 0);
+  check(front, 244, 268, 316, 340, 1);
+});
+
+test("the lapel wisp follows the turn without swapping its two edges", () => {
+  const points = new Float32Array([277, 298, 323, 345].flatMap((y, i) => {
+    const radius = (4 - i) / 368;
+    const h = (261 - y) / 368;
+    return [-radius, h, radius, h];
+  }));
+  const rest = points.slice();
+  const apply = lapelWisp(points);
+  apply();
+  assert.deepEqual(points, rest);
+  for (const direction of [-1, 1]) {
+    points.set(rest);
+    for (let i = 0; i < points.length; i += 2) points[i] += direction * .036;
+    // A strong turn pinches the two sides past each other at the tip.
+    [points[12], points[14]] = [points[14], points[12]];
+    const rootX = points[0];
+    apply();
+    assert.equal(points[0], rootX);
+    assert.ok(Math.abs((points[14] - points[12]) - (rest[14] - rest[12])) < 1e-6);
+    assert.ok(Math.abs((points[14] + points[12]) / 2 - direction * .036) < 1e-6);
+  }
 });
 
 test("upper lids follow the eye's tilt, keep the mask aligned and leave smiles and blinks alone", () => {

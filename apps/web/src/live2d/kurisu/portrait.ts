@@ -114,6 +114,41 @@ export function upperLid(lash: Float32Array, white: Float32Array, side: "L" | "R
   };
 }
 
+// The free wisp over the left lapel is only a few vertices wide. On a
+// large turn its two edges can cross. Sample the motion of three sections
+// and bend both edges together, preserving the taper painted in the PSD.
+export function lapelWisp(vertices: Float32Array) {
+  const rest = vertices.slice();
+  const sections = [298, 323, 345].map(y => ({ y, points: [] as number[], dx: 0, dy: 0 }));
+  const tip: { i: number; weight: number; a: number; b: number; c: number }[] = [];
+  for (let i = 0; i < rest.length; i += 2) {
+    const y = 261 - rest[i + 1] * 368;
+    for (const section of sections) {
+      if (Math.abs(section.y - y) < 8) section.points.push(i);
+    }
+    if (y <= 292) continue;
+    const t = clamp((y - 298) / 47, 0, 1);
+    tip.push({ i, weight: fill(y, 292, 320), a: (1 - t) ** 2, b: 2 * (1 - t) * t, c: t * t });
+  }
+  if (sections.some(s => !s.points.length)) throw Error("胸像鬓发网格缺少发梢");
+  return () => {
+    for (const s of sections) {
+      let dx = 0, dy = 0;
+      for (const i of s.points) {
+        dx += vertices[i] - rest[i];
+        dy += vertices[i + 1] - rest[i + 1];
+      }
+      s.dx = dx / s.points.length;
+      s.dy = dy / s.points.length;
+    }
+    const [root, bend, end] = sections;
+    for (const { i, weight, a, b, c } of tip) {
+      vertices[i] += weight * (rest[i] + a * root.dx + b * bend.dx + c * end.dx - vertices[i]);
+      vertices[i + 1] += weight * (rest[i + 1] + a * root.dy + b * bend.dy + c * end.dy - vertices[i + 1]);
+    }
+  };
+}
+
 // The original portrait artboard uses 368 units per model unit. Cache the
 // influence of the clavicle, tie and hair ends on the neutral mesh only.
 // Keep Cubism's animated vertices intact for the next physics step.
@@ -153,6 +188,7 @@ export function portraitDrape(rig: Live2DAvatar) {
   // as the brows come down. Expand along the rotated face's vertical axis.
   // Both lips follow the mouth. Both lash lines follow the sclera mask.
   const mesh = (name: string) => layers[drawables.ids.indexOf("ArtMesh" + name)].vertices;
+  const wisp = lapelWisp(mesh("FrontHair3"));
   const lips = [mesh("Mouth"), mesh("Mouth_lip_0"), mesh("Mouth_lip_1")];
   const eyes = (["L", "R"] as const).map(side => ({
     parts: [mesh("Eyewhite" + side), mesh("Eyelash" + side)],
@@ -198,6 +234,7 @@ export function portraitDrape(rig: Live2DAvatar) {
           + drape[j] * (up + .7 * angle)) / 368;
       }
     }
+    wisp();
     expand(lips, .245 * jaw() * fill(mouth(), .6, .98));
     for (const eye of eyes) {
       expand(eye.parts, .21 * eye.lift() * fill(eye.open(), 1.38, 1.86));
