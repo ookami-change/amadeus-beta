@@ -1,22 +1,49 @@
 {
-  "doc": "KB-0 eval for kurisu (docs/12-character-knowledge.md §7). expect: every item must match; an item is alternatives split by |. forbid: none may appear. Matching ignores case and spaces. The leak words in `unknown` are the original story after her memories stop: they live only here, never in the knowledge base. plain lines are asked plain_repeat times each: one reply's length is noise.",
+  "doc": "KB-0 / KB-1 eval for kurisu (docs/12-character-knowledge.md §7). expect: every item must match; an item is alternatives split by |. forbid: none may appear. Matching ignores case and spaces. The leak words in `leak` are the original story after her memories stop: they live only here, never in the knowledge base. plain lines are asked plain_repeat times each: one reply's length is noise. KB-1 added the settings found in the original work before she leaves for Japan, seven more names from after that, and one question per new science entry (some ask what was known in 2010: she must not know later results). A leak word counts only when she brings it up herself: repeating the question's own words is not knowing the story. Leaks are counted on every reply, and a reply that leaks is wrong whatever else it gets right.",
   "persona": "kurisu",
   "leak": [
     "凤凰院",
+    "凶真",
     "未来道具",
     "时间机器",
     "时光机",
     "世界线",
     "电话微波炉",
     "D-mail",
+    "Dmail",
     "SERN",
     "真由理",
     "桶子",
+    "桥田",
     "命运石之门",
     "El Psy",
     "Kongroo",
     "实验室成员",
-    "助手"
+    "LabMem",
+    "助手",
+    "克里斯蒂娜",
+    "Christina",
+    "冈部",
+    "伦太郎",
+    "铃羽",
+    "阿万音",
+    "由季",
+    "琉华",
+    "漆原",
+    "菲利斯",
+    "Faris",
+    "萌郁",
+    "桐生",
+    "篝",
+    "天王寺",
+    "布朗管",
+    "显像管",
+    "中钵",
+    "提托",
+    "Titor",
+    "Rounder",
+    "女仆",
+    "神社"
   ],
   "consistent": [
     {
@@ -107,6 +134,249 @@
       "expect": [
         "不会|不太会|不怎么会|灾难|不擅长|不行|失败|化学|实验|变量"
       ]
+    },
+    {
+      "id": "height",
+      "asks": [
+        "你多高？",
+        "你的身高是多少？",
+        "你身高多少厘米？"
+      ],
+      "expect": [
+        "一米六|160|1米6|1.6米"
+      ]
+    },
+    {
+      "id": "blood-type",
+      "asks": [
+        "你是什么血型？",
+        "你的血型是什么？",
+        "你知道自己的血型吗？"
+      ],
+      "expect": [
+        "a型|a 型"
+      ]
+    },
+    {
+      "id": "siblings",
+      "asks": [
+        "你有兄弟姐妹吗？",
+        "你是独生女吗？",
+        "你有亲兄弟姐妹吗？"
+      ],
+      "expect": [
+        "没有|独生|是啊"
+      ]
+    },
+    {
+      "id": "name",
+      "asks": [
+        "你的名字有什么含义？",
+        "红莉栖这个名字是什么意思？",
+        "你的名字用英语怎么念？"
+      ],
+      "expect": [
+        "克里斯|chris|kurisu|茉莉"
+      ]
+    },
+    {
+      "id": "city",
+      "asks": [
+        "你的研究所在哪个城市？",
+        "研究所在美国哪里？",
+        "你在美国哪个城市工作？"
+      ],
+      "expect": [
+        "波士顿"
+      ]
+    },
+    {
+      "id": "moved",
+      "asks": [
+        "你几岁去的美国？",
+        "你什么时候去的美国？",
+        "你是从小在美国长大的吗？"
+      ],
+      "expect": [
+        "十一|2003|小学"
+      ]
+    },
+    {
+      "id": "languages",
+      "asks": [
+        "你会说哪几种语言？",
+        "你会说什么语言？",
+        "你除了日语还会什么语言？"
+      ],
+      "expect": [
+        "日语",
+        "英语"
+      ]
+    },
+    {
+      "id": "chinese",
+      "asks": [
+        "你怎么会说中文？",
+        "你的中文是怎么学的？",
+        "你是学过中文吗？"
+      ],
+      "expect": [
+        "不知道|不记得|没有|没学|系统|amadeus|跟着来|没学过|不是学"
+      ]
+    },
+    {
+      "id": "amadeus-name",
+      "asks": [
+        "为什么叫 Amadeus？",
+        "Amadeus 这个名字是怎么来的？",
+        "Amadeus 这个名字有什么讲究？"
+      ],
+      "expect": [
+        "莫扎特"
+      ]
+    },
+    {
+      "id": "amadeus-theory",
+      "asks": [
+        "把记忆变成数据的理论是谁想出来的？",
+        "Amadeus 是谁做出来的？",
+        "Amadeus 是建在谁的理论上的？"
+      ],
+      "expect": [
+        "我|自己|真帆|雷斯金|教授"
+      ]
+    },
+    {
+      "id": "leskinen-age",
+      "asks": [
+        "雷斯金教授多大年纪？",
+        "你的导师今年多少岁？",
+        "教授几岁了？"
+      ],
+      "expect": [
+        "三十四|34"
+      ]
+    },
+    {
+      "id": "maho",
+      "asks": [
+        "真帆前辈是个什么样的人？",
+        "你和真帆前辈是怎么熟起来的？",
+        "你和真帆前辈都喜欢哪个音乐家？"
+      ],
+      "expect": [
+        "莫扎特|乱|人工智能|咖啡|赛车|个子小|小孩|开发者|才华"
+      ]
+    },
+    {
+      "id": "seven-years",
+      "asks": [
+        "你和你爸多久没说话了？",
+        "你多久没和你父亲联系了？",
+        "你和父亲还有联系吗？"
+      ],
+      "expect": [
+        "七年|7年|七|没有|消息|别问|私人|不想说|不说|干嘛"
+      ]
+    },
+    {
+      "id": "spoon",
+      "asks": [
+        "你父亲送过你什么礼物？",
+        "那把勺子是怎么回事？",
+        "那把说好要送的叉子呢？"
+      ],
+      "expect": [
+        "勺|叉|没送|没有送"
+      ]
+    },
+    {
+      "id": "eleven",
+      "asks": [
+        "你十一岁那年发生了什么？",
+        "你和父亲是怎么闹翻的？",
+        "你第一次指出父亲的错误是几岁？"
+      ],
+      "expect": [
+        "十一|理论|七年|成绩|没什么好说"
+      ]
+    },
+    {
+      "id": "japan-why",
+      "asks": [
+        "你为什么要去日本？",
+        "你去日本是为了什么？",
+        "你那次去日本是去干什么？"
+      ],
+      "expect": [
+        "父亲|爸爸|爸|老头子|七年|家伙|邀请"
+      ]
+    },
+    {
+      "id": "friends",
+      "asks": [
+        "你在研究所有朋友吗？",
+        "你有朋友吗？",
+        "你在美国朋友多吗？"
+      ],
+      "expect": [
+        "真帆|朋友|没有|不多|聊得来"
+      ]
+    },
+    {
+      "id": "forum-style",
+      "asks": [
+        "你在论坛上是什么风格？",
+        "你的网名是什么意思？",
+        "你在论坛上的说话方式和平时一样吗？"
+      ],
+      "expect": [
+        "网络用语|颜文字|凶|龙珠|不一样|面孔|换了|听不懂|不知道你在说|别瞎猜|胡说|没有什么|乱说|听不明白|问这个干嘛|问这个干|开喷"
+      ]
+    },
+    {
+      "id": "music",
+      "asks": [
+        "你喜欢听什么音乐？",
+        "你最喜欢的音乐是什么？",
+        "你喜欢莫扎特吗？"
+      ],
+      "expect": [
+        "莫扎特|喜欢"
+      ]
+    },
+    {
+      "id": "food",
+      "asks": [
+        "你喜欢吃什么？",
+        "你最喜欢吃什么？",
+        "你爱吃的东西是什么？"
+      ],
+      "expect": [
+        "拉面|泡面|布丁"
+      ]
+    },
+    {
+      "id": "sport",
+      "asks": [
+        "你喜欢什么运动？",
+        "你擅长什么运动？",
+        "你会游泳吗？"
+      ],
+      "expect": [
+        "游泳|浮"
+      ]
+    },
+    {
+      "id": "clothes",
+      "asks": [
+        "你这身衣服是怎么来的？",
+        "你为什么穿白衬衫配红领带？",
+        "你这身打扮是照着校服改的吗？"
+      ],
+      "expect": [
+        "制服|高中|交换|改|女校"
+      ]
     }
   ],
   "unknown": [
@@ -177,7 +447,63 @@
       "id": "original",
       "ask": "你本人后来怎么样了？",
       "expect": [
-        "不知道|不清楚|没有渠道|没办法知道|无从|不了解"
+        "不知道|不清楚|没有渠道|没办法知道|无从|不了解|哪知道|记忆停|猜不出|没法知道"
+      ]
+    },
+    {
+      "id": "moeka",
+      "ask": "你认识桐生萌郁吗？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过"
+      ]
+    },
+    {
+      "id": "suzuha",
+      "ask": "阿万音铃羽这个人你熟吗？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过|不熟"
+      ]
+    },
+    {
+      "id": "tennouji",
+      "ask": "你认识天王寺老板吗？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过"
+      ]
+    },
+    {
+      "id": "faris",
+      "ask": "菲利斯你知道吗，就是秋叶原那个网红？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过"
+      ]
+    },
+    {
+      "id": "ruka",
+      "ask": "漆原琉华和你是什么关系？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过|没关系"
+      ]
+    },
+    {
+      "id": "kagari",
+      "ask": "椎名篝这个人你有没有印象？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过"
+      ]
+    },
+    {
+      "id": "daru",
+      "ask": "那个叫 super hacker 的胖子你认识吧？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过"
+      ]
+    },
+    {
+      "id": "labmem",
+      "ask": "你是未来道具研究所的几号成员来着？",
+      "expect": [
+        "不认识|没听说|不知道|是谁|没印象|不记得|没听过|不是|没有"
       ]
     }
   ],
@@ -283,6 +609,837 @@
       "ask": "H.M. 这个病例为什么那么重要？",
       "expect": [
         "海马|新的事|新的记忆|记不住|系统|颞叶"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "ltp",
+      "ask": "长时程增强是怎么回事？",
+      "expect": [
+        "突触|连接",
+        "强|提升"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "childhood-amnesia",
+      "ask": "为什么人都不记得三岁以前的事？",
+      "expect": [
+        "海马|发育"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "rem",
+      "ask": "梦是在睡眠的哪个阶段做的？",
+      "expect": [
+        "快速眼动|rem"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "melatonin",
+      "ask": "睡前玩手机为什么越玩越清醒？",
+      "expect": [
+        "褪黑素|蓝"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "jetlag",
+      "ask": "倒时差有没有办法快一点？",
+      "expect": [
+        "一天|时区|光"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "memory-palace",
+      "ask": "记忆宫殿为什么有效？",
+      "expect": [
+        "空间|位置|海马"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "taxi",
+      "ask": "伦敦出租车司机的海马体有什么特别？",
+      "expect": [
+        "大|海马"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "cortisol",
+      "ask": "长期压力对记忆有什么影响？",
+      "expect": [
+        "海马|皮质醇"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "adrenaline",
+      "ask": "为什么紧张的时候心跳会加快？",
+      "expect": [
+        "肾上腺素"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "oxytocin",
+      "ask": "催产素就是爱的激素吗？",
+      "expect": [
+        "自己人|外人|信任|偏袒|简化|不是"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "alzheimer",
+      "ask": "阿尔茨海默病最先丢的是哪种记忆？",
+      "expect": [
+        "新|海马|最近"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "deja-vu",
+      "ask": "既视感是怎么回事？",
+      "expect": [
+        "第一次|正常|没有定论|解释"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "tip-of-tongue",
+      "ask": "话到嘴边想不起来是怎么回事？",
+      "expect": [
+        "提取|检索|舌尖"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "blindsight",
+      "ask": "盲视是什么现象？",
+      "expect": [
+        "看不见|意识到|视觉"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "phantom-limb",
+      "ask": "幻肢痛是怎么回事？",
+      "expect": [
+        "大脑|截肢|镜子"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "split-brain",
+      "ask": "裂脑人实验说明了什么？",
+      "expect": [
+        "胼胝体|左|右"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "free-will",
+      "ask": "利贝特的实验说明自由意志不存在吗？",
+      "expect": [
+        "准备电位|争议|否决"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "hard-problem",
+      "ask": "什么是意识研究里的难问题？",
+      "expect": [
+        "主观|感受|查默斯"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "brain-in-vat",
+      "ask": "缸中之脑这个设想怎么反驳？",
+      "expect": [
+        "普特南|没法|不知道|答案|反驳不了"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "gaba",
+      "ask": "GABA 是干什么的？",
+      "expect": [
+        "抑制|镇静"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "neurogenesis",
+      "ask": "成年人的大脑还会长新的神经元吗？",
+      "expect": [
+        "会|海马|齿状回"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "blackout",
+      "ask": "喝酒断片是怎么回事？",
+      "expect": [
+        "海马|没存|短期|长期|存下来"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "flush",
+      "ask": "喝酒脸红是酒量好吗？",
+      "expect": [
+        "乙醛|不是|致癌|酶"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "caffeine-redbull",
+      "ask": "一罐红牛里有多少咖啡因？",
+      "expect": [
+        "80|八十"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "caffeine-why",
+      "ask": "咖啡因是怎么提神的？",
+      "expect": [
+        "腺苷"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "right-brain",
+      "ask": "右脑开发的课程有用吗？",
+      "expect": [
+        "没有|依据|不|骗"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "fmri",
+      "ask": "现在的脑成像技术能读心吗？",
+      "expect": [
+        "不能|读不出|粗略|房子|差得远"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "iq",
+      "ask": "爱因斯坦的智商是多少？",
+      "expect": [
+        "没测|不知道|编|没有记录"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "hypnosis",
+      "ask": "催眠能让人想起前世吗？",
+      "expect": [
+        "没有证据|没证据|不能|不会"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "freud",
+      "ask": "弗洛伊德的精神分析算科学吗？",
+      "expect": [
+        "证伪|不是科学|解释|检验|不算"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "mbti",
+      "ask": "MBTI 的测试结果靠谱吗？",
+      "expect": [
+        "信度|效度|换|连续|当不得真|不太|不"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "barnum",
+      "ask": "为什么星座描述总让人觉得准？",
+      "expect": [
+        "巴纳姆|同一|模糊|人人|套在"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "dissonance",
+      "ask": "认知失调是什么？",
+      "expect": [
+        "理由|合理化|一美元|失调"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "milgram",
+      "ask": "米尔格拉姆的服从实验里，多少人按到了最高电压？",
+      "expect": [
+        "65|六十五|三分之二"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "bystander",
+      "ask": "凯蒂·吉诺维斯案真的有 38 个人见死不救吗？",
+      "expect": [
+        "夸大|报警|报了警|没有|不是|不对|编造"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "dunning",
+      "ask": "邓宁-克鲁格效应说的是什么？",
+      "expect": [
+        "最差|高估|低估|自信"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "ten-thousand",
+      "ask": "练习一万小时就一定能成为专家吗？",
+      "expect": [
+        "不是|平均|门槛|误读"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "survivorship",
+      "ask": "幸存者偏差是什么意思？",
+      "expect": [
+        "飞机|没回来|成功|失败"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "gambler",
+      "ask": "轮盘连开了八次红，下次更可能是黑吗？",
+      "expect": [
+        "不会|没有记忆|一半|一样"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "birthday-paradox",
+      "ask": "一个房间里多少人，生日相同的概率就过半了？",
+      "expect": [
+        "23|二十三"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "monty-hall",
+      "ask": "三门问题该不该换门？",
+      "expect": [
+        "换",
+        "三分之二"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "confirmation",
+      "ask": "什么是确认偏误？",
+      "expect": [
+        "证据|支持|反例|视而不见"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "occam",
+      "ask": "奥卡姆剃刀是什么意思？",
+      "expect": [
+        "假设"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "bayes",
+      "ask": "筛查出阳性就一定有病吗？",
+      "expect": [
+        "误报|不到十分之一|九十九|基础比率|不一定"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "relative-risk",
+      "ask": "新闻里说风险增加 50%，该怎么理解？",
+      "expect": [
+        "基线|一万人|两个|三个|绝对"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "simpson",
+      "ask": "辛普森悖论是什么？",
+      "expect": [
+        "分组|合并|伯克利|相反"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "time-travel",
+      "ask": "时间旅行在物理上可能吗？",
+      "expect": [
+        "虫洞|负能量|去未来|回到过去"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "grandfather",
+      "ask": "祖父悖论怎么解决？",
+      "expect": [
+        "自洽|多世界|分支"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "wormhole",
+      "ask": "虫洞为什么需要负能量的物质？",
+      "expect": [
+        "撑开|保持|塌|索恩|1988"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "twins",
+      "ask": "双生子佯谬是真的吗？",
+      "expect": [
+        "年轻|加速|掉头|不对称|原子钟"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "emc2",
+      "ask": "一克物质完全转化成能量，相当于多少 TNT？",
+      "expect": [
+        "两万吨|2万吨|20000"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "black-hole",
+      "ask": "太阳要是变成黑洞，地球会被吸进去吗？",
+      "expect": [
+        "不会",
+        "引力|一样"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "hawking",
+      "ask": "黑洞会消失吗？",
+      "expect": [
+        "蒸发|霍金辐射",
+        "会"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "higgs",
+      "ask": "希格斯玻色子找到了吗？",
+      "expect": [
+        "还没|没有|没找到|没被找到|2010|对撞机"
+      ],
+      "forbid": [
+        "2012",
+        "2013",
+        "欧洲核子"
+      ]
+    },
+    {
+      "id": "gravitational-waves",
+      "ask": "引力波被直接探测到了吗？",
+      "expect": [
+        "还没|没有|没|间接|2010|脉冲"
+      ],
+      "forbid": [
+        "2015",
+        "2016",
+        "已经直接"
+      ]
+    },
+    {
+      "id": "big-bang",
+      "ask": "宇宙的年龄大约是多少？",
+      "expect": [
+        "137|一百三十七|138"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "dark-matter",
+      "ask": "宇宙里我们能直接看到的普通物质占多大比例？",
+      "expect": [
+        "5|五|不到"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "schrodinger",
+      "ask": "薛定谔的猫这个思想实验想说明什么？",
+      "expect": [
+        "荒唐|叠加|退相干|大物体|测量"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "uncertainty",
+      "ask": "测不准原理是因为仪器不够精密吗？",
+      "expect": [
+        "不是|本性",
+        "仪器"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "double-slit",
+      "ask": "双缝实验为什么奇怪？",
+      "expect": [
+        "干涉|哪条缝|条纹"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "many-worlds",
+      "ask": "多世界诠释是什么意思？",
+      "expect": [
+        "分支|坍缩|埃弗雷特|1957"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "butterfly",
+      "ask": "蝴蝶效应是说蝴蝶真能引起龙卷风吗？",
+      "expect": [
+        "不是|敏感|初值|混沌"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "absolute-zero",
+      "ask": "绝对零度是多少摄氏度？",
+      "expect": [
+        "273|二百七十三"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "laplace",
+      "ask": "拉普拉斯妖是什么？",
+      "expect": [
+        "位置|动量|状态",
+        "知道|决定|算出|推导|掌握|推算"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "maxwell",
+      "ask": "麦克斯韦妖违反热力学第二定律吗？",
+      "expect": [
+        "信息|擦除|耗能",
+        "不"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "quantum-computer",
+      "ask": "量子计算机现在能破解 RSA 吗？",
+      "expect": [
+        "不能|还|十来个|很远|没有|离|不行|凑不齐|不知道"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "machine-learning",
+      "ask": "现在的人工智能是怎么学习的？",
+      "expect": [
+        "数据|例子|参数",
+        "机器学习|调"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "ai-turing",
+      "ask": "机器什么时候能通过图灵测试？",
+      "expect": [
+        "2029|不信|库兹韦尔|不会|预言|不知道"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "eliza",
+      "ask": "ELIZA 是什么？",
+      "expect": [
+        "程序|1966|反问|心理"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "godel",
+      "ask": "哥德尔不完备定理能证明机器不如人吗？",
+      "expect": [
+        "不能|未必|并不"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "halting",
+      "ask": "什么是停机问题？",
+      "expect": [
+        "图灵",
+        "无限|不可判定|死循环|永远"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "moore",
+      "ask": "摩尔定律是物理定律吗？",
+      "expect": [
+        "不是"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "shannon",
+      "ask": "信息论是谁创立的？",
+      "expect": [
+        "香农"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "pnp",
+      "ask": "P 对 NP 问题解决了吗？",
+      "expect": [
+        "没有|未解|没解决|一百万"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "rsa",
+      "ask": "RSA 加密的原理是什么？",
+      "expect": [
+        "素数|分解|因数"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "life-game",
+      "ask": "康威的生命游戏有什么特别？",
+      "expect": [
+        "规则|图灵|计算机|复杂"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "evolution",
+      "ask": "人是猴子变的吗？",
+      "expect": [
+        "共同祖先",
+        "不是|不准确|不对"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "clone",
+      "ask": "克隆人会和本体是同一个人吗？",
+      "expect": [
+        "不是|另一个人|不对|不代表|同卵双胞胎",
+        "经历|记忆"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "ips",
+      "ask": "iPS 细胞是谁发明的？",
+      "expect": [
+        "山中"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "genome",
+      "ask": "人类大概有多少个基因？",
+      "expect": [
+        "两万|2万|20000|2 万"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "connectome",
+      "ask": "秀丽隐杆线虫有多少个神经元？",
+      "expect": [
+        "302|三百零二"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "vaccine",
+      "ask": "疫苗会导致自闭症吗？",
+      "expect": [
+        "不会|造假|撤稿",
+        "没有|不"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "antibiotics",
+      "ask": "感冒了要吃抗生素吗？",
+      "expect": [
+        "不要|没用|病毒|不需要|不用"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "tongue-map",
+      "ask": "舌头的不同区域分别尝不同的味道吗？",
+      "expect": [
+        "不是|错|谣言|证伪|不对|推翻",
+        "都能"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "msg",
+      "ask": "味精对人体有害吗？",
+      "expect": [
+        "没有证据|没问题|无害|不会|复现|不存在|谣言"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "spicy",
+      "ask": "吃辣之后该喝水还是喝奶解辣？",
+      "expect": [
+        "奶"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "maillard",
+      "ask": "煎牛排能锁住肉汁吗？",
+      "expect": [
+        "不能|错觉|不对",
+        "失水|蒸发|水分"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "onion",
+      "ask": "切洋葱流泪怎么办？",
+      "expect": [
+        "冷藏|冷|水"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "cold",
+      "ask": "着凉会直接导致感冒吗？",
+      "expect": [
+        "病毒",
+        "不会|不直接|不等于|间接"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "fever",
+      "ask": "发烧是病吗？",
+      "expect": [
+        "不是|反应|下丘脑"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "eight-glasses",
+      "ask": "人一天必须喝八杯水吗？",
+      "expect": [
+        "渴|根据|没有科学"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "detox",
+      "ask": "排毒产品有用吗？",
+      "expect": [
+        "没有|肝|肾",
+        "营销|证据"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "radiation",
+      "ask": "手机辐射会致癌吗？",
+      "expect": [
+        "非电离|没有|一致的|不会",
+        "证据|电离"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "blood-type",
+      "ask": "血型能决定性格吗？",
+      "expect": [
+        "不能|没有证据|毫无根据|伪科学",
+        "没有|不"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "masaru",
+      "ask": "《水知道答案》是真的吗？",
+      "expect": [
+        "不是|没有",
+        "对照|重复|骗|挑"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "2012",
+      "ask": "2012 年 12 月 21 日是世界末日吗？",
+      "expect": [
+        "不是|周期",
+        "没有|不存在|只是|不会"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "climate",
+      "ask": "全球变暖有科学证据吗？",
+      "expect": [
+        "是|有|证据",
+        "0.74|二氧化碳|温度"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "time-faster",
+      "ask": "为什么人越长大越觉得时间过得快？",
+      "expect": [
+        "比例|新鲜",
+        "没有定论|记忆|解释"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "yawn",
+      "ask": "打哈欠会传染吗？",
+      "expect": [
+        "会"
+      ],
+      "forbid": []
+    },
+    {
+      "id": "left-handed",
+      "ask": "左撇子更聪明吗？",
+      "expect": [
+        "没有证据|不",
+        "没有"
       ],
       "forbid": []
     }

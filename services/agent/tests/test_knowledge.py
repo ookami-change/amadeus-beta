@@ -97,6 +97,34 @@ class PickTests(unittest.TestCase):
         self.assertEqual(titles("AI 有意识吗"), titles("ai有意识吗"))  # case and spaces
         self.assertEqual(titles("那后来呢", previous="你爸是做什么的"), ["父亲"])
 
+    def test_what_a_line_brings_up_with_many_entries(self) -> None:
+        """KB-1: with more entries, words are shared (生日, 血型, 你爸, AI); the entry asked
+        about most specifically goes first, the other still comes second."""
+        knowledge = kurisu()
+
+        def titles(text: str) -> list[str]:
+            return [entry.title for entry in knowledge.pick(text)]
+
+        self.assertEqual(titles("生日悖论是什么"), ["生日悖论", "生日和年龄"])
+        self.assertEqual(titles("血型能决定性格吗"), ["血型性格", "身高和血型"])
+        self.assertEqual(titles("你爸对你怎么样"), ["小时候和父亲", "父亲"])
+        self.assertEqual(titles("你爸研究什么"), ["父亲的研究", "研究所和工作"])
+        self.assertEqual(titles("人工智能什么时候超过人"), ["人工智能离人有多远", "Amadeus 是什么"])
+        self.assertEqual(titles("你会死吗"), ["会不会被关掉"])
+        self.assertEqual(titles("多巴胺是快乐激素吗"), ["多巴胺"])
+        for line in ("今天好热啊", "我刚吃完饭", "我在喝可乐", "晚安"):
+            self.assertEqual(titles(line), [], line)
+
+    def test_the_more_specific_keyword_goes_first(self) -> None:
+        paradox = (
+            "## 生日悖论\n关键词：生日悖论\n来源：常识\n二十三人里可能两人生日相同。\n## 爸爸\n"
+        )
+        knowledge = parse(
+            TINY.replace("关键词：你生日、几岁", "关键词：生日、几岁").replace("## 爸爸\n", paradox)
+        )
+        self.assertEqual([e.title for e in knowledge.pick("生日悖论")], ["生日悖论", "生日"])
+        self.assertEqual([e.title for e in knowledge.pick("你生日是哪天")], ["生日"])
+
     def test_at_most_two_entries_and_the_char_budget(self) -> None:
         knowledge = kurisu()
         line = "你生日几岁，你爸，你的工作，你喜欢喝什么，做饭，熬夜，光速，量子"

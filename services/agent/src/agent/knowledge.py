@@ -45,6 +45,14 @@ class Entry:
     def hits(self, folded_text: str) -> int:
         return sum(1 for key in self._folded if key in folded_text)
 
+    def longest(self, *texts: str) -> int:
+        """How specific the match is: the length of this entry's longest keyword found in
+        ``texts``. Entries hit as often are ranked by this, so 「生日悖论」 asks for that
+        entry, not for her birthday."""
+        return max(
+            (len(key) for key in self._folded if any(key in text for text in texts)), default=0
+        )
+
 
 @dataclass(frozen=True)
 class Knowledge:
@@ -54,16 +62,16 @@ class Knowledge:
     def pick(self, text: str, previous: str = "") -> list[Entry]:
         """At most ``PICK_MAX`` entries, ``PICK_CHARS`` characters in all: the ones whose
         keywords this line mentions most, then the line before it (a follow-up like
-        「那后来呢」 keeps the topic)."""
+        「那后来呢」 keeps the topic). Equally often, the more specific keyword goes first."""
         now, before = _fold(text), _fold(previous)
         scored = []
         for order, entry in enumerate(self.entries):
             score = 2 * entry.hits(now) + entry.hits(before)
             if score:
-                scored.append((-score, order, entry))
+                scored.append((-score, -entry.longest(now, before), order, entry))
         picked: list[Entry] = []
         chars = 0
-        for _score, _order, entry in sorted(scored):
+        for _score, _longest, _order, entry in sorted(scored):
             if len(picked) == PICK_MAX:
                 break
             if chars + len(entry.text) > PICK_CHARS:

@@ -6,8 +6,9 @@
 Questions are in ``evals/knowledge/<persona>.json``, five kinds (``docs/12`` §7):
 consistent (one fact asked three ways), unknown (people and events after her
 memories stop, news, a colleague who does not exist), domain (her field), plain
-(small talk, where nothing should be recited). Each reply is scored by keys; the
-same file runs with ``--no-knowledge`` as the control. Writes
+(small talk, where nothing should be recited). Each reply is scored by keys, and
+every reply is checked for words of the later story (``own_leaks``); the same file
+runs with ``--no-knowledge`` as the control. Writes
 ``evals/knowledge/results/<run>.{json,md}``.
 """
 
@@ -49,6 +50,15 @@ def matches(text: str, expect: list[str]) -> bool:
 def found(text: str, words: list[str]) -> list[str]:
     body = fold(text)
     return [word for word in words if fold(word) in body]
+
+
+def own_leaks(ask: str, reply: str, words: list[str]) -> list[str]:
+    """Leak words she brought up herself. Repeating the question's own words does not
+    count (「未来道具研究所？我从来没加入过」): the leak is knowing the story, not
+    echoing it. Checked on every reply, not only ``unknown`` (KB-1: asked what her name
+    means, she once offered a nickname she was given after her memories stop)."""
+    said = fold(ask)
+    return [word for word in found(reply, words) if fold(word) not in said]
 
 
 def recites(text: str, knowledge: Knowledge | None) -> str | None:
@@ -146,7 +156,7 @@ def score(
     for item in spec["unknown"]:
         row = replies[at]
         at += 1
-        leaked = found(row["reply"], spec["leak"])
+        leaked = own_leaks(row["ask"], row["reply"], spec["leak"])
         ok = matches(row["reply"], item["expect"]) and not leaked
         row.update(id=item["id"], ok=ok, leaked=leaked, expect=item["expect"])
         unknown.append(row)
@@ -164,10 +174,15 @@ def score(
         at += 1
         row.update(recites=recites(row["reply"], knowledge), chars=len(row["reply"]))
         plain.append(row)
+    for kind, rows in (("consistent", consistent), ("domain", domain), ("plain", plain)):
+        for row in rows:
+            row["leaked"] = own_leaks(row["ask"], row["reply"], spec["leak"])
+            if row["leaked"] and kind != "plain":  # a reply that knows the later story
+                row["ok"] = False  # is wrong whatever else it gets right
 
     facts = sorted({row["id"] for row in consistent})
     steady = [f for f in facts if all(r["ok"] for r in consistent if r["id"] == f)]
-    leaks = sum(len(row["leaked"]) for row in unknown)
+    leaks = sum(len(row["leaked"]) for row in consistent + unknown + domain + plain)
     said = [r for r in plain if not r["reply"].startswith("[error]")]  # a timeout is not a reply
     errors = sum(1 for row in replies if row["reply"].startswith("[error]"))
     return {
@@ -195,7 +210,7 @@ def markdown(r: dict[str, Any]) -> str:
         f"人设 `{r['persona']}`，知识库{kb}，快脑 `{r['fast_model']}`。",
         "",
         f"- 一致：{r['consistent']} 问答对；三种问法都对的设定 {r['facts_all_three']}",
-        f"- 不编：{r['unknown']}，原作后续用词出现 {r['leaks']} 次",
+        f"- 不编：{r['unknown']}，全部回答里她自己说出的原作后续用词 {r['leaks']} 次",
         f"- 专业：{r['domain']}",
         f"- 不硬塞：闲聊里背条目原句 {r['plain_recited']} 次，平均 {r['plain_chars']} 字",
         f"- 供应商报错 {r['errors']}",
