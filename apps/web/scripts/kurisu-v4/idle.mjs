@@ -28,9 +28,9 @@ function make(duration, loop, fn) {
   const c = Curves.reduce((n, cr) => n + (cr.Segments.length - 2) / 3, 0);
   return { Version: 3, Meta: { Duration: duration, Fps: 60, Loop: loop, AreBeziersRestricted: true, CurveCount: Curves.length, TotalSegmentCount: c, TotalPointCount: c + Curves.length, UserDataCount: 0, TotalUserDataSize: 0, FadeInTime: loop ? .32 : .06, FadeOutTime: loop ? .46 : .07 }, Curves };
 }
-export function nativeMotions({ LivingIdle, blinkAt, focusDetails, fill }) {
+export function nativeMotions({ LivingIdle, blinkAt, focusDetails, fill }, portrait = false) {
   let seed = 2619143;
-  const idle = new LivingIdle(() => ((seed = seed * 16807 % 2147483647) / 2147483647));
+  const idle = new LivingIdle(() => ((seed = seed * 16807 % 2147483647) / 2147483647), portrait);
   function take(t, duration) {
     const p = { vowels: {} };
     idle.update(p, 1 / hz);

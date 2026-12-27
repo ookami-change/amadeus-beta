@@ -10,8 +10,8 @@ const assets = join(web, "../../assets/live2d/kurisu/v4");
 const sdk = join(web, "public/live2d");
 const scripts = join(web, "scripts/kurisu-v4");
 
-async function model(name) {
-  const dir = join(assets, name, "model");
+async function model() {
+  const dir = join(assets, "portrait", "model");
   const manifest = await readFile(join(dir, "avatar.model3.json"));
   const refs = JSON.parse(manifest).FileReferences;
   const motions = Object.values(refs.Motions).flat().map(motion => motion.File);
@@ -22,9 +22,9 @@ async function model(name) {
     }
     files["/rig/" + file] = await readFile(join(dir, file), "base64");
   }
-  const report = JSON.parse(await readFile(join(assets, name, "preview/report.json"), "utf8"));
+  const report = JSON.parse(await readFile(join(assets, "portrait", "preview/report.json"), "utf8"));
   const { height, x, y } = report.focus;
-  if (![height, x, y].every(Number.isFinite)) throw Error("Invalid focus for " + name);
+  if (![height, x, y].every(Number.isFinite)) throw Error("Invalid portrait focus");
   return { files, focus: JSON.stringify({ height, x, y }) };
 }
 
@@ -36,21 +36,15 @@ const result = await build({
   },
 });
 const entry = [result].flat().flatMap(bundle => bundle.output).find(item => item.isEntry);
-const portrait = await model("portrait");
-const full = await model("full");
+const portrait = await model();
 portrait.files["/input.wav"] = await readFile(join(assets, "C1.wav"), "base64");
 for (const file of await readdir(join(sdk, "shaders"))) {
   if (/^\w+\.(frag|vert)$/.test(file)) {
     portrait.files["/live2d/shaders/" + file] = await readFile(join(sdk, "shaders", file), "base64");
   }
 }
-// The full-body view overlays its own resources on the shared set.
-for (const key of Object.keys(full.files)) {
-  if (full.files[key] === portrait.files[key]) delete full.files[key];
-}
 const values = {
-  portrait: JSON.stringify(portrait.files), full: JSON.stringify(full.files),
-  portraitFocus: portrait.focus, fullFocus: full.focus,
+  portrait: JSON.stringify(portrait.files), portraitFocus: portrait.focus,
   core: await readFile(join(sdk, "live2dcubismcore.min.js"), "base64"),
   player: Buffer.from(entry.code).toString("base64"),
 };
@@ -60,6 +54,6 @@ const html = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
   return values[key];
 });
 // The HTML embeds the SDK. Keep generated files outside the working tree.
-const path = join(await mkdtemp(join(tmpdir(), "kurisu-v4-")), "Kurisu.html");
+const path = join(await mkdtemp(join(tmpdir(), "kurisu-v4-")), "Kurisu-Portrait.html");
 await writeFile(path, html, { flag: "wx", mode: 0o600 });
 console.log(path);

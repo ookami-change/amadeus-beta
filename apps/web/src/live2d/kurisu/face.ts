@@ -2,10 +2,12 @@ import { CubismFramework } from "@framework/live2dcubismframework";
 import type { CubismMotion } from "@framework/motion/cubismmotion";
 import type { CubismMotionQueueEntry } from "@framework/motion/cubismmotionqueueentry";
 import type { GL, Live2DAvatar } from "../avatar";
+import type { ConversationPose } from "./portrait";
 import { neutralPose } from "../../pose";
 import { Follow, fill, focusDetails, type LivingIdle, type blinkAt } from "./life";
 export type Reaction = {
   file: string;
+  name: string;
   time: number;
   motion: CubismMotion;
   entry: CubismMotionQueueEntry;
@@ -76,7 +78,7 @@ export function finish(rig: Live2DAvatar, gl: GL, variant: "full" | "portrait", 
   layer.getDrawableTextureIndex = () => slot;
   layer.getDrawableVertexUvs = () => uv;
   let warm = 0;
-  layer.getDrawableOpacity = () => warm * .78;
+  layer.getDrawableOpacity = () => warm * .61;
   // A small, camera-side catchlight. The iris shares the sclera's clipping
   // context, including the upper lid. Only UVs move relative to the iris.
   const glass = document.createElement("canvas");
@@ -146,69 +148,78 @@ export function finish(rig: Live2DAvatar, gl: GL, variant: "full" | "portrait", 
       }
     }
   }
-  const tone: Record<string, number> = {
-    Listen: .04, Question: -.19, Correct: -.31, Reflect: -.165, Deflect: -.335, Stay: -.04,
-    Angry: -.38, Tsundere: -.31, Cute: .28, Return: .12,
-  };
-  const base = .045, baseWidth = -.40;
-  const param = (name: string) => frameworkId('Param' + name);
-  const aperture = param('MouthOpenY'), lidL = param('EyeLOpen'), lidR = param('EyeROpen');
-  const lipIds = [aperture, mouth, width, left, right, param('MouthX'), param('MouthFunnel')];
+  const param = (name: string) => frameworkId("Param" + name);
+  const aperture = param("MouthOpenY"), lidL = param("EyeLOpen"), lidR = param("EyeROpen");
+  const lipIds = [aperture, mouth, width, left, right, param("MouthX"), param("MouthFunnel"), param("JawOpen")];
   const spoken = new Float32Array(lipIds.length);
+  const params = model.getModel().parameters;
+  const last = new Float32Array(params.values.length);
+  const from = new Float32Array(last.length);
+  let previous: Reaction | undefined, crossfade = false;
   const handles = new Map<string, ReturnType<typeof param>>();
   const named = (k: string) => {
     if (!handles.has(k)) handles.set(k, param(k));
     return handles.get(k)!;
   };
-  const angles = ["AngleX", "AngleY", "AngleZ", "BodyAngleX", "BodyAngleY", "BodyAngleZ"].map(k => ({ id: named(k), f: new Follow() }));
+  const angles = ["AngleX", "AngleY", "AngleZ", "BodyAngleX", "BodyAngleY", "BodyAngleZ", "BodyLean"].map(k => ({ id: named(k), f: new Follow() }));
   const ocular = ["EyeBallX", "EyeBallY"].map(k => named(k));
   return (
     reaction: Reaction | undefined, manual: ReturnType<typeof blinkAt> | undefined,
-    voice: boolean, idle: LivingIdle, dt: number, mode: string, action?: string,
+    voice: boolean, idle: LivingIdle, dt: number, mode: string, stance?: ReturnType<ConversationPose["apply"]>,
   ) => {
-    // Sample articulation before the motion layer, so audio owns the mouth while playing.
-    if (reaction && voice) {
-      for (let i = 0; i < lipIds.length; i++)
-        spoken[i] = model.getParameterValueById(lipIds[i]);
-    }
-    if (reaction)
-      reaction.motion.updateParameters(model, reaction.entry, reaction.time);
-    const key = reaction?.file.slice(9, -13) ?? '';
-    const acted = key === 'Return' || key === 'Angry' || key === 'Tsundere' || key === 'Cute';
-    warm = model.getParameterValueById(cheek);
     const read = (id: typeof cheek) => model.getParameterValueById(id);
     const write = (id: typeof cheek, x: number) => model.setParameterValueById(id, x);
-    if (acted && manual) {
+    const rest = Math.max(0, 1 - rig.mouthWeight() * 3.9);
+    write(mouth, read(mouth) + rest * .045);
+    write(width, read(width) - .4 * rest);
+    if (stance) {
+      write(named("BodyLean"), stance.lean);
+      write(named("BrowLY"), stance.brow);
+      write(named("BrowRY"), stance.brow * .68);
+      // Multiply the aperture to let a blink finish even during an interruption.
+      write(lidL, read(lidL) * (1 + stance.lids));
+      write(lidR, read(lidR) * (1 + stance.lids));
+      if (!voice) write(mouth, read(mouth) + rest * stance.smile);
+    }
+    if (voice && reaction) {
+      for (let i = 0; i < lipIds.length; i++) spoken[i] = read(lipIds[i]);
+    }
+    // A second choice during a take inherits the visible expression. Blend
+    // before filtering and before hair physics so neither gets applied twice.
+    if (previous !== reaction) {
+      crossfade = !!previous && !!reaction;
+      if (crossfade) from.set(last);
+      previous = reaction;
+    }
+    if (reaction) {
+      reaction.motion.updateParameters(model, reaction.entry, reaction.time);
+      if (crossfade) {
+        const t = fill(reaction.time, 0, .195);
+        for (let i = 0; i < from.length; i++) params.values[i] = from[i] + (params.values[i] - from[i]) * t;
+        if (t === 1) crossfade = false;
+      }
+      last.set(params.values);
+      if (voice) {
+        for (let i = 0; i < lipIds.length; i++) write(lipIds[i], spoken[i]);
+      }
+    }
+    warm = read(cheek);
+    if (manual) {
       write(lidL, Math.min(manual.eyeOpen + manual.lidOffset, read(lidL)));
       write(lidR, Math.min(manual.eyeOpen - manual.lidOffset, read(lidR)));
     }
-    const rest = Math.max(0, 1 - rig.mouthWeight() * 3.9);
-    if (acted && voice) {
-      for (let i = 0; i < lipIds.length; i++)
-        write(lipIds[i], spoken[i]);
-    }
-    if (!acted || voice) {
-      let mood = base;
-      if (reaction) {
-        const soften = Math.max(read(left), read(right));
-        const d = Math.max(0, Math.min(reaction.time / .26, (reaction.motion.getDuration() - reaction.time) / .35, 1));
-        mood += ((tone[key] ?? 0) - base + soften * .38) * d * d * (3 - 2 * d);
-      }
-      write(mouth, read(mouth) + rest * mood);
-      write(width, read(width) + baseWidth * rest);
-    }
-    const kind = key || action || (mode === 'idle' ? 'idle' : mode);
+    const kind = reaction?.name ?? mode;
     // A short compliant transition lets a reaction interrupt the free idle at any angle.
     for (let i = 0; i < angles.length; i++) {
       const { id, f } = angles[i], goal = read(id);
-      if (!reaction && !action && mode !== 'idle') {
+      if (!reaction && mode !== 'idle') {
         f.x = goal;
         f.v = 0;
       }
       else
         write(id, f.at(dt, goal, i < 3 ? 48 : 32));
     }
-    if (reaction || mode === 'idle' || action) {
+    if (reaction || mode === 'idle') {
       const ex = read(ocular[0]), ey = read(ocular[1]);
       const shape = focusDetails(ex, ey, read(lidL), read(lidR), idle.attention || 0, kind, idle.lift || 0, idle.ease || 0);
       for (const k of Object.keys(shape)) {
@@ -225,6 +236,10 @@ export function finish(rig: Live2DAvatar, gl: GL, variant: "full" | "portrait", 
     reflect(read(ocular[0]), read(ocular[1]), read(lidL), read(lidR));
     if (metrics) {
       metrics.dataset.blush = String(warm);
+      metrics.dataset.lean = String(read(named("BodyLean")));
+      metrics.dataset.gaze = String(read(ocular[0]));
+      metrics.dataset.tilt = String(read(lightRoll));
+      metrics.dataset.shoulder = String(read(named("BodyAngleX")));
       metrics.dataset.open = String(read(aperture));
       metrics.dataset.eyeL = String(read(lidL));
       metrics.dataset.eyeR = String(read(lidR));
