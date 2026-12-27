@@ -2,7 +2,8 @@
 
 The owner (2026-12-27): when a preset reaction fits the moment very well, play it;
 otherwise show feelings that follow what she says. The model rates both at once, in
-one short tag at the start of the reply, 〔被夸 0.9｜害羞 0.7 恼火 0.2〕. ``CueReader``
+one short tag at the start of the reply, 〔被夸9｜害羞7恼火2〕 (digits 0-9: the
+0..1 spelling cost about 100 ms more before her first word on qwen3.8-flash). ``CueReader``
 takes the tag off the token stream before anything is spoken or shown, and the engine
 sends it as an ``expression`` message. How well a preset has to fit is the page's
 setting, not the model's: the model only says how well it fits.
@@ -58,16 +59,17 @@ def instruction(who: str) -> str:
     presets = "\n".join(f"- {label}：{moment}" for label, (_id, moment) in PRESETS.items())
     feelings = " ".join(FEELINGS)
     return (
-        f"表情标记（给屏幕上的你自己看的，{who}看不到也听不到，不要提起）：每次回答的最开头先写一个"
-        "标记，紧接着说话。格式〔动作 契合度｜情绪 强度 情绪 强度〕。动作从下面挑最贴合此刻的一个，"
-        "契合度0到1：这一刻几乎就是为它准备的才给0.8以上，只是沾边给0.5以下，都不合适写“无 0”。"
-        f"情绪从 {feelings} 里挑一到三个，强度0到1，按你这句话的心情给。"
-        "例：〔被夸 0.9｜害羞 0.7 恼火 0.2〕〔无 0｜思考 0.5〕〔追问 0.6｜思考 0.4 得意 0.2〕\n"
+        f"表情标记（给屏幕上的你自己看的，{who}看不到也听不到，不要提起）：每次回答最开头先写一个"
+        "标记，紧接着说话。格式〔动作契合度｜情绪强度情绪强度〕，数字都是0到9的一位整数，不加空格。"
+        "动作从下面挑最贴合此刻的一个：这一刻几乎就是为它准备的才给8或9，只是沾边给5以下，"
+        "都不合适写“无0”。"
+        f"情绪从 {feelings} 里挑一到两个，按你这句话的心情给强度。"
+        "例：〔被夸9｜害羞7恼火2〕〔无0｜思考5〕〔追问6｜思考4〕\n"
         f"{presets}"
     )
 
 
-REMINDER = "（回答最开头先写表情标记〔动作 契合度｜情绪 强度〕，再说话。）"
+REMINDER = "（回答最开头先写表情标记〔动作契合度｜情绪强度〕，再说话。）"
 """Per turn, next to her reply: history holds her replies without their tags."""
 
 
@@ -85,7 +87,10 @@ def _level(raw: str | None, default: float) -> float:
     if not raw:
         return default
     try:
-        return max(0.0, min(1.0, float(raw)))
+        value = float(raw)
+        if "." not in raw:
+            value /= 10  # the tag's one-digit 0-9 (2026-12-27: half the tokens of 0.9)
+        return max(0.0, min(1.0, value))
     except ValueError:
         return default
 

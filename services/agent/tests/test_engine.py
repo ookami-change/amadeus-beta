@@ -316,7 +316,7 @@ class EngineTests(unittest.TestCase):
 
 class CueTests(unittest.TestCase):
     def test_the_face_cue_goes_out_as_expression_and_is_never_said(self) -> None:
-        llm = MockLLM(reply="〔被夸 0.9｜害羞 0.6〕这很正常吧。谢谢。")
+        llm = MockLLM(reply="〔被夸9｜害羞6〕这很正常吧。谢谢。")
         rig = Rig([(0, 1000)], lambda ms: "你好厉害" if ms > 300 else "", llm=llm)
         rig.engine.cues = True
         asyncio.run(rig.run(3200))

@@ -20,6 +20,15 @@ class ParseTest(unittest.TestCase):
         self.assertEqual((cue.preset, cue.confidence), ("Deflect", 0.9))
         self.assertEqual(cue.feelings, [p.Feeling("shy", 0.7), p.Feeling("cross", 0.2)])
 
+    def test_compact_digits(self) -> None:
+        cue = parse("被夸9｜害羞7恼火2")
+        assert cue is not None
+        self.assertEqual((cue.preset, cue.confidence), ("Deflect", 0.9))
+        self.assertEqual(cue.feelings, [p.Feeling("shy", 0.7), p.Feeling("cross", 0.2)])
+        none = parse("无0｜思考1")
+        assert none is not None
+        self.assertEqual((none.preset, none.feelings), (None, [p.Feeling("think", 0.1)]))
+
     def test_no_preset(self) -> None:
         cue = parse("无 0|思考 0.5")
         assert cue is not None
