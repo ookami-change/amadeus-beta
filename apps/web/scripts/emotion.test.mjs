@@ -89,3 +89,39 @@ test("speech accents move her more when she is worked up", () => {
   const calm = added({ sleepy: 0.8 }), excited = added({ cross: 0.8 });
   assert.ok(excited > calm * 1.5, `cross ${excited.toFixed(2)} vs sleepy ${calm.toFixed(2)}`);
 });
+
+// Preset first, feelings as the fallback (12-27).
+const cueModule = await (async () => {
+  const again = await createServer({
+    configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    return await again.ssrLoadModule("/src/live2d/kurisu/cue.ts");
+  } finally {
+    await again.close();
+  }
+})();
+
+test("a preset plays only when it fits at least as well as the threshold", () => {
+  const { decide } = cueModule;
+  const cue = { preset: "Deflect", confidence: 0.8, feelings: [{ name: "shy", level: 0.6 }] };
+  assert.deepEqual(decide(cue, 0.75), { kind: "preset", preset: "Deflect", feelings: { shy: 0.6 } });
+  assert.deepEqual(decide(cue, 0.85), { kind: "feelings", feelings: { shy: 0.6 } });
+  assert.equal(decide({ ...cue, preset: "Dance" }, 0.1).kind, "feelings"); // not one she has
+  assert.equal(decide({ preset: null, confidence: 0, feelings: [] }, 0.3).kind, "feelings");
+});
+
+test("the threshold comes from ?match, else what was kept, else the default", () => {
+  const { storedThreshold, DEFAULT_THRESHOLD } = cueModule;
+  assert.equal(storedThreshold("?match=0.6"), 0.6);
+  assert.equal(storedThreshold("?match=7"), typeof localStorage === "undefined" ? DEFAULT_THRESHOLD : storedThreshold(""));
+});
+
+test("at 100% a feeling moves the face well past the old exp3 amplitudes", () => {
+  const emotion = new Emotion(seeded(5));
+  emotion.set({ cross: 1 });
+  run(emotion, 4);
+  const brow = Math.abs(emotion.deltas().BrowLY ?? 0);
+  assert.ok(brow > 0.75, `brow ${brow}`);
+});

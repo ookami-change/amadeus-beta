@@ -18,6 +18,7 @@ import {
   parseMessage,
   type ClientMessage,
   type DirectorState,
+  type Expression,
   type ServerMessage,
   type TurnReport,
   type Verbosity,
@@ -46,6 +47,8 @@ export interface ConversationHooks {
   closed(reason: string): void;
   /** Her audio ran out mid-utterance for this long (already reported to the server). */
   stall?(ms: number): void;
+  /** How her face goes for this utterance (only when the hello asked for expressions). */
+  expression?(message: Expression): void;
 }
 
 /** Energy detector on the mic frames, only to timestamp the end of the user's speech for T1. */
@@ -85,6 +88,8 @@ export class Conversation {
     private readonly user: string | null = null,
     /** How much she says; null leaves it to the server. */
     private verbosity: Verbosity | null = null,
+    /** Ask for a face cue before each utterance (a model that can act on it). */
+    private readonly expressions = false,
   ) {}
 
   /** Changes how much she says, from her next reply on. */
@@ -117,6 +122,7 @@ export class Conversation {
           sample_rate: MIC_SAMPLE_RATE,
           user: this.user,
           verbosity: this.verbosity,
+          expressions: this.expressions || null,
         });
       };
       ws.onmessage = (event: MessageEvent) => {
@@ -196,6 +202,9 @@ export class Conversation {
         break;
       case "speak_start":
         this.turns.set(message.utterance, message.turn);
+        break;
+      case "expression":
+        this.hooks.expression?.(message);
         break;
       case "speak_text":
         this.hooks.said(message.utterance, message.text);

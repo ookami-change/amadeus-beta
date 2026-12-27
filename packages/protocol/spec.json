@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "transport": "WebSocket. Text frames carry one JSON message each; binary frames carry audio.",
   "binary": {
     "mic": {
@@ -20,13 +20,17 @@
       "start_ms": "number",
       "end_ms": "number",
       "text": "string"
+    },
+    "feeling": {
+      "name": "enum:joy|shy|cross|sad|surprise|think|smug|sleepy",
+      "level": "number"
     }
   },
   "messages": {
     "hello": {
       "from": "client",
-      "doc": "First message on a new socket. user is a stable id for whoever is talking (MEM-0: her memory of them is kept under it); null talks to her without memory. verbosity is how much she says (concise: one to three sentences, balanced: two or three, talkative: three to five); null leaves it to the server.",
-      "fields": { "protocol": "string", "client": "string", "sample_rate": "int", "user": "string?", "verbosity": "enum:concise|balanced|talkative?" }
+      "doc": "First message on a new socket. user is a stable id for whoever is talking (MEM-0: her memory of them is kept under it); null talks to her without memory. verbosity is how much she says (concise: one to three sentences, balanced: two or three, talkative: three to five); null leaves it to the server. expressions asks for an expression message before each utterance (the model writes a short hidden cue first, a few tokens before her first word); null or false goes without.",
+      "fields": { "protocol": "string", "client": "string", "sample_rate": "int", "user": "string?", "verbosity": "enum:concise|balanced|talkative?", "expressions": "bool?" }
     },
     "settings": {
       "from": "client",
@@ -101,6 +105,11 @@
       "from": "server",
       "doc": "Speech audio for this utterance follows in binary frames.",
       "fields": { "utterance": "int", "turn": "int" }
+    },
+    "expression": {
+      "from": "server",
+      "doc": "How her face goes for this utterance, sent right after speak_start when hello asked for expressions. preset is the preset reaction that fits best (null: none fits) and confidence how well, 0..1; the client plays it when confidence reaches its own threshold. feelings are how she feels, each 0..1: the face to show when no preset plays, and what stays after one.",
+      "fields": { "utterance": "int", "preset": "string?", "confidence": "number", "feelings": "feeling[]" }
     },
     "speak_text": {
       "from": "server",

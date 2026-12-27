@@ -7,7 +7,7 @@
  */
 import spec from "../spec.json" with { type: "json" };
 
-export const PROTOCOL_VERSION = "0.5.0" as const;
+export const PROTOCOL_VERSION = "0.6.0" as const;
 export const MIC_TAG = 1;
 export const SPEECH_TAG = 2;
 export const MIC_SAMPLE_RATE = 16000;
@@ -27,6 +27,8 @@ export interface Hello {
   sample_rate: number;
   user: string | null;
   verbosity: Verbosity | null;
+  /** Ask for an expression message before each utterance. */
+  expressions: boolean | null;
 }
 /** How much she says: one to three sentences, two or three, three to five. */
 export type Verbosity = "concise" | "balanced" | "talkative";
@@ -100,6 +102,20 @@ export interface SpeakStart {
   utterance: number;
   turn: number;
 }
+export type FeelingName = "joy" | "shy" | "cross" | "sad" | "surprise" | "think" | "smug" | "sleepy";
+export interface Feeling {
+  name: FeelingName;
+  level: number;
+}
+/** How her face goes for this utterance: a preset reaction when it fits well enough, else feelings. */
+export interface Expression {
+  type: "expression";
+  utterance: number;
+  preset: string | null;
+  /** How well the preset fits, 0..1; the client compares it with its own threshold. */
+  confidence: number;
+  feelings: Feeling[];
+}
 export interface SpeakText {
   type: "speak_text";
   utterance: number;
@@ -169,6 +185,7 @@ export type ServerMessage =
   | State
   | Prepare
   | SpeakStart
+  | Expression
   | SpeakText
   | Lipsync
   | SpeakEnd

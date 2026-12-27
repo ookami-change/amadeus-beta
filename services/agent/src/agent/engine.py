@@ -56,6 +56,7 @@ from typing import Literal, Protocol
 
 from agent import protocol as p
 from agent.cast import SHOP
+from agent.cue import Cue, CueReader
 from agent.knowledge import Knowledge, context
 from agent.persona import TagRation, speakable
 from agent.streams import Channel
@@ -150,6 +151,8 @@ class Attempt:
     error: str | None = None
     clauses: list[str] = field(default_factory=list)
     context: str | None = None
+    cue: Cue | None = None
+    """Her face for this reply, from the tag the model wrote first (``Engine.cues``)."""
     """KB-0: what she recalls for this line, sent after the history."""
     recalled: tuple[str, ...] = ()
     """Titles of the knowledge entries in ``context``, for the log."""
@@ -246,6 +249,8 @@ class Engine:
         self.config = config or TurnConfig()
         self.knowledge = knowledge
         self.reminder: str | None = None
+        self.cues = False
+        """Read a face cue off the start of each reply and send it as ``expression``."""
         """A note for every free reply, after any recalled knowledge (how much to say)."""
         self._clock = clock
         self._audio_ms = 0.0
@@ -540,12 +545,19 @@ class Engine:
                 stream = self.llm.stream(
                     system=self.system, history=self.history, user=att.user, context=att.context
                 )
+                face = CueReader() if self.cues else None
                 async with aclosing(stream) as tokens:
                     async for token in tokens:
                         if att.first_token_ms is None:
                             att.first_token_ms = self.now_ms()
+                        if face is not None:
+                            token = face.push(token)
+                            att.cue = face.cue
                         for clause in buffer.push(token):
                             await say(clause)
+                if face is not None:
+                    for clause in buffer.push(face.flush()):
+                        await say(clause)
                 tail = buffer.flush()
                 if tail:
                     await say(tail)
@@ -611,6 +623,8 @@ class Engine:
         if turn is not None:
             self.speech = Speech(att=att, turn=turn, start_ms=att.speak_ms)
         await self.sink.message(p.SpeakStart(att.utterance, turn_id))
+        if att.cue is not None:
+            await self.sink.message(att.cue.message(att.utterance))
         await self.sink.message(p.State("speaking", turn_id))
         held = [one for one in att.held if not isinstance(one, AudioChunk)]
         att.held = [one for one in att.held if isinstance(one, AudioChunk)]

@@ -36,6 +36,7 @@
         <div><dt>T1</dt><dd id="t1">—</dd></div>
         <div><dt>往返</dt><dd id="rtt">—</dd></div>
         <div><dt>断音</dt><dd id="stalls">—</dd></div>
+        <div><dt>表情</dt><dd id="face">—</dd></div>
       </dl>
       <p id="heard"></p>
     </section>
@@ -46,6 +47,9 @@
         <label><input type="radio" name="verbosity" value="balanced" /> 折中</label>
         <label><input type="radio" name="verbosity" value="talkative" /> 夸夸其谈</label>
       </div>
+      <label class="row" id="match" hidden title="越低越常用预设动作（种类少时会常看到同几个）；越高越多交给随语义变化的表情">
+        预设动作门槛 <input type="range" min="0.3" max="1" step="0.05" /> <output>0.75</output>
+      </label>
       <div class="row">
         <button id="pause" type="button">开始</button>
       </div>

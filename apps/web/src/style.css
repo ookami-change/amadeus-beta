@@ -162,6 +162,27 @@ body.talking #pause {
   outline-offset: -2px;
 }
 
+/* Preset threshold (12-27): how well a preset must fit before she plays it. */
+#match {
+  gap: 8px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+#match[hidden] {
+  display: none;
+}
+
+#match input {
+  width: 120px;
+  accent-color: #f3eadf;
+}
+
+#match output {
+  min-width: 2.5em;
+  font-variant-numeric: tabular-nums;
+}
+
 #pause {
   min-width: 120px;
   min-height: 44px;

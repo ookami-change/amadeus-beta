@@ -9,6 +9,19 @@ import { speechTrack } from "../../src/facial";
 import { LivingIdle, blinkAt, BLINK_DURATION } from "../../src/live2d/kurisu/life";
 import { finish, type Reaction } from "../../src/live2d/kurisu/face";
 import { ConversationPose, portraitDrape } from "../../src/live2d/kurisu/portrait";
+import { Acting } from "../../src/live2d/kurisu/acting";
+import { DEFAULT_THRESHOLD, PRESET_NAMES, type Cue, type Preset } from "../../src/live2d/kurisu/cue";
+import { FEELINGS, FEELING_NAMES, type Feeling } from "../../src/live2d/kurisu/emotion";
+
+// Cues as the fast model would write them for a few lines (agent/cue.py).
+const SAMPLES: { say: string; cue: Cue }[] = [
+  { say: "你好聪明啊", cue: { preset: "Deflect", confidence: 0.9, feelings: [{ name: "shy", level: 0.7 }, { name: "cross", level: 0.2 }] } },
+  { say: "克里斯蒂娜！", cue: { preset: "Angry", confidence: 0.85, feelings: [{ name: "cross", level: 0.8 }] } },
+  { say: "月亮是奶酪做的吧", cue: { preset: "Question", confidence: 0.65, feelings: [{ name: "think", level: 0.5 }, { name: "smug", level: 0.2 }] } },
+  { say: "我今天好累", cue: { preset: "Stay", confidence: 0.7, feelings: [{ name: "sad", level: 0.5 }] } },
+  { say: "实验成功了！", cue: { preset: null, confidence: 0, feelings: [{ name: "joy", level: 0.8 }, { name: "smug", level: 0.3 }] } },
+  { say: "已经凌晨三点了", cue: { preset: null, confidence: 0, feelings: [{ name: "sleepy", level: 0.7 }] } },
+];
 
 const status = document.querySelector("output")!;
 const button = (id: string) => document.querySelector<HTMLButtonElement>("#" + id)!;
@@ -31,7 +44,7 @@ async function start() {
   audio.src = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
   const sampleMouth = speechTrack(pcm, 24000);
   const controls = button("pause"), detail = button("focus");
-  const zoom = document.querySelector<HTMLInputElement>("input[type=range]")!;
+  const zoom = document.querySelector<HTMLInputElement>(".zoom input[type=range]")!;
   const focus = JSON.parse(canvas.dataset.focus!);
   focus.height /= 1.075;
   const slow = document.querySelector<HTMLInputElement>("#slow")!;
@@ -40,6 +53,18 @@ async function start() {
   const motions = new Map<HTMLButtonElement, CubismMotion>();
   const yaw = CubismFramework.getIdManager().getId("ParamAngleX");
   let reaction: Reaction | undefined;
+  const acting = new Acting(DEFAULT_THRESHOLD);
+  await acting.load("/rig/");
+  (window as unknown as { kurisuActing: Acting }).kurisuActing = acting;
+  const model = rig.getModel();
+  const paramIds = new Map<string, typeof yaw>();
+  const pid = (name: string) => {
+    let id = paramIds.get(name);
+    if (!id) paramIds.set(name, (id = CubismFramework.getIdManager().getId("Param" + name)));
+    return id;
+  };
+  const readParam = (name: string) => model.getParameterValueById(pid(name));
+  const writeParam = (name: string, value: number) => model.setParameterValueById(pid(name), value);
   let inspection: number | null = null;
   let cycle = 0, zoomNow = Number(zoom.value);
   let paused = false, dirty = true;
@@ -55,6 +80,7 @@ async function start() {
 
   function play(b: HTMLButtonElement) {
     if (paused) controls.click();
+    acting.stop();
     if (mode.value === "dialogue") {
       mode.value = "idle";
       gaze.converse(false);
@@ -90,6 +116,78 @@ async function start() {
     queue = clips.filter(b => list.id === "playall" || b.classList.contains(list.id === "playnew" ? "fresh" : "extra"));
     play(queue.shift()!);
   };
+
+  // Feelings by hand, and the preset-or-feelings decision on sample cues.
+  const sliders = new Map<Feeling, HTMLInputElement>();
+  const sliderBox = document.querySelector(".sliders")!;
+  for (const feeling of FEELINGS) {
+    const label = document.createElement("label");
+    label.innerHTML = `<span>${FEELING_NAMES[feeling]}</span><input type="range" min="0" max="100" value="0">`;
+    const input = label.querySelector("input")!;
+    input.oninput = () => {
+      acting.stop();
+      acting.emotion.set({ [feeling]: Number(input.value) / 100 });
+    };
+    sliders.set(feeling, input);
+    sliderBox.append(label);
+  }
+  const showFeelings = () => {
+    const targets = acting.last?.feelings ?? {};
+    for (const [feeling, input] of sliders) input.value = String(Math.round((targets[feeling] ?? 0) * 100));
+  };
+  const leaveDialogue = () => {
+    if (paused) controls.click();
+    if (mode.value === "dialogue") {
+      mode.value = "idle";
+      gaze.converse(false);
+    }
+    stopList();
+    reaction?.entry.release();
+    reaction = undefined;
+    for (const b of clips) b.setAttribute("aria-pressed", "false");
+  };
+  button("replay").onclick = () => { leaveDialogue(); acting.emotion.replay(); };
+  button("calm").onclick = () => {
+    acting.calm();
+    for (const input of sliders.values()) input.value = "0";
+  };
+  const speak = () => {
+    audio.currentTime = 0;
+    audio.muted = false;
+    void audio.play();
+  };
+  button("say").onclick = () => { leaveDialogue(); speak(); };
+  const match = document.querySelector<HTMLInputElement>("#match")!;
+  match.oninput = () => {
+    acting.threshold = Number(match.value);
+    match.nextElementSibling!.textContent = acting.threshold.toFixed(2);
+  };
+  const cueBox = document.getElementById("cues")!;
+  for (const sample of SAMPLES) {
+    const b = document.createElement("button");
+    const { preset, confidence } = sample.cue;
+    const hint = preset ? `${PRESET_NAMES[preset as Preset]} ${confidence.toFixed(2)}` : "无预设";
+    b.innerHTML = `「${sample.say}」<small>${hint}</small>`;
+    b.onclick = () => {
+      leaveDialogue();
+      const choice = acting.cue(sample.cue);
+      showFeelings();
+      status.textContent = choice.kind === "preset"
+        ? `契合度 ${confidence.toFixed(2)} ≥ 门槛 ${acting.threshold.toFixed(2)}：播预设「${PRESET_NAMES[choice.preset]}」，之后留下情绪`
+        : `${preset ? `契合度 ${confidence.toFixed(2)} < 门槛 ${acting.threshold.toFixed(2)}，` : "没有合适的预设，"}按情绪动态表情`;
+      speak();
+    };
+    cueBox.append(b);
+  }
+  audio.addEventListener("ended", () => acting.quiet());
+  const voiceAt = (time: number) => {
+    const from = Math.max(0, Math.floor(time * 24000) - 360), to = Math.min(pcm.length, from + 720);
+    let sum = 0;
+    for (let i = from; i < to; i++) sum += pcm[i]! * pcm[i]!;
+    return Math.min(1, Math.sqrt(sum / Math.max(1, to - from)) / (peak * 0.35));
+  };
+  let peak = 1e-4;
+  for (let i = 0; i < pcm.length; i += 240) peak = Math.max(peak, Math.abs(pcm[i]!));
 
   mode.onchange = () => {
     cycle = 0;
@@ -174,6 +272,9 @@ async function start() {
       }
     }
 
+    const speaking = !audio.paused && !audio.ended && audio.currentTime > 0;
+    acting.update(dt, speaking ? voiceAt(audio.currentTime) : 0);
+    const cued = reaction ? undefined : acting.reaction;
     const rehearsal = mode.value === "dialogue" && !reaction;
     if (rehearsal) rehearse(dt);
     const natural = mode.value === "idle" || mode.value === "dialogue";
@@ -181,7 +282,8 @@ async function start() {
     if (rehearsal) {
       stance = conversation.direct(pose, dt, idle, gaze, clock);
     } else if (natural) {
-      idle.update(pose, dt, clock, !!reaction, !!reaction || inspection !== null);
+      idle.update(pose, dt, clock, !!(reaction || cued), !!(reaction || cued) || inspection !== null);
+      if (!reaction) acting.pose(pose, dt);
     } else {
       cycle += dt;
       const phase = Math.sin(Math.PI * cycle / 3.2);
@@ -205,8 +307,15 @@ async function start() {
       if (inspection > BLINK_DURATION) inspection = null;
     }
     stance ??= conversation.apply(pose, dt, "idle", clock);
-    const active = reaction;
-    rig.apply(pose, dt, () => makeup(active, manual, voice, idle, dt, natural ? "idle" : mode.value, stance));
+    const active = reaction ?? cued;
+    rig.apply(pose, dt, () => {
+      if (!reaction) acting.before(readParam, writeParam);
+      makeup(active, manual, voice, idle, dt, natural ? "idle" : mode.value, stance);
+      if (!reaction && natural) acting.after(readParam, writeParam, speaking);
+    });
+    canvas.dataset.emotion = JSON.stringify(acting.emotion.deltas());
+    canvas.dataset.headPitch = String(pose.headPitch);
+    canvas.dataset.headYaw = String(pose.headYaw);
     drape(dt);
     canvas.dataset.reaction = active?.file ?? "";
     canvas.dataset.yaw = String(rig.getModel().getParameterValueById(yaw));

@@ -63,7 +63,7 @@ MIC_TAG = 1
 SPEECH_TAG = 2
 SPEECH_BYTES_PER_MS = 64  # 32 kHz s16le
 STOP_LIMIT_MS = 200.0
-PROTOCOL = "0.5.0"
+PROTOCOL = "0.6.0"
 STALL_MIN_MS = 20.0
 """Shorter pauses in her audio are frame jitter; at least this long is recorded."""
 STALL_AUDIBLE_MS = 100.0
@@ -212,6 +212,7 @@ async def replay(
             "sample_rate": 16000,
             "user": USER,
             "verbosity": None,  # the server's default (concise), what the baselines ran at
+            "expressions": None,  # no hidden cue: the baselines ran without one
         }
         await ws.send(json.dumps(hello))
         welcome = json.loads(await asyncio.wait_for(ws.recv(), timeout=10))

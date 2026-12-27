@@ -31,6 +31,13 @@ export const FEELING_NAMES: Record<Feeling, string> = {
   sleepy: "困倦",
 };
 
+/**
+ * How far a feeling at 100% goes (owner, 12-27: at full it looked middling). The face
+ * directions below were the shipped exp3 values; these scale them toward what the rig
+ * can do, and the soft clip keeps a mix of several from overshooting.
+ */
+export const STRENGTH = { face: 1.75, blush: 1.2, posture: 1.6, gaze: 1.5 };
+
 /** Timing groups: each arrives and leaves on its own clock. */
 type Part = "brow" | "eye" | "mouth" | "cheek" | "head";
 const PARTS: readonly Part[] = ["brow", "eye", "mouth", "cheek", "head"];
@@ -314,7 +321,7 @@ export class Emotion {
       const ep = track.episode;
       const live = this.sway(track) * ep.size;
       for (const [name, [part, amount]] of Object.entries(FACE[feeling])) {
-        const level = track.now[part] * live;
+        const level = track.now[part] * live * (name === "Cheek" ? STRENGTH.blush : STRENGTH.face);
         if (level < 1e-4) continue;
         const own = sideOf(name);
         const side = own === "L" ? ep.left : own === "R" ? ep.right : 1;
@@ -324,7 +331,7 @@ export class Emotion {
       }
     }
     // Several feelings at once must not push a parameter past what the face can do.
-    for (const name of Object.keys(face)) face[name] = Math.tanh(face[name]!);
+    for (const name of Object.keys(face)) face[name] = softClip(face[name]!);
     face.BrowLY = (face.BrowLY ?? 0) + 0.22 * this.lift.x;
     face.BrowRY = (face.BrowRY ?? 0) + 0.2 * this.lift.x;
     this.face = face;
@@ -336,14 +343,15 @@ export class Emotion {
     for (const [feeling, track] of this.tracks) {
       const lean = LEAN[feeling];
       const ep = track.episode;
-      const level = track.now.head * ep.lean * this.sway(track);
+      let level = track.now.head * ep.lean * this.sway(track);
+      level *= STRENGTH.posture;
       pitch += lean.pitch * level;
       yaw += lean.away * ep.side * level;
       roll += lean.roll * ep.side * level;
       bodyPitch += lean.bodyPitch * level;
       bodyYaw += lean.bodyAway * ep.side * level;
-      eyeY += lean.eyeY * track.now.eye;
-      eyeX += lean.eyeAway * ep.side * track.now.eye;
+      eyeY += lean.eyeY * track.now.eye * STRENGTH.gaze;
+      eyeX += lean.eyeAway * ep.side * track.now.eye * STRENGTH.gaze;
       if (lean.peeks) peeky = Math.max(peeky, track.now.head);
     }
     // Shy or cross: every few seconds a quick look back at the viewer.
@@ -367,8 +375,8 @@ export class Emotion {
     pose.headRoll += h.roll.step(dt, roll, 5.5);
     pose.bodyPitch += h.bodyPitch.step(dt, bodyPitch, 4);
     pose.bodyYaw += h.bodyYaw.step(dt, bodyYaw, 3.5);
-    pose.eyeX += h.eyeX.step(dt, clamp(eyeX, -0.8, 0.8), 14);
-    pose.eyeY += h.eyeY.step(dt, clamp(eyeY, -0.8, 0.8), 14);
+    pose.eyeX += h.eyeX.step(dt, clamp(eyeX, -0.9, 0.9), 14);
+    pose.eyeY += h.eyeY.step(dt, clamp(eyeY, -0.9, 0.9), 14);
   }
 
   /**
@@ -399,6 +407,12 @@ export class Emotion {
   deltas(): Record<string, number> {
     return { ...this.face };
   }
+}
+
+/** Linear up to 0.8, then eases into 1: strong feelings read strong, mixes do not break. */
+function softClip(x: number): number {
+  const a = Math.abs(x);
+  return a <= 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2));
 }
 
 function sideOf(name: string): "L" | "R" | null {

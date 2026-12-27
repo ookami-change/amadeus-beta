@@ -32,6 +32,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #playall{color:#f6ccb4;border-color:#deb49470}
 button[aria-pressed=true],#reactions button[aria-pressed=true],#playall[aria-pressed=true]{color:#2c1715;background:#ffd8c1;border-color:#ffe9df}
 aside[inert] button{opacity:.56}
+details{margin-top:13px;padding-top:11px;border-top:1px solid #ffffff1d}
+summary{cursor:pointer;font-size:13px;color:#eac0ab;letter-spacing:.06em}
+summary span{font-size:11px;color:#9d9aac;margin-left:8px;letter-spacing:0}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:10px 0 8px;font-size:12px;color:#ddd4db}
+.sliders label{display:flex;align-items:center;gap:6px}.sliders label span{width:2.4em}
+.match{display:flex;align-items:center;gap:8px;font-size:12px;color:#ddd4db;margin:10px 0 8px}
+.match output{width:2.6em;margin:0;min-height:0;font-variant-numeric:tabular-nums}
+#cues{display:grid;gap:6px;grid-template-columns:repeat(2,1fr);font-size:12px}
+#cues button{text-align:left;padding:7px 8px}#cues small{display:block;letter-spacing:0;color:#bfa9a0;margin-top:2px}
+#moodbar{display:grid;gap:6px;grid-template-columns:repeat(3,1fr);font-size:12px}
 footer{margin-top:16px;padding-top:13px;border-top:1px solid #ffffff24}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:#ddd4db}
 .tools button,.tools select{flex:auto;white-space:nowrap}
@@ -76,6 +86,13 @@ audio{width:100%;height:35px}
     <button id="playmore">六组新动作</button>
     <button id="playall">全部连播</button>
   </div>
+  <details id="mood" open>
+    <summary>表情：预设优先，情绪兜底<span>门槛以下按语义叠情绪，每次不一样</span></summary>
+    <div class="sliders"></div>
+    <div id="moodbar"><button id="replay" title="同样的情绪从平静重新出现一次，左右、幅度、转头方向重新随机">重演</button><button id="say" title="带着当前情绪说测试台词：重音处挑眉、点头">说一句</button><button id="calm">归零</button></div>
+    <label class="match">预设门槛<input id="match" type="range" min="0.3" max="1" step="0.05" value="0.75"><output>0.75</output></label>
+    <div id="cues"></div>
+  </details>
   <footer>
     <div class="tools">
       <select id="pose" aria-label="检查动作">

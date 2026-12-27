@@ -26,7 +26,7 @@ import httpx
 from websockets.asyncio.server import ServerConnection, serve
 from websockets.exceptions import ConnectionClosed
 
-from agent import cast
+from agent import cast, cue
 from agent import protocol as p
 from agent.cast import DEFAULT_VERBOSITY, SHOP, Address
 from agent.engine import Engine, TurnConfig
@@ -203,9 +203,19 @@ async def session(
             memory.store.start_session(user, session_id)
         block = remembered(memory.store, user, now=time.time(), session=session_id, address=address)
 
+    expressions = bool(hello.expressions)
+
     def compose(chosen: p.Verbosity) -> str:
         base = prompts(chosen) if prompts is not None else system
+        if expressions:
+            base = f"{base}\n\n{cue.instruction(address.who)}"
         return base if block is None else system_prompt(base, block)
+
+    def remind(chosen: p.Verbosity) -> str | None:
+        note = reminders(chosen) if reminders is not None else None
+        if not expressions:
+            return note
+        return cue.REMINDER if note is None else f"{note}\n{cue.REMINDER}"
 
     system = compose(length)
     engine = Engine(
@@ -219,14 +229,16 @@ async def session(
         config=config,
         knowledge=knowledge,
     )
-    engine.reminder = reminders(length) if reminders is not None else None
+    engine.reminder = remind(length)
+    engine.cues = expressions
     log.info(
-        "session %s from %s (%s)%s, %s",
+        "session %s from %s (%s)%s, %s%s",
         session_id,
         ws.remote_address,
         hello.client,
         " with memory" if user is not None else "",
         length,
+        ", with expressions" if expressions else "",
     )
     background: list[asyncio.Task[None]] = []
     try:
@@ -263,7 +275,7 @@ async def session(
                 if message.verbosity != length:
                     length = message.verbosity
                     engine.system = compose(length)  # from her next launch on
-                    engine.reminder = reminders(length) if reminders is not None else None
+                    engine.reminder = remind(length)
                     sink.log(message)
                     log.info("session %s verbosity %s", session_id, length)
     except p.ProtocolError as exc:

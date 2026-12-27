@@ -27,7 +27,9 @@ class SpecTests(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(cls.FROM, SPEC["messages"][name]["from"])
                 self.assertEqual(p.field_kinds(cls), SPEC["messages"][name]["fields"])
-        self.assertEqual(p.field_kinds(p.LipsyncMark), SPEC["structs"]["lipsync_mark"])
+        self.assertEqual(sorted(p.STRUCTS.values()), sorted(SPEC["structs"]))
+        for cls, name in p.STRUCTS.items():
+            self.assertEqual(p.field_kinds(cls), SPEC["structs"][name])
 
     def test_fixtures_round_trip(self) -> None:
         for raw in FIXTURES:

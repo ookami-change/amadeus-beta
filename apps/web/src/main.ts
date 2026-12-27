@@ -7,7 +7,10 @@ import { Idle } from "./idle";
 import { LipSync, elementSource, type VisemeKey } from "./lipsync";
 import { VoiceIO } from "./audio/voice-io";
 import { Conversation, browserUser, storeVerbosity, storedVerbosity } from "./conversation";
-import { VERBOSITIES, type DirectorState, type Verbosity } from "@amadeus/protocol";
+import { VERBOSITIES, type DirectorState, type Expression, type Verbosity } from "@amadeus/protocol";
+import type { Acting } from "./live2d/kurisu/acting";
+import { PRESET_NAMES, storeThreshold, storedThreshold, type Preset } from "./live2d/kurisu/cue";
+import { FEELING_NAMES, type Feeling } from "./live2d/kurisu/emotion";
 import { neutralPose } from "./pose";
 import { PerfMonitor } from "./perf";
 import { Bench } from "./bench";
@@ -56,6 +59,8 @@ const t1Node = document.querySelector<HTMLElement>("#t1");
 const rttNode = document.querySelector<HTMLElement>("#rtt");
 const stallsNode = document.querySelector<HTMLElement>("#stalls");
 const verbosityInputs = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="verbosity"]'));
+const matchNode = document.querySelector<HTMLLabelElement>("#match");
+const faceNode = document.querySelector<HTMLElement>("#face");
 
 if (
   !canvas ||
@@ -160,6 +165,40 @@ for (const input of verbosityInputs) {
 }
 let stallCount = 0;
 
+// Her face (12-27): a preset clip when the cue fits at least this well, else feelings.
+let acting: Acting | null = null;
+let threshold = storedThreshold();
+/** Cues by utterance, acted on once that utterance is audible, with her voice. */
+const cues = new Map<number, Expression>();
+if (kurisu && matchNode) {
+  const input = matchNode.querySelector("input")!;
+  const shown = matchNode.querySelector("output")!;
+  input.value = String(threshold);
+  shown.textContent = threshold.toFixed(2);
+  matchNode.hidden = false;
+  input.addEventListener("input", () => {
+    threshold = Number(input.value);
+    shown.textContent = threshold.toFixed(2);
+    storeThreshold(threshold);
+    if (acting) acting.threshold = threshold;
+  });
+}
+
+function act(utterance: number): void {
+  const cue = cues.get(utterance);
+  cues.delete(utterance);
+  if (!cue || !acting) return;
+  const choice = acting.cue(cue);
+  if (!faceNode) return;
+  const feelings = choice.feelings;
+  const named = (Object.keys(feelings) as Feeling[])
+    .map((one) => `${FEELING_NAMES[one]}${Math.round((feelings[one] ?? 0) * 100)}`)
+    .join(" ");
+  faceNode.textContent = choice.kind === "preset"
+    ? `${PRESET_NAMES[choice.preset as Preset]} ${cue.confidence.toFixed(2)} · ${named}`
+    : `${cue.preset ? `(${cue.preset} ${cue.confidence.toFixed(2)}) ` : ""}${named || "—"}`;
+}
+
 // No entrance (12-20): the talk starts with the page; the one button pauses and carries on.
 // Pausing ends the session (the mic is released); carrying on opens a new one.
 let waitingForTap = false;
@@ -235,11 +274,14 @@ async function enter(): Promise<void> {
         window.clearTimeout(captionTimer);
         caption.textContent = line.text;
         audibleNow.add(utterance);
+        act(utterance);
         showState();
       },
       quiet: (utterance) => {
         lines.delete(utterance);
         audibleNow.delete(utterance);
+        cues.delete(utterance);
+        if (audibleNow.size === 0) acting?.quiet();
         showState();
         // Her words stay up a moment after she stops, as a subtitle would.
         window.clearTimeout(captionTimer);
@@ -267,7 +309,11 @@ async function enter(): Promise<void> {
         stallCount += 1;
         if (stallsNode) stallsNode.textContent = `${stallCount} 次 · 上次 ${Math.round(ms)} ms`;
       },
-    }, params.has("nomemory") ? null : browserUser(), verbosity);
+      expression: (message) => {
+        cues.set(message.utterance, message);
+        if (audibleNow.has(message.utterance)) act(message.utterance);
+      },
+    }, params.has("nomemory") ? null : browserUser(), verbosity, kurisu);
     await talk.open();
     gaze.converse(true);
     document.body.classList.add("talking");
@@ -287,6 +333,8 @@ function leave(reason: string): void {
   io = null;
   lines.clear();
   audibleNow.clear();
+  cues.clear();
+  acting?.calm();
   serverState = "idle";
   window.clearTimeout(captionTimer);
   lips = new LipSync(analyser, elementSource(lineAudio));
@@ -344,9 +392,14 @@ async function boot(): Promise<void> {
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
     // The face layer imports the Framework, so only load it after Core starts.
-    const perform = kurisu
-      ? (await import("./live2d/kurisu/perform")).performanceFor(avatar, gl, gaze, debugOn ? stage : undefined)
-      : samplePerformance(avatar);
+    let perform: Perform;
+    if (kurisu) {
+      const { Acting } = await import("./live2d/kurisu/acting");
+      acting = new Acting(threshold);
+      void acting.load(asset(MODEL.dir));
+      const { performanceFor } = await import("./live2d/kurisu/perform");
+      perform = performanceFor(avatar, gl, gaze, acting, debugOn ? stage : undefined);
+    } else perform = samplePerformance(avatar);
     stage.dataset.model = MODEL.id;
     bootStatus(kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
     clock(avatar, perform);

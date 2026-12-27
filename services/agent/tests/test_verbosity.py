@@ -106,6 +106,50 @@ class SessionTests(unittest.TestCase):
         stall = next(r for r in rows if r["type"] == "stall")
         self.assertEqual((stall["played_ms"], stall["stall_ms"]), (1240.0, 310.5))
 
+    def test_hello_with_expressions_asks_for_the_cue(self) -> None:
+        persona = cast.load("kurisu")
+
+        async def go() -> tuple[list[str], list[str | None], list[p.Message]]:
+            vendors = Vendors(Settings.from_environ(), mock=True)
+
+            async def handler(ws: ServerConnection) -> None:
+                await session(
+                    ws,
+                    vendors,
+                    system="unused",
+                    history=[],
+                    config=TurnConfig(),
+                    log_dir=None,
+                    prompts=persona.prompt,
+                    reminders=persona.reminder,
+                )
+
+            seen: list[p.Message] = []
+            async with serve(handler, "127.0.0.1", 0) as server:
+                port = server.sockets[0].getsockname()[1]
+                async with connect(f"ws://127.0.0.1:{port}") as ws:
+                    hello = p.Hello(p.PROTOCOL_VERSION, "test", 16000, None, "concise", True)
+                    await ws.send(hello.to_json())
+                    await ws.recv()
+                    audio = tone(800) + b"\x00\x00" * 16 * 2500
+                    for offset in range(0, len(audio), 640):
+                        await ws.send(bytes([p.MIC_TAG]) + audio[offset : offset + 640])
+                        await asyncio.sleep(0.002)
+                    while not any(isinstance(m, p.TurnReport) for m in seen):
+                        frame = await asyncio.wait_for(ws.recv(), timeout=5)
+                        if not isinstance(frame, bytes):
+                            seen.append(p.parse(frame))
+                    await ws.send(p.Bye().to_json())
+            llm = vendors.llm
+            assert isinstance(llm, MockLLM)
+            await vendors.close()
+            return llm.systems, llm.contexts, seen
+
+        systems, contexts, _seen = asyncio.run(go())
+        self.assertIn("表情标记", systems[0])
+        self.assertIn("慌忙否认", systems[0])
+        self.assertIn("表情标记", contexts[0] or "")
+
     def test_without_prompts_the_system_stands(self) -> None:
         self.assertEqual(p.Hello(p.PROTOCOL_VERSION, "t", 16000, None).verbosity, None)
 

@@ -30,6 +30,7 @@ _MARKUP = re.compile(r"\*\*|__|`|#+\s")
 # Any parenthesised aside up to 12 characters: （笑）, (laughs), （小声）.
 _ASIDE = re.compile(r"[（(]([^（）()]{0,12})[)）]")
 _STARRED = re.compile(r"\*([^*\n]{1,12})\*")
+_CUE = re.compile(r"〔[^〔〕]{0,80}〕")  # a face cue (agent.cue) that slipped past the start
 _BANGS = re.compile(r"[！!]{2,}")
 _QUESTIONS = re.compile(r"[？?]{2,}")
 
@@ -44,7 +45,8 @@ def _aside(match: re.Match[str]) -> str:
 
 def speakable(text: str) -> str:
     """``text`` with only what should be said aloud. May return an empty string."""
-    out = _EMOJI.sub("", text)
+    out = _CUE.sub("", text)
+    out = _EMOJI.sub("", out)
     out = _BULLET.sub("", out)
     out = _MARKUP.sub("", out)  # before single stars, or **bold** reads as an action
     out = _STARRED.sub(lambda m: _TAG_WORDS.get(m.group(1).strip(), ""), out)

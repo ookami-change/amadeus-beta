@@ -14,7 +14,7 @@ import typing
 from dataclasses import asdict, dataclass, fields
 from typing import Any, ClassVar, Literal, Union
 
-PROTOCOL_VERSION = "0.5.0"
+PROTOCOL_VERSION = "0.6.0"
 MIC_TAG = 1
 SPEECH_TAG = 2
 MIC_SAMPLE_RATE = 16000
@@ -23,6 +23,7 @@ SPEECH_SAMPLE_RATE = 32000
 DirectorState = Literal["idle", "listening", "thinking", "speaking", "interrupted"]
 Verbosity = Literal["concise", "balanced", "talkative"]
 """How much she says: one to three sentences, two or three, three to five."""
+FeelingName = Literal["joy", "shy", "cross", "sad", "surprise", "think", "smug", "sleepy"]
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,15 @@ class LipsyncMark:
     start_ms: float
     end_ms: float
     text: str
+
+
+@dataclass(frozen=True)
+class Feeling:
+    name: FeelingName
+    level: float
+
+
+STRUCTS: dict[type[Any], str] = {LipsyncMark: "lipsync_mark", Feeling: "feeling"}
 
 
 @dataclass(frozen=True)
@@ -52,6 +62,7 @@ class Hello(Message):
     sample_rate: int
     user: str | None
     verbosity: Verbosity | None = None
+    expressions: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -161,6 +172,16 @@ class SpeakStart(Message):
 
 
 @dataclass(frozen=True)
+class Expression(Message):
+    TYPE: ClassVar[str] = "expression"
+    FROM: ClassVar[str] = "server"
+    utterance: int
+    preset: str | None
+    confidence: float
+    feelings: list[Feeling]
+
+
+@dataclass(frozen=True)
 class SpeakText(Message):
     TYPE: ClassVar[str] = "speak_text"
     FROM: ClassVar[str] = "server"
@@ -253,6 +274,7 @@ MESSAGES: dict[str, type[Message]] = {
         State,
         Prepare,
         SpeakStart,
+        Expression,
         SpeakText,
         Lipsync,
         SpeakEnd,
@@ -284,8 +306,8 @@ def kind_of(hint: Any) -> str:
         return "enum:" + "|".join(str(arg) for arg in typing.get_args(hint))
     if origin is list:
         return kind_of(typing.get_args(hint)[0]) + "[]"
-    if hint is LipsyncMark:
-        return "lipsync_mark"
+    if hint in STRUCTS:
+        return STRUCTS[hint]
     simple = {str: "string", int: "int", float: "number", bool: "bool"}
     if hint in simple:
         return simple[hint]
@@ -314,8 +336,8 @@ def _value(hint: Any, value: object, path: str) -> object:
         if value not in typing.get_args(hint):
             raise ProtocolError(f"{path}: expected {kind}")
         return value
-    if hint is LipsyncMark:
-        return LipsyncMark(**_fields(LipsyncMark, value, path))  # type: ignore[arg-type]
+    if hint in STRUCTS:
+        return hint(**_fields(hint, value, path))
     if hint is bool:
         if not isinstance(value, bool):
             raise ProtocolError(f"{path}: expected bool")
