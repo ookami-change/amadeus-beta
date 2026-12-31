@@ -1,5 +1,7 @@
 # Amadeus · 牧濑红莉栖 白大褂版 V4
 
+制作其他角色时，参考[制作流程与返工案例](../../../../docs/guides/live2d-character.md)，复制[新角色制作单](../../../../docs/guides/live2d-brief.md)。
+
 ## 本地预览
 
 在仓库根目录运行以下命令。首次下载 SDK 前请阅读 [Live2D 许可说明](../../../../apps/web/public/models/SOURCE.md)。已装好依赖和 SDK 时只需运行最后一行。
@@ -53,7 +55,9 @@ pnpm --filter @amadeus/web kurisu:v4
 
 [预览与绘制源码](../../../../apps/web/scripts/kurisu-v4) 使用 Web 项目已有的依赖。`player.ts` 和 `preview.html` 负责播放与控制。预览与对话页共用[角色动画](../../../../apps/web/src/live2d/kurisu)，其中 `life.ts` 生成视线和眨眼，`face.ts` 处理眼部高光、脸红、表情过渡和口型，`portrait.ts` 处理对话状态、衣领和搭在肩上的发束。修改源码后需重新构建预览。
 
-测试页按部署时的人设选择形象。`kurisu` 使用白大褂胸像，保持微笑待机和独立视线。竖屏会随屏幕宽度调整取景，给头发摆动留出空间。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。对话页根据倾听、思考、准备开口、播放语音和打断状态驱动动作。嘴型和重音使用播放时钟。16 组情绪表演由离线预览手动选择或连播，对话页不会从台词猜测表情。
+测试页按部署时的人设选择形象。`kurisu` 使用白大褂胸像，保持微笑待机和独立视线。竖屏会随屏幕宽度调整取景，给头发摆动留出空间。运行 `VITE_PERSONA=kurisu pnpm dev` 可在本机查看对话页，打开 `?demo` 可用内置台词检查口型。对话页根据倾听、思考、准备开口、播放语音和打断状态驱动动作。嘴型和重音使用播放时钟。
+
+离线预览可以手动选择动作、连播或用模拟台词试验预设门槛。实时对话收到服务端表情标记后，在对应语音起播时[选择表演](../../../../apps/web/src/live2d/kurisu/acting.ts)。预设可用且契合度达到门槛（默认 0.75）时播放预设，结束后保留部分情绪。其余情况由[八种连续情绪](../../../../apps/web/src/live2d/kurisu/emotion.ts)混合驱动。
 
 - 从一个空目录运行 `node /path/to/Amadeus-beta/apps/web/scripts/kurisu-v4/draw.cjs`，加参数 `full` 绘制全身。需要本机 Chrome，分层 PSD、SVG 和 PNG 会写入当前目录下的 `redraw/`。绑定步骤见[后台自动绑定实验](../../../../docs/background-rig.md)。
 - 调整胸像曲线用 `portrait.mjs`，发束物理用 `physics.mjs`，原生待机与眨眼用 `idle.mjs`。在仓库根目录运行 `pnpm --filter @amadeus/web exec node scripts/kurisu-v4/export-portrait.mjs` 重新生成胸像运行文件，再执行 `pnpm --filter @amadeus/web test` 核对两套模型、PSD、物理和动作。全身模型的十段旧动作保留在 `expressions.mjs`。

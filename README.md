@@ -28,6 +28,7 @@
 | [07 测试服务器](docs/07-test-server.md) | 服务器规格、备案、密钥管理 |
 | [08 Voicebox 上手指南](docs/08-voicebox-guide.md) | 负责人在 Mac 上用 Qwen VoiceDesign 试做克劳德声线、导出参考音频 |
 | [09 Live2D 方案调研](docs/09-live2d.md) | 放弃 3D 后的形象方案：能演什么、客户端、授权、美术生产与报价 |
+| [Live2D 角色制作指南](docs/guides/live2d-character.md) | 从人设、分层、试绑到对话表演，含红莉栖眼睑与发梢对照图和[新角色制作单](docs/guides/live2d-brief.md) |
 | [11 产品形态（自用）](docs/11-product.md) | 只给负责人自用（2026-12-18）：多人设、使用体验、路线、最小记忆 |
 | [12 人物背景与知识库](docs/12-character-knowledge.md) | 人设管怎么说话、知识库管知道什么；红莉栖的记忆截点、来源分类、关键词检索、验收（2026-12-19） |
 | [**项目进度**](docs/STATUS.md) | 当前阶段、已定选型、进行中的任务、待办、进度日志 |
