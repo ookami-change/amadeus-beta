@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-31",
+  "branch": "origin/main",
+  "profile": "round6",
+  "offline_test": {
+    "revision": "9d54e6811d0c016c2683de434bca9c11ded1c522",
+    "tunnel_stop_to_prompt_ms": 5527,
+    "offline_retry_prompt": true,
+    "reconnected_on_continue": true
+  },
+  "browser": {
+    "input": "identical synthetic short greeting, headless Chromium, new anonymous session per trial",
+    "metric": "client_turn.t1_ms from local last voiced frame to start of playback. Server offsets are relative to server VAD end.",
+    "runs": [
+      {
+        "revision": "9d54e6811d0c016c2683de434bca9c11ded1c522",
+        "t1_ms": [
+          2165.3,
+          2661.3,
+          2421.4
+        ],
+        "server_launch_ms": [
+          412,
+          408,
+          401
+        ],
+        "server_first_token_ms": [
+          994,
+          1042,
+          1033
+        ],
+        "server_speak_ms": [
+          2035,
+          2515,
+          2286
+        ],
+        "restarts": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "revision": "877f8ece0b44b48326e40c029d0daed3c8933136",
+        "t1_ms": [
+          1621.3,
+          2864.0,
+          1973.3
+        ],
+        "server_launch_ms": [
+          385,
+          372,
+          369
+        ],
+        "server_first_token_ms": [
+          871,
+          1971,
+          890
+        ],
+        "server_speak_ms": [
+          1527,
+          2744,
+          1822
+        ],
+        "restarts": [
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "websocket": {
+    "metric": "client_voice_ms estimates time from server VAD end to first voiced sample at client, no browser playout",
+    "runs": [
+      {
+        "revision": "c3260e09bafefee0781cc1bca36920d055f31d97",
+        "fixture": "greet",
+        "restarts": 1,
+        "client_voice_ms": 2942,
+        "speech_s": 1.885,
+        "captions": 1
+      },
+      {
+        "revision": "c3260e09bafefee0781cc1bca36920d055f31d97",
+        "fixture": "task",
+        "restarts": 0,
+        "client_voice_ms": 2233,
+        "speech_s": 12.781,
+        "captions": 2
+      },
+      {
+        "revision": "9d54e6811d0c016c2683de434bca9c11ded1c522",
+        "fixture": "greet",
+        "restarts": 0,
+        "client_voice_ms": 2392,
+        "speech_s": 3.093,
+        "captions": 1
+      },
+      {
+        "revision": "9d54e6811d0c016c2683de434bca9c11ded1c522",
+        "fixture": "task",
+        "restarts": 0,
+        "client_voice_ms": 2364,
+        "speech_s": 12.925,
+        "captions": 2
+      },
+      {
+        "revision": "877f8ece0b44b48326e40c029d0daed3c8933136",
+        "fixture": "greet",
+        "restarts": 0,
+        "client_voice_ms": 1911,
+        "speech_s": 0.863,
+        "captions": 1
+      },
+      {
+        "revision": "877f8ece0b44b48326e40c029d0daed3c8933136",
+        "fixture": "task",
+        "restarts": 0,
+        "client_voice_ms": 1823,
+        "speech_s": 11.548,
+        "captions": 3
+      }
+    ]
+  }
+}
