@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from agent import bilingual, cast
 from agent import protocol as p
+from agent.engine import TurnConfig
 from agent.memory.service import Memory
 from agent.memory.store import Store
 from agent.server import _open, persona_settings
@@ -123,6 +124,54 @@ class BilingualTests(unittest.TestCase):
 
 
 class JapaneseEngineTests(unittest.IsolatedAsyncioTestCase):
+    async def test_early_launch_rechecks_text_before_synthesis_and_holds_audio(self) -> None:
+        rig = Rig(
+            [(0, 600)],
+            lambda ms: "明天" if ms < 1000 else "明天不去。",
+            llm=MockLLM(reply="知道了。|わかった。"),
+            config=TurnConfig(launch_ms=220, synth_lead_ms=850),
+        )
+        rig.engine.japanese = True
+        await rig.run(2900)
+        report = rig.report()
+        self.assertIsNone(report.error)
+        self.assertEqual(rig.llm.calls, ["明天", "明天不去。"])
+        self.assertEqual([v.said for v in rig.made if v.said], [["わかった。"]])
+        self.assertLess(report.launch_ms, report.commit_ms - 700)
+        self.assertGreaterEqual(report.speak_ms, report.commit_ms)
+
+    async def test_changed_partial_during_held_audio_corrected_before_commit(self) -> None:
+        rig = Rig(
+            [(0, 600)],
+            lambda ms: "明天" if ms < 1300 else "明天不去。",
+            llm=MockLLM(reply="知道了。|わかった。"),
+            config=TurnConfig(launch_ms=220, synth_lead_ms=850),
+        )
+        rig.engine.japanese = True
+        await rig.run(2900)
+        report = rig.report()
+        self.assertIsNone(report.error)
+        self.assertEqual(rig.llm.calls, ["明天", "明天不去。"])
+        self.assertEqual(report.restarts, 1)
+        self.assertLess(report.launch_ms, report.commit_ms - 600)
+        self.assertGreaterEqual(report.speak_ms, report.commit_ms)
+        self.assertEqual(len(rig.sink.of(p.SpeakText)), 1)
+        self.assertEqual(len(rig.sink.of(p.SpeakStart)), 1)
+
+    async def test_early_launch_does_not_restart_for_casing(self) -> None:
+        rig = Rig(
+            [(0, 600)],
+            lambda ms: "hello" if ms < 1300 else "Hello.",
+            llm=MockLLM(reply="你好。|こんにちは。"),
+            config=TurnConfig(launch_ms=220, synth_lead_ms=850),
+        )
+        rig.engine.japanese = True
+        await rig.run(2900)
+        report = rig.report()
+        self.assertEqual(report.restarts, 0)
+        self.assertLess(report.launch_ms - report.speech_end_ms, 250)
+        self.assertGreaterEqual(report.speak_ms, report.commit_ms)
+
     async def test_subtitle_positions_history_and_marks(self) -> None:
         rig = Rig([(0, 1000)], lambda ms: "助手你好" if ms > 300 else "", llm=MockLLM(reply=PAIR))
         rig.engine.japanese = True

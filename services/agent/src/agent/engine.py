@@ -4,7 +4,7 @@ The rules are the ones M0 measured (``evals/latency/REPORT.md``, R3c and R6b):
 
 * **Commit** (end of the user's turn): adaptive silence. 1800 ms when the
   partial ends on a connector or filler, otherwise 1400 ms.
-* **Speculative launch**: at 400 ms of silence the fast brain starts on the
+* **Speculative launch**: at 400 ms of silence (220 ms for the Mac worker) start on the
   partial held at that moment. Speech resuming cancels it.
 * **Hold**: a reply may be prepared early but is never played before the commit
   point. R6 played as soon as audio existed and cut in on 21/50 human
@@ -134,7 +134,7 @@ class Sink(Protocol):
 class Attempt:
     text: str
     reason: str
-    """speculate, commit, final, retry or fallback."""
+    """speculate, revised, commit, final, retry or fallback."""
     launch_ms: float
     fixed: str | None = None
     """Say this instead of asking the LLM (the fallback line)."""
@@ -445,6 +445,16 @@ class Engine:
                 self._launch(turn, text, "speculate")
         active = turn.active
         if active is not None and silence + 1e-6 >= need - self.config.synth_lead_ms:
+            # Correct incomplete ASR once while the reply is still held.
+            # Subsequent revisions are checked at commit and final as before.
+            if (
+                self.japanese
+                and active.reason == "speculate"
+                and active.text != text
+                and not texts_continue(active.text, text)
+            ):
+                await self._retire(turn, active, "restart-partial")
+                active = self._launch(turn, text, "revised")
             active.may_speak.set()
 
     async def _commit(self, turn: Turn, text: str) -> None:

@@ -450,7 +450,10 @@ async def main_async(args: argparse.Namespace) -> None:
     history: list[dict[str, str]] = []
     if args.history:
         history = json.loads(Path(args.history).read_text(encoding="utf-8"))
-    config = TurnConfig(launch_ms=None if args.serial else args.launch_ms)
+    launch_ms = args.launch_ms
+    if launch_ms is None:
+        launch_ms = 220.0 if settings.mac_voice else 400.0
+    config = TurnConfig(launch_ms=None if args.serial else launch_ms)
     if settings.mac_voice and not args.serial:
         # Overlap inference with endpoint detection. Keep the same playback gate.
         config = replace(config, synth_lead_ms=850.0)
@@ -505,7 +508,9 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--mock", action="store_true", help="in-process vendors; costs nothing")
     parser.add_argument("--history", help="JSON list of prior messages to start every session with")
-    parser.add_argument("--launch-ms", type=float, default=400.0)
+    parser.add_argument(
+        "--launch-ms", type=float, help="speculate at 220 ms for Mac, 400 ms otherwise"
+    )
     parser.add_argument("--serial", action="store_true", help="no speculative launch (baseline)")
     parser.add_argument("--log-dir", type=Path, default=AGENT_ROOT / "logs")
     parser.add_argument("--memory-db", type=Path, help="MEM-0's file (default AGENT_MEMORY_DB)")
