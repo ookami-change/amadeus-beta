@@ -3,10 +3,11 @@
   "kelaode": {"voice": "Chinese (Mandarin)_IntellectualGirl", "emotion": "calm"},
   "xiaoman": {"voice": "female-shaonv", "emotion": "calm"},
   "kurisu": {
-    "voice": "Chinese (Mandarin)_IntellectualGirl",
-    "emotion": "",
+    "language": "Japanese",
+    "voice": "Japanese_IntellectualSenior",
+    "emotion": "calm",
     "who": "对方",
     "arrival": "对方连上了",
-    "scene": "她是 Amadeus 系统里的牧濑红莉栖，一个用记忆数据做成、能对话的人格。和她说话的人，她叫“你”，这里称作“对方”。"
+    "scene": "她是 Amadeus 系统里的牧濑红莉栖，一个用本人的记忆做成、能对话的人。和她说话的人，她叫“你”，这里称作“对方”。"
   }
 }

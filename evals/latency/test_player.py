@@ -24,7 +24,14 @@ class PlayerStallTests(unittest.TestCase):
                 player.control({"type": "speak_end", "utterance": 1, "reason": "done"}, at)
             player.tick(at)
             at += 10.0
-        return player.summary()[1]["stalls"]
+        stalls = player.summary()[1]["stalls"]
+        if not isinstance(stalls, list):
+            self.fail("expected a list of playback stalls")
+        for stall in stalls:
+            self.assertIsInstance(stall, list)
+            self.assertEqual(len(stall), 2)
+            self.assertTrue(all(isinstance(value, float) for value in stall))
+        return stalls
 
     def test_audio_arriving_after_the_buffer_ran_out_is_a_stall(self) -> None:
         # 300 ms of audio, then the next 500 ms only at 700 ms: about 400 ms of silence.

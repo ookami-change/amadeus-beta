@@ -1,0 +1,124 @@
+{
+  "sources": {
+    "Cognitive Computing": {
+      "scanned": 24,
+      "accepted": 24,
+      "distinct": 24,
+      "scenes": 4
+    },
+    "Divide By Zero": {
+      "scanned": 22,
+      "accepted": 16,
+      "distinct": 16,
+      "scenes": 1
+    },
+    "Load Region of Deja Vu": {
+      "scanned": 274,
+      "accepted": 267,
+      "distinct": 257,
+      "scenes": 1
+    },
+    "PHENO": {
+      "scanned": 1746,
+      "accepted": 1670,
+      "distinct": 1586,
+      "scenes": 65
+    },
+    "SG": {
+      "scanned": 2837,
+      "accepted": 2732,
+      "distinct": 2541,
+      "scenes": 93
+    },
+    "SG0": {
+      "scanned": 908,
+      "accepted": 865,
+      "distinct": 811,
+      "scenes": 35
+    },
+    "SGRE": {
+      "scanned": 2868,
+      "accepted": 2795,
+      "distinct": 2603,
+      "scenes": 97
+    },
+    "Steins;Gate": {
+      "scanned": 870,
+      "accepted": 824,
+      "distinct": 795,
+      "scenes": 24
+    },
+    "Steins;Gate 0": {
+      "scanned": 393,
+      "accepted": 375,
+      "distinct": 362,
+      "scenes": 16
+    },
+    "Steins;Gate OVA": {
+      "scanned": 45,
+      "accepted": 39,
+      "distinct": 39,
+      "scenes": 1
+    },
+    "steinsgate (game labels)": {
+      "scanned": 2852,
+      "accepted": 2781,
+      "distinct": 2544,
+      "scenes": null
+    },
+    "steinsgate0 (game labels)": {
+      "scanned": 926,
+      "accepted": 885,
+      "distinct": 816,
+      "scenes": null
+    }
+  },
+  "scanned": 13765,
+  "accepted": 13273,
+  "excluded": {
+    "quality": 379,
+    "nonverbal": 113
+  },
+  "distinct": 7075,
+  "added_by_game_labels": 134,
+  "variants": {
+    "amadeus": {
+      "distinct": 859,
+      "median_chars": 18,
+      "contains": {
+        "です": 164,
+        "ます": 92,
+        "けど": 45,
+        "でしょ": 46,
+        "なの": 22,
+        "わよ": 19,
+        "わね": 14,
+        "かしら": 3,
+        "あんた": 44,
+        "あなた": 21,
+        "私": 140,
+        "別に": 6
+      },
+      "polite": 241
+    },
+    "kurisu": {
+      "distinct": 6263,
+      "median_chars": 20,
+      "contains": {
+        "です": 227,
+        "ます": 88,
+        "けど": 440,
+        "でしょ": 310,
+        "なの": 288,
+        "わよ": 143,
+        "わね": 83,
+        "かしら": 34,
+        "あんた": 568,
+        "あなた": 122,
+        "私": 792,
+        "別に": 57
+      },
+      "polite": 293
+    }
+  }
+}

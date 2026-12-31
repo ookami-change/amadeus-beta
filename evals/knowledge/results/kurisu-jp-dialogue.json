@@ -1,0 +1,27 @@
+{
+  "model": "Qwen3-4B-Instruct-2507-4bit (offline MLX, greedy)",
+  "facts": "24/24",
+  "all_three": "8/8",
+  "unknown": "9/10",
+  "domain": "12/12",
+  "leaks": 0,
+  "format_errors": 0,
+  "plain_recited": 0,
+  "continuity_valid": 30,
+  "questions": 100,
+  "scene_keyword_hits": 100,
+  "control": {
+    "valid": 100,
+    "example_reuse": 0,
+    "unique": 100,
+    "kana_in_caption": 0,
+    "overfamiliar": 0
+  },
+  "style": {
+    "valid": 100,
+    "example_reuse": 17,
+    "unique": 100,
+    "kana_in_caption": 0,
+    "overfamiliar": 1
+  }
+}

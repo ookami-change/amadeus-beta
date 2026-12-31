@@ -197,6 +197,14 @@ keys)
 		echo "1Password did not resolve the keys; nothing was sent" >&2
 		exit 1
 	fi
+	# Only the voice ID goes to the server, never the local reference audio or weights.
+	voice_file="$repo/services/agent/models/kurisu/voice-id"
+	voice_id="${KURISU_VOICE_ID:-}"
+	if [[ -z "$voice_id" && -f "$voice_file" ]]; then voice_id=$(<"$voice_file"); fi
+	if [[ -n "$voice_id" ]]; then
+		[[ "$voice_id" =~ ^[A-Za-z][a-zA-Z0-9_-]{7,255}$ ]] || { echo "invalid Kurisu voice ID" >&2; exit 1; }
+		env_text+=$'\n'"KURISU_VOICE_ID=$voice_id"
+	fi
 	printf '%s\n' "$env_text" |
 		remote 'umask 077; cat > /dev/shm/amadeus-agent.env && chown amadeus:amadeus /dev/shm/amadeus-agent.env && systemctl restart amadeus-agent && sleep 3 && systemctl is-active amadeus-agent'
 	unset env_text

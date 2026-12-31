@@ -37,6 +37,7 @@ export class VoiceIO {
   readonly analyser: AnalyserNode;
   onMic: (frame: MicFrame) => void = () => {};
   onPlayer: (event: PlayerEvent) => void = () => {};
+  onCaption: (utterance: number, text: string) => void = () => {};
   onStall: (event: StallEvent) => void = () => {};
   private player: AudioWorkletNode | null = null;
   private micNode: AudioWorkletNode | null = null;
@@ -82,6 +83,10 @@ export class VoiceIO {
     this.player?.port.postMessage({ kind: "push", utterance, pcm: samples }, [samples.buffer]);
   }
 
+  caption(utterance: number, text: string): void {
+    this.player?.port.postMessage({ kind: "caption", utterance, text });
+  }
+
   control(kind: "end" | "pause" | "resume" | "stop", utterance: number): void {
     this.player?.port.postMessage({ kind, utterance });
   }
@@ -94,6 +99,7 @@ export class VoiceIO {
   stop(): void {
     this.stream?.getTracks().forEach((track) => track.stop());
     this.micNode?.disconnect();
+    this.onCaption = () => {};
     this.player?.disconnect();
     this.stream = null;
     this.micNode = null;
@@ -105,9 +111,15 @@ export class VoiceIO {
     utterance?: number;
     playedMs?: number;
     stallMs?: number;
+    text?: string;
     time?: number;
     rms?: number;
   }): void {
+    if (data.kind === "caption") {
+      this.onCaption(data.utterance ?? 0, data.text ?? "");
+      return;
+    }
+    if (data.kind === "stopped") this.onCaption(data.utterance ?? 0, "");
     if (data.kind === "level") {
       if ((data.rms ?? 0) > 1e-4) this.lastLevelAt = performance.now();
       return;
