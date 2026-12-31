@@ -38,6 +38,10 @@ class WordMark:
 TTSEvent = AudioChunk | WordMark
 
 
+class VoiceUnavailable(Exception):
+    """No acceptable synthesizer is available for this persona."""
+
+
 class ASRStream(Protocol):
     """One recognition session. Push audio, read ``updates`` until it closes."""
 

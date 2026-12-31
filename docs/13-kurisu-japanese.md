@@ -31,7 +31,7 @@ python3 services/agent/scripts/kurisu_corpus.py \
 
 ## 声线选择
 
-1. 默认沿用 MiniMax `speech-2.8-turbo`，语言设为 `Japanese`，情绪设为 `calm`。优先读 `KURISU_VOICE_ID`，其次读 `services/agent/models/kurisu/voice-id`。本次音色来自负责人提供的今井麻美试音集，取连续 15.2 秒单人日语。它是合成音色，试音集含不同角色。没有私有配置的环境使用 `Japanese_IntellectualSenior` 预设。
+1. 默认沿用 MiniMax `speech-2.8-turbo`，语言设为 `Japanese`，情绪设为 `calm`。优先读 `KURISU_VOICE_ID`，其次读 `services/agent/models/kurisu/voice-id`。本次音色来自负责人提供的今井麻美试音集，取连续 15.2 秒单人日语。它是合成音色，试音集含不同角色。仅在没有启用 Mac 连接的纯云端环境，缺少私有配置时使用 `Japanese_IntellectualSenior` 预设。
 2. 设置 `KURISU_LOCAL_DIR` 可在 Apple Silicon 上改用本机合成。目录里放 `base/`、`ref.wav`、`ref.txt` 和独立的 `.venv/`。模型为 [Qwen3-TTS 1.7B Base 4bit](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-1.7B-Base-4bit/tree/37e955a1deb861c088ae5f3a67043185f3d1a60c)，使用 `mlx-audio==0.6.12`。参考音选用游戏标注的 Amadeus 单人片段，时长 6.30 秒。模型在单独线程预热，边生成边送出 32 kHz PCM，打断时终止旧任务。ASR 和聊天仍使用各自的服务。
 3. 复刻原始录音、模型、转写和个人音色 ID 均不提交。部署脚本的 `keys` 步骤将自定义 ID 随运行时配置传给服务器，跳过参考音及模型。切换音色无需修改其他角色。部署仍按项目的 main 流程执行。
 
@@ -50,7 +50,7 @@ op run --env-file=.env.tpl -- services/agent/scripts/kurisu_local.sh
 
 红莉栖使用第六轮的两套参考语气和同一份平均声纹。日常、解释和道歉使用 normal，部分反驳使用 retort。模型、说话人向量、参考录音和对应转写只留在 Mac。启动时核对模型、声纹、两段录音的摘要，并在同一条推理线程上预热两种语气。沿用第六轮的日语采样参数和均衡曲线，保留开头约 45 毫秒的余量，实时固定增益 4 dB。在线对话不能预先逐句挑选、裁切或按整句响度做归一化。
 
-测试机继续负责识别、对话、记忆、字幕和网页。启用 `KURISU_TTS_SOCKET` 后，每个完整日语句子通过私有 Unix 套接字和 SSH 反向转发发给 Mac，返回 32 kHz 单声道 PCM。两端均无需新增 TCP 监听。断开当前连接即可中止合成。首块前连接失败、空音频或 1.5 秒内无返回，就用该人设现有 MiniMax 音色合成这一句。已出声后断线不会重播，下一句重新尝试本机。云端额度只计实际使用的云端连接和请求。保留 MiniMax 密钥，勿同时设置 `KURISU_LOCAL_DIR`。
+测试机继续负责识别、对话、记忆、字幕和网页。启用 `KURISU_TTS_SOCKET` 后，每个完整日语句子通过私有 Unix 套接字和 SSH 反向转发发给 Mac，返回 32 kHz 单声道 PCM。两端均无需新增 TCP 监听。断开当前连接即可中止合成。先在等待用户或上一句播放时预连。Mac 返回就绪信号才算可用，单凭服务器上有套接字无法判断。握手限时 550 ms，超过 5 秒的备用连接重新检查。Mac 合盖后若心跳中断 7 秒，转发端撤下监听。首块前连接失败、空音频或 1.5 秒内无返回，只有明确配置了私有 `KURISU_VOICE_ID` 才启用 MiniMax 备用音色。未配置或备用合成也失败时，页面提示唤醒 Mac，禁止悄悄换用通用预设。已出声后断线不会重播，下一句重新尝试本机。云端额度只计实际使用的云端连接和请求。保留 MiniMax 密钥，勿同时设置 `KURISU_LOCAL_DIR`。
 
 从已推送的 main 工作区执行以下两步。Mac 需要原有模型目录（含 `base/` 和独立的 Apple Silicon Python 3.12 环境，含 MLX Audio 0.6.12、NumPy、SciPy），以及第五轮参考目录与第六轮选用配置。通过 `KURISU_REFS`、`KURISU_SELECTION` 分别指定两个包含 manifest 的私有目录。`KURISU_HOST` 使用已核实主机指纹的测试机 SSH 目标，需具备现有部署权限。登录密钥默认沿用本机 id_ed25519，可用 `KURISU_KEY` 指定已有文件。不会添加远端登录密钥。
 
@@ -81,6 +81,10 @@ Mac 和上海测试机分别安装远端 main 的 `c3260e0`。网页入口、协
 | 独立使用不可用的套接字，再恢复真实路径 | MiniMax 首包 600 ms，恢复后 Mac 首包 754 ms，恢复请求没有消耗云端语音额度 |
 
 首包时间从测试机提交日语句子算起，不能代替用户说完到听见回复的整段时延。回退测试在独立进程中使用同一适配器和服务账号，全程保留线上连接。
+
+### 短问候的延迟与声线切换
+
+ASR 的大小写和句末标点修正不再触发推翻重算，内容改变仍按原有标准判断。Mac 连接允许在断句点前 850 ms 开始合成，仍然等断句后才播放。空闲超过 90 秒后，下一次预连接会先在本机用一个极短的句子唤醒 GPU。预热音频不传给用户，真实请求优先。测试机只使用内存盘上现有供应商凭据及私有音色 ID，主声线始终来自 Mac 第六轮配置。
 
 ## 从双语句对到播放
 

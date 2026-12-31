@@ -19,7 +19,7 @@ from agent.streams import Channel
 from agent.vendors.kurisu_profile import Equalizer, delivery
 from agent.vendors.mock import MockLLM, MockVoice
 from agent.vendors.tts_local import LocalModel
-from agent.vendors.tts_mac import MAX_PCM, MacVoice
+from agent.vendors.tts_mac import HELLO, MAX_PCM, OFFLINE, READY, MacVoice
 from agent.vendors.types import AudioChunk, TTSEvent
 from agent.voices import Voices
 from tests.test_engine import Rig
@@ -55,7 +55,15 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         self.model = Stub()
 
     async def listen(self, handler=None) -> None:
-        server = await asyncio.start_unix_server(handler or Worker(self.model).handle, self.path)
+        async def connected(reader, writer):
+            self.assertEqual(await reader.readline(), HELLO)
+            writer.write(READY)
+            await writer.drain()
+            await handler(reader, writer)
+
+        server = await asyncio.start_unix_server(
+            connected if handler else Worker(self.model).handle, self.path
+        )
         self.addAsyncCleanup(server.wait_closed)
         self.addCleanup(server.close)
 
@@ -78,6 +86,128 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         next_voice = await self.speak()
         self.assertEqual(len([e async for e in next_voice.events]), 2)
         self.assertEqual(self.gate.acquired, 0)
+
+    async def test_prefetch_checks_worker_without_speaking(self) -> None:
+        await self.listen()
+        voice = MacVoice(self.path, self.backup)
+        await voice.open()
+        self.assertIsNotNone(voice._stream)
+        self.assertFalse(self.model.texts)
+        await voice.close()
+        self.assertEqual(self.gate.acquired, 0)
+
+    async def test_cold_start_warmup_has_no_audio_on_wire_and_yields_to_real_line(self) -> None:
+        worker = Worker(self.model)
+        worker._last_use -= 100
+        async with await asyncio.start_unix_server(worker.handle, self.path):
+            voice = MacVoice(self.path, self.backup)
+            self.addAsyncCleanup(voice.close)
+            await voice.open()
+            async with asyncio.timeout(1):
+                while not self.model.texts:
+                    await asyncio.sleep(0)
+            self.assertEqual(self.model.texts, ["はい。"])
+            stop = self.model.interrupt
+            await voice.say("ちょっと。")
+            self.assertEqual(
+                await asyncio.wait_for(anext(voice.events), 1), AudioChunk(b"ab", 32000)
+            )
+            self.assertTrue(stop and stop.is_set())
+            self.assertEqual(self.model.texts, ["はい。", "ちょっと。"])
+            self.model.release.set()
+            self.assertEqual([e async for e in voice.events], [AudioChunk(b"cd", 32000)])
+
+    async def test_expired_healthy_prefetch_cannot_hide_offline_worker(self) -> None:
+        clock = [0.0]
+        pool = Voices(
+            lambda: MacVoice(self.path, self.backup),
+            RateGate(600),
+            max_idle_s=5,
+            clock=lambda: clock[0],
+        )
+        server = await asyncio.start_unix_server(Worker(self.model).handle, self.path)
+        self.addAsyncCleanup(server.wait_closed)
+        self.addCleanup(server.close)
+        self.addAsyncCleanup(pool.close)
+        first, _ = await pool.take()
+        await pool.give_back(first, spoke=False)
+        server.close()
+        clock[0] = 6
+        await pool.refresh()
+        fresh, _ = await pool.take()
+        self.assertIsNot(first, fresh)
+        await fresh.say("待って。")
+        self.assertTrue([e async for e in fresh.events if isinstance(e, AudioChunk)])
+        await fresh.close()
+
+    async def test_sleeping_mac_detected_before_sending_text(self) -> None:
+        seen = []
+
+        async def stale_tunnel(reader, writer):
+            seen.append(await reader.read())
+            writer.close()
+
+        server = await asyncio.start_unix_server(stale_tunnel, self.path)
+        async with server:
+            voice = MacVoice(self.path, self.backup, timeout=0.08)
+            self.addAsyncCleanup(voice.close)
+            await voice.open()
+            await asyncio.sleep(0.01)
+            self.assertEqual(seen, [HELLO])
+            self.assertGreater(self.gate.acquired, 0)  # backup is already warming
+            await voice.say("もしもし。")
+            await voice.finish()
+            self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
+            self.assertEqual(seen, [HELLO])
+
+    async def test_no_private_id_never_uses_a_generic_voice(self) -> None:
+        base = replace(
+            Settings.from_environ(),
+            kurisu_tts_socket=self.path,
+            kurisu_local_dir="",
+            kurisu_voice_id="",
+        )
+        with patch("agent.server.AGENT_ROOT", Path(self.path).parent):
+            settings = persona_settings(base, "kurisu")
+        with patch("agent.server.http_client", return_value=None):
+            vendors = Vendors(settings, mock=False)
+        self.addAsyncCleanup(vendors.close)
+        self.assertIsNone(vendors.backup)
+        rig = Rig(
+            [(0, 600)],
+            lambda ms: "hello" if ms > 300 else "",
+            llm=MockLLM(reply="在呢。|いるわよ。"),
+        )
+        rig.engine.japanese = True
+        rig.engine.voices = vendors.voices
+        await rig.run(3200)
+        self.assertEqual([e.message for e in rig.sink.of(p.Error)], [OFFLINE])
+        self.assertEqual(len(rig.llm.calls), 1)
+        self.assertEqual(vendors.gate.acquired, 0)
+
+    async def test_only_private_id_used_for_backup(self) -> None:
+        base = replace(
+            Settings.from_environ(),
+            kurisu_tts_socket=self.path,
+            kurisu_local_dir="",
+            kurisu_voice_id="test_private_voice",
+        )
+        settings = persona_settings(base, "kurisu")
+        with (
+            patch("agent.server.http_client", return_value=None),
+            patch("agent.server.MiniMaxVoice", side_effect=lambda *a, **kw: MockVoice()) as make,
+        ):
+            vendors = Vendors(settings, mock=False)
+            try:
+                voice = vendors.voice()
+                await voice.open()
+                await voice.say("もしもし。")
+                await voice.finish()
+                self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
+                await voice.close()
+                self.assertEqual(make.call_args[0][0].minimax_voice, "test_private_voice")
+            finally:
+                await vendors.close()
 
     async def test_missing_socket_falls_back_once_and_recovers_next_line(self) -> None:
         made = []

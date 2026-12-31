@@ -6,10 +6,11 @@ import argparse
 import asyncio
 import logging
 import os
+import time
 from pathlib import Path
 
 from agent.vendors.tts_local import LocalModel, LocalVoice
-from agent.vendors.tts_mac import MAX_LINE, MAX_PCM
+from agent.vendors.tts_mac import HELLO, MAX_LINE, MAX_PCM, READY
 from agent.vendors.types import AudioChunk
 
 log = logging.getLogger("amadeus.mac")
@@ -19,11 +20,33 @@ class Worker:
     def __init__(self, model: LocalModel) -> None:
         self.model = model
         self._gpu = asyncio.Lock()
+        self._last_use = time.monotonic()
+        self._warmup: asyncio.Task[None] | None = None
+
+    async def _prime(self) -> None:
+        """Wake the GPU after a long idle. A real line always has priority."""
+        voice = LocalVoice(self.model)
+        try:
+            await voice.say("はい。")
+            async for _ in voice.events:
+                pass
+        except Exception as exc:
+            log.warning("idle warmup failed (%s)", type(exc).__name__)
+        finally:
+            await voice.close()
 
     async def handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         try:
             async with asyncio.timeout(2):
                 raw = await reader.readuntil(b"\n")
+            if raw == HELLO:
+                writer.write(READY)
+                await writer.drain()
+                if time.monotonic() - self._last_use > 90 and not self._gpu.locked():
+                    self._last_use = time.monotonic()
+                    self._warmup = asyncio.create_task(self._prime())
+                async with asyncio.timeout(55):
+                    raw = await reader.readuntil(b"\n")
             text = raw.decode().strip()
             if not text or len(raw) > MAX_LINE + 1:
                 return
@@ -52,6 +75,11 @@ class Worker:
             await self._gpu.acquire()
         voice = LocalVoice(self.model)
         try:
+            if self._warmup is not None:
+                self._warmup.cancel()
+                await asyncio.gather(self._warmup, return_exceptions=True)
+                self._warmup = None
+            self._last_use = time.monotonic()
             await voice.say(text)
             async for event in voice.events:
                 if not isinstance(event, AudioChunk) or event.sample_rate != 32000:

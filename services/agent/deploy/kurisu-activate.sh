@@ -20,6 +20,8 @@ size = blocks = 0
 with socket.socket(socket.AF_UNIX) as sock:
     sock.settimeout(2)
     sock.connect(sys.argv[1])
+    sock.sendall(b"\0\n")
+    assert sock.recv(1) == b"\x06", "Mac worker is not ready or too old"
     sock.sendall("ねえ、ちゃんと聞こえてる？\n".encode())
     stream = sock.makefile("rb")
     while True:

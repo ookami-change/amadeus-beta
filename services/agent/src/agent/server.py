@@ -69,6 +69,8 @@ def persona_settings(settings: Settings, name: str) -> Settings:
     return replace(
         settings,
         speech_language=own.get("language", "Chinese"),
+        kurisu_voice_id=voice_id,
+        kurisu_tts_socket=settings.kurisu_tts_socket if name == "kurisu" else "",
         minimax_voice=voice_id or own.get("voice") or settings.minimax_voice,
         minimax_emotion=own.get("emotion", settings.minimax_emotion),
     )
@@ -133,16 +135,20 @@ class Vendors:
         # One warm socket for the process, not one per session: a session that
         # ends would otherwise throw away a socket it paid quota for.
         self.backup: Voices | None = None
-        if settings.mac_voice and not mock:
+        if settings.mac_voice and settings.kurisu_voice_id and not mock:
             self.backup = Voices(self.minimax, self.gate)
-        self.voices = Voices(self.voice, RateGate(600) if self.backup else self.gate)
+        self.voices = (
+            Voices(self.voice, RateGate(600), max_idle_s=5)
+            if settings.mac_voice
+            else Voices(self.voice, self.gate)
+        )
 
     def voice(self) -> Voice:
         if self.mock:
             return MockVoice(first_audio_s=0.15)
         if self.local is not None:
             return LocalVoice(self.local)
-        if self.backup is not None:
+        if self.settings.mac_voice:
             return MacVoice(self.settings.kurisu_tts_socket, self.backup)
         return self.minimax()
 
@@ -287,6 +293,8 @@ async def session(
     background: list[asyncio.Task[None]] = []
     try:
         await ws.send(p.Welcome(p.PROTOCOL_VERSION, session_id, p.SPEECH_SAMPLE_RATE).to_json())
+        if vendors.settings.mac_voice:
+            await vendors.voices.refresh()
         await engine.start()
         background.append(asyncio.create_task(_watch_idle(ws, engine, idle_s)))
         if memory is not None and user is not None and not frozen:
@@ -410,7 +418,7 @@ async def main_async(args: argparse.Namespace) -> None:
     log.info(
         "persona %s, voice %s (%s), %s",
         args.persona,
-        "Mac Qwen3-TTS (MiniMax fallback)"
+        ("Mac Qwen3-TTS (private backup)" if vendors.backup else "Mac Qwen3-TTS (local only)")
         if settings.mac_voice and not args.mock
         else "local Qwen3-TTS"
         if settings.local_voice
@@ -427,6 +435,9 @@ async def main_async(args: argparse.Namespace) -> None:
     if args.history:
         history = json.loads(Path(args.history).read_text(encoding="utf-8"))
     config = TurnConfig(launch_ms=None if args.serial else args.launch_ms)
+    if settings.mac_voice and not args.serial:
+        # Overlap inference with endpoint detection. Keep the same playback gate.
+        config = replace(config, synth_lead_ms=850.0)
 
     active = 0
 

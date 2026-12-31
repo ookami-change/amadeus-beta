@@ -176,6 +176,15 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(rig.llm.calls, ["好", "好的。"])
         self.assertEqual(report.commit_text, "好的。")
 
+    def test_capitalized_short_final_keeps_the_early_answer(self) -> None:
+        rig = Rig([(0, 600)], lambda ms: "hello" if ms < 1300 else "Hello.")
+        asyncio.run(rig.run(2600))
+        report = rig.report()
+        self.assertEqual((report.launches, report.restarts), (1, 0))
+        self.assertEqual(rig.llm.calls, ["hello"])
+        self.assertEqual(report.final_text, "Hello.")
+        self.assertGreaterEqual(report.speak_ms, report.commit_ms)
+
     def test_connector_waits_for_the_long_silence(self) -> None:
         rig = Rig([(0, 600)], lambda ms: "然后" if ms > 200 else "")
         asyncio.run(rig.run(3000))

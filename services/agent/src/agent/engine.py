@@ -81,6 +81,7 @@ from agent.vendors.types import (
     ASRStream,
     AudioChunk,
     TTSEvent,
+    VoiceUnavailable,
     WordMark,
     redact,
     retryable,
@@ -138,6 +139,7 @@ class Attempt:
     fixed: str | None = None
     """Say this instead of asking the LLM (the fallback line)."""
     fate: str = "kept"
+    voice_unavailable: bool = False
     released: bool = False
     user: str = ""
     """What the LLM is asked: ``text`` after any carried words."""
@@ -614,6 +616,9 @@ class Engine:
         if self.japanese:
             try:
                 await self._translated(att)
+            except VoiceUnavailable as exc:
+                att.voice_unavailable = True
+                att.error = str(exc)
             except Exception as exc:
                 att.error = redact(str(exc)) or type(exc).__name__
             finally:
@@ -792,7 +797,7 @@ class Engine:
 
     async def _attempt_over(self, turn: Turn, att: Attempt) -> None:
         if not turn.committed:
-            if att.error is not None:
+            if att.error is not None and not att.voice_unavailable:
                 turn.active = None  # a failed speculation; the commit will launch again
             return
         if att.error is None:
@@ -817,6 +822,10 @@ class Engine:
             await self._stop(att, "error")
         att.fate = "failed"
         turn.active = None
+        if att.voice_unavailable:
+            await self.sink.message(p.Error("tts", att.error, False))
+            await self._finish_turn(turn, att.error)
+            return
         if turn.opening:
             await self._finish_turn(turn, att.error)  # no greeting beats an apology
             return

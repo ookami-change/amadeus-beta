@@ -31,12 +31,14 @@ class Voices:
         clock: Callable[[], float] = time.monotonic,
         attempts: int = 3,
         backoff_s: float = 1.0,
+        max_idle_s: float = MAX_IDLE_S,
     ) -> None:
         self._make = make
         self._gate = gate
         self._clock = clock
         self._attempts = attempts
         self._backoff_s = backoff_s
+        self._max_idle_s = max_idle_s
         self._spare: tuple[Voice, float] | None = None
         self._pending: asyncio.Task[Voice] | None = None
         self._pending_ready: float | None = None
@@ -80,7 +82,7 @@ class Voices:
 
     async def _drop_stale_pending(self) -> None:
         pending, ready = self._pending, self._pending_ready
-        if pending is None or ready is None or self._clock() - ready <= MAX_IDLE_S:
+        if pending is None or ready is None or self._clock() - ready <= self._max_idle_s:
             return
         self._pending, self._pending_ready = None, None
         try:
@@ -90,7 +92,7 @@ class Voices:
 
     async def refresh(self) -> None:
         """Replace a spare that has idled too long. Called when the user starts talking."""
-        if self._spare is not None and self._clock() - self._spare[1] > MAX_IDLE_S:
+        if self._spare is not None and self._clock() - self._spare[1] > self._max_idle_s:
             voice, _ = self._spare
             self._spare = None
             await _quiet_close(voice)
@@ -102,7 +104,7 @@ class Voices:
         if self._spare is not None:
             voice, since = self._spare
             self._spare = None
-            if self._clock() - since <= MAX_IDLE_S:
+            if self._clock() - since <= self._max_idle_s:
                 return voice, "warm"
             await _quiet_close(voice)
         await self._drop_stale_pending()

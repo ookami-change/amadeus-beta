@@ -29,7 +29,9 @@ def content(text: str) -> str:
 def texts_continue(started: str, now: str) -> bool:
     """True when ``now`` is the same turn the launched text ``started`` (R6: ratio >= 0.85)."""
     left, right = content(started), content(now)
-    if left == right:
+    # The recognizer often capitalizes a one-word greeting only at finalization.
+    # A single change in "hello" used to fail the 0.85 similarity threshold.
+    if left.casefold() == right.casefold():
         return True
     if not left or not right:
         return False
