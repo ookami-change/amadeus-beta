@@ -109,6 +109,6 @@ class Settings:
             out.append("VOLC_SPEECH_API_KEY")
         if not self.dashscope_key:
             out.append("DASHSCOPE_API_KEY")
-        if not self.minimax_key and not self.local_voice:
+        if not self.minimax_key and not (self.local_voice or self.mac_voice):
             out.append("MINIMAX_API_KEY")
         return out

@@ -823,7 +823,7 @@ class Engine:
         att.fate = "failed"
         turn.active = None
         if att.voice_unavailable:
-            await self.sink.message(p.Error("tts", att.error, False))
+            await self.sink.message(p.Error("voice_offline", att.error, False))
             await self._finish_turn(turn, att.error)
             return
         if turn.opening:

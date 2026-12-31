@@ -10,7 +10,7 @@ import time
 from pathlib import Path
 
 from agent.vendors.tts_local import LocalModel, LocalVoice
-from agent.vendors.tts_mac import HELLO, MAX_LINE, MAX_PCM, READY
+from agent.vendors.tts_mac import HELLO, MAX_LINE, MAX_PCM, PING, READY
 from agent.vendors.types import AudioChunk
 
 log = logging.getLogger("amadeus.mac")
@@ -39,9 +39,11 @@ class Worker:
         try:
             async with asyncio.timeout(2):
                 raw = await reader.readuntil(b"\n")
-            if raw == HELLO:
+            if raw in (HELLO, PING):
                 writer.write(READY)
                 await writer.drain()
+                if raw == PING:
+                    return
                 if time.monotonic() - self._last_use > 90 and not self._gpu.locked():
                     self._last_use = time.monotonic()
                     self._warmup = asyncio.create_task(self._prime())

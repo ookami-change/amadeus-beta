@@ -6,21 +6,22 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import numpy as np
 
 from agent import protocol as p
+from agent.engine import TurnConfig
 from agent.mac_tts import Worker
 from agent.ratelimit import RateGate
-from agent.server import Vendors, persona_settings
+from agent.server import Vendors, _watch_mac, persona_settings, session
 from agent.settings import Settings
 from agent.streams import Channel
 from agent.vendors.kurisu_profile import Equalizer, delivery
-from agent.vendors.mock import MockLLM, MockVoice
+from agent.vendors.mock import MockLLM
 from agent.vendors.tts_local import LocalModel
 from agent.vendors.tts_mac import HELLO, MAX_PCM, OFFLINE, READY, MacVoice
-from agent.vendors.types import AudioChunk, TTSEvent
+from agent.vendors.types import AudioChunk, TTSEvent, VoiceUnavailable
 from agent.voices import Voices
 from tests.test_engine import Rig
 
@@ -49,9 +50,6 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         root = TemporaryDirectory(dir="/tmp")
         self.addCleanup(root.cleanup)
         self.path = str(Path(root.name) / "worker.sock")
-        self.gate = RateGate(60)
-        self.backup = Voices(MockVoice, self.gate)
-        self.addAsyncCleanup(self.backup.close)
         self.model = Stub()
 
     async def listen(self, handler=None) -> None:
@@ -68,7 +66,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         self.addCleanup(server.close)
 
     async def speak(self, timeout: float = 1.0) -> MacVoice:
-        voice = MacVoice(self.path, self.backup, timeout=timeout)
+        voice = MacVoice(self.path, timeout=timeout)
         self.addAsyncCleanup(voice.close)
         await voice.open()
         await voice.say("待って。")
@@ -85,22 +83,22 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         self.model.release.set()
         next_voice = await self.speak()
         self.assertEqual(len([e async for e in next_voice.events]), 2)
-        self.assertEqual(self.gate.acquired, 0)
+        self.assertTrue(voice.events.closed)
 
     async def test_prefetch_checks_worker_without_speaking(self) -> None:
         await self.listen()
-        voice = MacVoice(self.path, self.backup)
+        voice = MacVoice(self.path)
         await voice.open()
         self.assertIsNotNone(voice._stream)
         self.assertFalse(self.model.texts)
         await voice.close()
-        self.assertEqual(self.gate.acquired, 0)
+        self.assertTrue(voice.events.closed)
 
     async def test_cold_start_warmup_has_no_audio_on_wire_and_yields_to_real_line(self) -> None:
         worker = Worker(self.model)
         worker._last_use -= 100
         async with await asyncio.start_unix_server(worker.handle, self.path):
-            voice = MacVoice(self.path, self.backup)
+            voice = MacVoice(self.path)
             self.addAsyncCleanup(voice.close)
             await voice.open()
             async with asyncio.timeout(1):
@@ -120,7 +118,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
     async def test_expired_healthy_prefetch_cannot_hide_offline_worker(self) -> None:
         clock = [0.0]
         pool = Voices(
-            lambda: MacVoice(self.path, self.backup),
+            lambda: MacVoice(self.path),
             RateGate(600),
             max_idle_s=5,
             clock=lambda: clock[0],
@@ -137,7 +135,8 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         fresh, _ = await pool.take()
         self.assertIsNot(first, fresh)
         await fresh.say("待って。")
-        self.assertTrue([e async for e in fresh.events if isinstance(e, AudioChunk)])
+        with self.assertRaises(VoiceUnavailable):
+            await anext(fresh.events)
         await fresh.close()
 
     async def test_sleeping_mac_detected_before_sending_text(self) -> None:
@@ -149,15 +148,16 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
 
         server = await asyncio.start_unix_server(stale_tunnel, self.path)
         async with server:
-            voice = MacVoice(self.path, self.backup, timeout=0.08)
+            voice = MacVoice(self.path, timeout=0.08)
             self.addAsyncCleanup(voice.close)
             await voice.open()
             await asyncio.sleep(0.01)
             self.assertEqual(seen, [HELLO])
-            self.assertGreater(self.gate.acquired, 0)  # backup is already warming
+            self.assertIsNone(voice._stream)
             await voice.say("もしもし。")
             await voice.finish()
-            self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
+            with self.assertRaises(VoiceUnavailable):
+                await anext(voice.events)
             self.assertEqual(seen, [HELLO])
 
     async def test_no_private_id_never_uses_a_generic_voice(self) -> None:
@@ -172,7 +172,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         with patch("agent.server.http_client", return_value=None):
             vendors = Vendors(settings, mock=False)
         self.addAsyncCleanup(vendors.close)
-        self.assertIsNone(vendors.backup)
+        self.assertIsInstance(vendors.voice(), MacVoice)
         rig = Rig(
             [(0, 600)],
             lambda ms: "hello" if ms > 300 else "",
@@ -185,7 +185,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(rig.llm.calls), 1)
         self.assertEqual(vendors.gate.acquired, 0)
 
-    async def test_only_private_id_used_for_backup(self) -> None:
+    async def test_mac_mode_ignores_even_a_valid_private_id(self) -> None:
         base = replace(
             Settings.from_environ(),
             kurisu_tts_socket=self.path,
@@ -195,7 +195,7 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         settings = persona_settings(base, "kurisu")
         with (
             patch("agent.server.http_client", return_value=None),
-            patch("agent.server.MiniMaxVoice", side_effect=lambda *a, **kw: MockVoice()) as make,
+            patch("agent.server.MiniMaxVoice", side_effect=AssertionError("cloud")) as make,
         ):
             vendors = Vendors(settings, mock=False)
             try:
@@ -203,27 +203,53 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
                 await voice.open()
                 await voice.say("もしもし。")
                 await voice.finish()
-                self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
+                with self.assertRaises(VoiceUnavailable):
+                    await anext(voice.events)
                 await voice.close()
-                self.assertEqual(make.call_args[0][0].minimax_voice, "test_private_voice")
+                make.assert_not_called()
+                self.assertEqual(settings.kurisu_voice_id, "")
             finally:
                 await vendors.close()
 
-    async def test_missing_socket_falls_back_once_and_recovers_next_line(self) -> None:
-        made = []
+    async def test_offline_before_welcome_does_not_open_memory(self) -> None:
+        settings = persona_settings(
+            replace(Settings.from_environ(), kurisu_local_dir="", kurisu_tts_socket=self.path),
+            "kurisu",
+        )
+        with patch("agent.server.http_client", return_value=None):
+            vendors = Vendors(settings, mock=False)
+        self.addAsyncCleanup(vendors.close)
+        ws = AsyncMock()
+        ws.recv.return_value = p.Hello(p.PROTOCOL_VERSION, "test", 16000, "test").to_json()
+        memory = AsyncMock()
+        await session(
+            ws, vendors, system="", history=[], config=TurnConfig(), log_dir=None, memory=memory
+        )
+        ws.close.assert_awaited_once_with(4001, OFFLINE)
+        ws.send.assert_not_awaited()
+        self.assertFalse(memory.mock_calls)
+        self.assertLessEqual(len(OFFLINE.encode()), 123)
 
-        def make() -> MockVoice:
-            made.append(MockVoice())
-            return made[-1]
+    async def test_during_call_only_two_failed_checks_disconnect(self) -> None:
+        ws = AsyncMock()
+        with (
+            patch("agent.server.asyncio.sleep", new_callable=AsyncMock),
+            patch.object(
+                MacVoice, "available", side_effect=[False, True, True, False, False]
+            ) as check,
+        ):
+            await _watch_mac(ws, self.path)
+        self.assertEqual(check.await_count, 5)
+        ws.close.assert_awaited_once_with(4001, OFFLINE)
 
-        self.backup = Voices(make, self.gate)
-        self.addAsyncCleanup(self.backup.close)
+    async def test_missing_socket_prompts_and_recovers_on_reconnect(self) -> None:
         voice = await self.speak()
-        self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
-        self.assertEqual([v.said for v in made if v.said], [["待って。"]])
-        self.assertGreaterEqual(self.gate.acquired, 2)
+        with self.assertRaises(VoiceUnavailable):
+            await anext(voice.events)
+        self.assertFalse(await MacVoice.available(self.path))
         await self.listen()
         self.model.release.set()
+        self.assertTrue(await MacVoice.available(self.path))
         recovered = await self.speak()
         self.assertEqual(await anext(recovered.events), AudioChunk(b"ab", 32000))
 
@@ -235,8 +261,10 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
 
         await self.listen(partial)
         voice = await self.speak()
-        self.assertEqual([e async for e in voice.events], [AudioChunk(b"ok", 32000)])
-        self.assertEqual(self.gate.acquired, 0)
+        self.assertEqual(await anext(voice.events), AudioChunk(b"ok", 32000))
+        with self.assertRaises(VoiceUnavailable):
+            await anext(voice.events)
+        self.assertTrue(voice.events.closed)
 
     async def test_cancel_before_first_byte_never_starts_cloud(self) -> None:
         ready = asyncio.Event()
@@ -254,17 +282,18 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         await asyncio.wait_for(ready.wait(), 1)
         await voice.close()
         await asyncio.wait_for(ended.wait(), 1)
-        self.assertEqual(self.gate.acquired, 0)
+        self.assertTrue(voice.events.closed)
 
-    async def test_stalled_worker_times_out_and_falls_back(self) -> None:
+    async def test_stalled_worker_times_out_and_prompts(self) -> None:
         async def hang(reader, writer):
             await reader.read()
             writer.close()
 
         await self.listen(hang)
         voice = await self.speak(0.08)
-        self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
-        self.assertGreaterEqual(self.gate.acquired, 2)
+        with self.assertRaises(VoiceUnavailable):
+            await anext(voice.events)
+        self.assertTrue(voice.events.closed)
 
     async def test_oversize_rejected_before_reading_body(self) -> None:
         async def invalid(reader, writer):
@@ -275,7 +304,8 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
 
         await self.listen(invalid)
         voice = await self.speak()
-        self.assertTrue([e async for e in voice.events if isinstance(e, AudioChunk)])
+        with self.assertRaises(VoiceUnavailable):
+            await anext(voice.events)
 
     async def test_real_engine_pairs_and_persona_isolation(self) -> None:
         await self.listen()
@@ -284,12 +314,12 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(persona_settings(base, "xiaoman").mac_voice)
         settings = persona_settings(base, "kurisu")
         self.assertTrue(settings.mac_voice)
-        self.assertIn("MINIMAX_API_KEY", replace(settings, minimax_key="").missing())
+        self.assertNotIn("MINIMAX_API_KEY", replace(settings, minimax_key="").missing())
         with self.assertRaises(ValueError):
             Vendors(replace(settings, kurisu_local_dir="conflict"), mock=False)
         with (
             patch("agent.server.http_client", return_value=None),
-            patch.object(Vendors, "minimax", side_effect=AssertionError("unexpected cloud")),
+            patch("agent.server.MiniMaxVoice", side_effect=AssertionError("unexpected cloud")),
         ):
             vendors = Vendors(settings, mock=False)
         self.addAsyncCleanup(vendors.close)

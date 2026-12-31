@@ -43,7 +43,7 @@ from agent.vendors.asr_volc import VolcASR
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockASR, MockJSON, MockLLM, MockVoice
 from agent.vendors.tts_local import LocalModel, LocalVoice
-from agent.vendors.tts_mac import MacVoice
+from agent.vendors.tts_mac import OFFLINE, MacVoice
 from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
@@ -60,7 +60,7 @@ def persona_settings(settings: Settings, name: str) -> Settings:
     if own is None:
         return settings
     voice_id = ""
-    if name == "kurisu":
+    if name == "kurisu" and not settings.kurisu_tts_socket:
         voice_id = settings.kurisu_voice_id
         # An account-specific voice ID stays out of this public repository.
         private_id = AGENT_ROOT / "models" / "kurisu" / "voice-id"
@@ -134,9 +134,6 @@ class Vendors:
             self.llm = QwenLLM(settings, self.http)
         # One warm socket for the process, not one per session: a session that
         # ends would otherwise throw away a socket it paid quota for.
-        self.backup: Voices | None = None
-        if settings.mac_voice and settings.kurisu_voice_id and not mock:
-            self.backup = Voices(self.minimax, self.gate)
         self.voices = (
             Voices(self.voice, RateGate(600), max_idle_s=5)
             if settings.mac_voice
@@ -149,10 +146,7 @@ class Vendors:
         if self.local is not None:
             return LocalVoice(self.local)
         if self.settings.mac_voice:
-            return MacVoice(self.settings.kurisu_tts_socket, self.backup)
-        return self.minimax()
-
-    def minimax(self) -> Voice:
+            return MacVoice(self.settings.kurisu_tts_socket)
         return MiniMaxVoice(self.settings, emotion=self.settings.minimax_emotion or None)
 
     def probability(self) -> Callable[[bytes], float]:
@@ -168,8 +162,6 @@ class Vendors:
 
     async def close(self) -> None:
         await self.voices.close()
-        if self.backup is not None:
-            await self.backup.close()
         if self.local is not None:
             await self.local.close()
         if self.http is not None:
@@ -190,6 +182,9 @@ class WsSink:
     async def message(self, message: p.Message) -> None:
         if isinstance(message, (p.TurnReport, p.Error)):
             self.log(message)
+        if isinstance(message, p.Error) and message.code == "voice_offline":
+            await self.ws.close(4001, message.message)
+            return
         try:
             await self.ws.send(message.to_json())
         except ConnectionClosed:
@@ -234,6 +229,15 @@ async def session(
         return
     if not isinstance(hello, p.Hello) or hello.sample_rate != p.MIC_SAMPLE_RATE:
         await ws.close(1002, "expected hello at 16 kHz")
+        return
+    mac = (
+        vendors.settings.kurisu_tts_socket
+        if vendors.settings.mac_voice and not vendors.mock
+        else ""
+    )
+    if mac and not await MacVoice.available(mac):
+        # Fail before opening the microphone stream or touching conversation memory.
+        await ws.close(4001, OFFLINE)
         return
     session_id = uuid.uuid4().hex[:12]
     log_file = None
@@ -293,8 +297,9 @@ async def session(
     background: list[asyncio.Task[None]] = []
     try:
         await ws.send(p.Welcome(p.PROTOCOL_VERSION, session_id, p.SPEECH_SAMPLE_RATE).to_json())
-        if vendors.settings.mac_voice:
+        if mac:
             await vendors.voices.refresh()
+            background.append(asyncio.create_task(_watch_mac(ws, mac)))
         await engine.start()
         background.append(asyncio.create_task(_watch_idle(ws, engine, idle_s)))
         if memory is not None and user is not None and not frozen:
@@ -380,6 +385,17 @@ async def _open(
         store.add_opening(user, said, "now", session=session, used=True)  # for variety (I3)
 
 
+async def _watch_mac(ws: ServerConnection, path: str) -> None:
+    """Release the client's microphone and show the reconnect action on loss."""
+    while True:
+        await asyncio.sleep(5)
+        if not await MacVoice.available(path):
+            await asyncio.sleep(0.4)
+            if not await MacVoice.available(path):
+                await ws.close(4001, OFFLINE)
+                return
+
+
 async def _watch_idle(ws: ServerConnection, engine: Engine, idle_s: float) -> None:
     loop = asyncio.get_running_loop()
     last = loop.time()
@@ -418,7 +434,7 @@ async def main_async(args: argparse.Namespace) -> None:
     log.info(
         "persona %s, voice %s (%s), %s",
         args.persona,
-        ("Mac Qwen3-TTS (private backup)" if vendors.backup else "Mac Qwen3-TTS (local only)")
+        "Mac Qwen3-TTS (round 6 only)"
         if settings.mac_voice and not args.mock
         else "local Qwen3-TTS"
         if settings.local_voice
