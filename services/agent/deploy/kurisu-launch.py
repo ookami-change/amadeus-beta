@@ -2,10 +2,25 @@
 
 import os
 import plistlib
+import socket
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+
+def bootstrap(domain: str, plist: Path) -> None:
+    # bootout may return before the previous process has released its label.
+    # launchd reports EIO for bootstrap in that brief window.
+    for attempt in range(11):
+        result = subprocess.run(
+            ["launchctl", "bootstrap", domain, str(plist)], capture_output=True, text=True
+        )
+        if result.returncode == 0:
+            return
+        if result.returncode != 5 or attempt == 10:
+            raise SystemExit(f"Could not load {plist.name}: {result.stderr.strip()}")
+        time.sleep(0.5)
 
 
 def install(root: Path, rev: str, host: str, key: str) -> None:
@@ -56,12 +71,18 @@ def install(root: Path, rev: str, host: str, key: str) -> None:
         plist = agents / f"{label}.plist"
         plist.write_bytes(plistlib.dumps(config))
         plist.chmod(0o600)
-        subprocess.run(["launchctl", "bootstrap", domain, str(plist)], check=True)
-    (root / "revision").write_text(f"origin/main {rev}\n")
+        bootstrap(domain, plist)
     for _ in range(60):
-        if worker.is_socket():
-            return
-        time.sleep(1)
+        # A stopped Python worker can leave a socket inode on disk.
+        try:
+            with socket.socket(socket.AF_UNIX) as probe:
+                probe.settimeout(1)
+                probe.connect(str(worker))
+        except OSError:
+            time.sleep(1)
+            continue
+        (root / "revision").write_text(f"origin/main {rev}\n")
+        return
     raise SystemExit(f"Worker unavailable, inspect {root}/{labels[0]}.log")
 
 

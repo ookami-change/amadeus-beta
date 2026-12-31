@@ -24,7 +24,7 @@ M0 要回答的三个问题：
 |---|---|---|
 | 识别 | 豆包流式识别 | 上海实测比 Paraformer 快约 100ms |
 | 快脑 | `qwen3.8-flash` | 单测首 token P50 443ms，候选里最快（R5 / R5b） |
-| 合成 | MiniMax `speech-2.8-turbo`，按人设选音色，红莉栖见 [13](13-kurisu-japanese.md) | 负责人盲听选定；turbo 和 hd 听不出差别，turbo 首包更稳、更便宜 |
+| 合成 | 红莉栖优先使用 [Mac 上的 Qwen3-TTS](13-kurisu-japanese.md)，MiniMax `speech-2.8-turbo` 供其他人设及回退使用 | 负责人盲听选定；turbo 和 hd 听不出差别，turbo 首包更稳、更便宜 |
 | 已淘汰 | 豆包语音合成、DeepSeek-V4.1-Flash、GLM-5.3-Flash、豆包 seed 2.1 lite / turbo | 见各轮报告 |
 
 完整决策表见 [`04-roadmap.md`](04-roadmap.md) §5。
@@ -33,7 +33,7 @@ M0 要回答的三个问题：
 
 | 编号 | 内容 | 负责 | 状态 |
 |---|---|---|---|
-| KUR-MAC | 第六轮日语声线由 Mac 实时合成，测试机保留 MiniMax 回退 | Codex | 已通过本机及接入测试，待切换 |
+| KUR-MAC | 第六轮日语声线由 Mac 实时合成，测试机保留 MiniMax 回退 | Codex | 已部署 main `c3260e0`，匿名语音通话和回退验证通过 |
 | KUR-JP | 红莉栖日语声线、同步中文字幕及语料库 | Codex | PR #14 已合并并部署。[配置、语料覆盖与实测](13-kurisu-japanese.md) |
 | R3b | 用真人录音重测话轮检测 | Cursor | 通过，PR #10 已合并 |
 | R6 | 查清首 token 差距，对比串行与提前开口 | Cursor | 通过，PR #11 已合并 |
@@ -83,6 +83,8 @@ M0 要回答的三个问题：
 ## 进度日志
 
 最新在上。
+
+- **2026-12-31** KUR-MAC 的 Mac 推理服务和上海测试机均从远端 main `c3260e0` 部署。匿名通话经现有网页入口收到 10.31 秒日语和两条同步中文字幕，两句合成首包分别为 477 和 412 ms。独立验证了真实 MiniMax 回退及 Mac 恢复。后续只修正重复安装时 launchd 释放任务的等待及就绪检查，未改变在运行的代码。见[部署记录](13-kurisu-japanese.md)和[测量值](../evals/tts/kurisu/mac-worker.json)。
 
 - **2026-12-31** KUR-MAC 新增私有套接字语音适配器及 Mac 常驻服务，保留日语对话与同步中文字幕。本机 7 次首包中位数 301 ms，验证打断、恢复、首包前回退、出声后不重播和角色隔离。服务端 111 项、网页 47 项、评测 59 项测试通过。见[部署与测量](13-kurisu-japanese.md)。
 
