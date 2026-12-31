@@ -47,7 +47,7 @@ case "$1" in
     activate)
         test "$(cat "$root/revision")" = "origin/main $rev"
         git archive "$rev:services/agent" src pyproject.toml uv.lock deploy/kurisu-activate.sh |
-            remote "rev=$rev" 'set -eu
+            remote "rev=$rev;" 'set -eu
                 stage=$(mktemp -d /opt/amadeus/kurisu-tts/release.XXXXXXXX)
                 cd "$stage"
                 tar -xf -

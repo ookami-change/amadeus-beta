@@ -6,7 +6,8 @@ umask 077
 base="$HOME/.local/share/amadeus-tts"
 id=$(/usr/bin/uuidgen)
 dir=/opt/amadeus/kurisu-tts
-[[ -S "$base/worker.sock" ]] || exit 1
+# The first cold start can take longer than launchd's restart interval.
+while [[ ! -S "$base/worker.sock" ]]; do sleep 1; done
 while true; do echo alive; sleep 10; done |
     /usr/bin/ssh -F /dev/null -T -i "$2" -o IdentitiesOnly=yes -o IdentityAgent=none \
     -o BatchMode=yes -o StrictHostKeyChecking=yes -o ForwardAgent=no \
