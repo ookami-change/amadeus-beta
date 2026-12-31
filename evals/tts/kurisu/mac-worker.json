@@ -1,0 +1,79 @@
+{
+  "platform": "M4 Pro",
+  "profile": "round6",
+  "sample_rate_hz": 32000,
+  "transport": "local Unix socket",
+  "interrupted_line": 2,
+  "runs": [
+    {
+      "line": 0,
+      "first_ms": 294,
+      "duration_s": 2.87,
+      "wall_s": 1.044,
+      "blocks": 13,
+      "peak": 0.4466,
+      "rms": 0.0895,
+      "clip": 0
+    },
+    {
+      "line": 1,
+      "first_ms": 308,
+      "duration_s": 2.86575,
+      "wall_s": 1.096,
+      "blocks": 13,
+      "peak": 0.4188,
+      "rms": 0.0855,
+      "clip": 0
+    },
+    {
+      "line": 2,
+      "first_ms": 301,
+      "duration_s": 0.145625,
+      "wall_s": 0.301,
+      "blocks": 1,
+      "peak": 0.1002,
+      "rms": 0.0139,
+      "clip": 0
+    },
+    {
+      "line": 3,
+      "first_ms": 362,
+      "duration_s": 2.8529375,
+      "wall_s": 1.089,
+      "blocks": 13,
+      "peak": 0.4361,
+      "rms": 0.0714,
+      "clip": 0
+    },
+    {
+      "line": 4,
+      "first_ms": 286,
+      "duration_s": 3.82359375,
+      "wall_s": 1.285,
+      "blocks": 17,
+      "peak": 0.4538,
+      "rms": 0.0839,
+      "clip": 0
+    },
+    {
+      "line": 5,
+      "first_ms": 311,
+      "duration_s": 0.69190625,
+      "wall_s": 0.451,
+      "blocks": 4,
+      "peak": 0.273,
+      "rms": 0.0599,
+      "clip": 0
+    },
+    {
+      "line": 6,
+      "first_ms": 299,
+      "duration_s": 2.70353125,
+      "wall_s": 1.004,
+      "blocks": 12,
+      "peak": 0.432,
+      "rms": 0.0995,
+      "clip": 0
+    }
+  ]
+}

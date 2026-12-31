@@ -46,6 +46,29 @@ op run --env-file=.env.tpl -- pnpm agent --persona kurisu
 op run --env-file=.env.tpl -- services/agent/scripts/kurisu_local.sh
 ```
 
+### 让测试机调用 Mac 第六轮声线
+
+红莉栖使用第六轮的两套参考语气和同一份平均声纹。日常、解释和道歉使用 normal，部分反驳使用 retort。模型、说话人向量、参考录音和对应转写只留在 Mac。启动时核对模型、声纹、两段录音的摘要，并在同一条推理线程上预热两种语气。沿用第六轮的日语采样参数和均衡曲线，保留开头约 45 毫秒的余量，实时固定增益 4 dB。在线对话不能预先逐句挑选、裁切或按整句响度做归一化。
+
+测试机继续负责识别、对话、记忆、字幕和网页。启用 `KURISU_TTS_SOCKET` 后，每个完整日语句子通过私有 Unix 套接字和 SSH 反向转发发给 Mac，返回 32 kHz 单声道 PCM。两端均无需新增 TCP 监听。断开当前连接即可中止合成。首块前连接失败、空音频或 1.5 秒内无返回，就用该人设现有 MiniMax 音色合成这一句。已出声后断线不会重播，下一句重新尝试本机。云端额度只计实际使用的云端连接和请求。保留 MiniMax 密钥，勿同时设置 `KURISU_LOCAL_DIR`。
+
+从已推送的 main 工作区执行以下两步。Mac 需要原有模型目录（含 `base/` 和独立的 Apple Silicon Python 3.12 环境，含 MLX Audio 0.6.12、NumPy、SciPy），以及第五轮参考目录与第六轮选用配置。通过 `KURISU_REFS`、`KURISU_SELECTION` 分别指定两个包含 manifest 的私有目录。`KURISU_HOST` 使用已核实主机指纹的测试机 SSH 目标，需具备现有部署权限。登录密钥默认沿用本机 id_ed25519，可用 `KURISU_KEY` 指定已有文件。不会添加远端登录密钥。
+
+```bash
+bash services/agent/deploy/kurisu-mac.sh prepare
+bash services/agent/deploy/kurisu-mac.sh activate
+```
+
+- prepare 从远端已核实的提交提取源码，安装到 `~/.local/share/amadeus-tts`。登录用户的两个 LaunchAgent 分别管理推理与隧道，失败自动重启。电脑睡眠、关机或用户退出登录时，测试机会切回云端。恢复登录及网络后自动重连。
+- activate 先以 amadeus 用户验证一整句音频。已有会话、依赖变化或首包超时都会阻止切换。只替换测试机智能体源码并增加一个 systemd 配置，保留原有密钥、网页和记忆。启动失败恢复旧源码及配置。两端版本记录分别在本机工作目录的 revision 和服务端的 `/opt/amadeus/agent-revision`。
+- 排查时检查 `launchctl print gui/$(id -u)/local.amadeus.kurisu-tts` 和 `local.amadeus.kurisu-tunnel`。云端日志中的 `Mac TTS first PCM` 表示走本机。需要永久切回云端时，停用测试机的 `kurisu-tts.conf`，在空闲时重载 systemd 并重启 amadeus-agent，再卸载两个 LaunchAgent。
+
+[本机实测原始数据](../evals/tts/kurisu/mac-worker.json)以请求发出到第一块含语音的 PCM 为准，未包含公网、识别、对话模型和浏览器缓冲。
+
+| Mac M4 Pro 单路预热后 | 请求数 | 首包中位数 | 范围 | 削波采样点 |
+|---|---:|---:|---:|---:|
+| 两种语气，含一次首包后打断并立即续答 | 7 | 301 ms | 286–362 ms | 0 |
+
 ## 从双语句对到播放
 
 模型流式生成 `中文：字幕|日语：口语`。每个完整句对交给独立的语音任务，同时继续读后续 token，提前打开下一路语音连接。只把日语送入合成器。收到首块音频时在这块 PCM 前发送对应的中文 `speak_text`，沿用现有协议。跨句逐词时间戳按累计音频长度平移。

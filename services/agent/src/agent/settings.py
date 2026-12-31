@@ -55,12 +55,14 @@ class Settings:
     speech_language: str = "Chinese"
     kurisu_voice_id: str = ""
     kurisu_local_dir: str = ""
+    kurisu_tts_socket: str = ""
 
     @classmethod
     def from_environ(cls) -> Settings:
         return cls(
             kurisu_voice_id=_get("KURISU_VOICE_ID"),
             kurisu_local_dir=_get("KURISU_LOCAL_DIR"),
+            kurisu_tts_socket=_get("KURISU_TTS_SOCKET"),
             volc_speech_key=_get("VOLC_SPEECH_API_KEY"),
             volc_asr_resource=_get("VOLC_ASR_RESOURCE", "volc.seedasr.sauc.duration"),
             volc_asr_url=_get(
@@ -96,6 +98,10 @@ class Settings:
     @property
     def local_voice(self) -> bool:
         return bool(self.speech_language == "Japanese" and self.kurisu_local_dir)
+
+    @property
+    def mac_voice(self) -> bool:
+        return bool(self.speech_language == "Japanese" and self.kurisu_tts_socket)
 
     def missing(self) -> list[str]:
         out = []

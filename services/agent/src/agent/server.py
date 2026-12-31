@@ -43,6 +43,7 @@ from agent.vendors.asr_volc import VolcASR
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockASR, MockJSON, MockLLM, MockVoice
 from agent.vendors.tts_local import LocalModel, LocalVoice
+from agent.vendors.tts_mac import MacVoice
 from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
 from agent.voices import Voices
@@ -101,6 +102,8 @@ class Vendors:
 
     def __init__(self, settings: Settings, *, mock: bool) -> None:
         self.mock = mock
+        if settings.mac_voice and settings.local_voice:
+            raise ValueError("choose one of KURISU_LOCAL_DIR and KURISU_TTS_SOCKET")
         self.local = (
             LocalModel(settings.kurisu_local_dir) if settings.local_voice and not mock else None
         )
@@ -129,13 +132,21 @@ class Vendors:
             self.llm = QwenLLM(settings, self.http)
         # One warm socket for the process, not one per session: a session that
         # ends would otherwise throw away a socket it paid quota for.
-        self.voices = Voices(self.voice, self.gate)
+        self.backup: Voices | None = None
+        if settings.mac_voice and not mock:
+            self.backup = Voices(self.minimax, self.gate)
+        self.voices = Voices(self.voice, RateGate(600) if self.backup else self.gate)
 
     def voice(self) -> Voice:
         if self.mock:
             return MockVoice(first_audio_s=0.15)
         if self.local is not None:
             return LocalVoice(self.local)
+        if self.backup is not None:
+            return MacVoice(self.settings.kurisu_tts_socket, self.backup)
+        return self.minimax()
+
+    def minimax(self) -> Voice:
         return MiniMaxVoice(self.settings, emotion=self.settings.minimax_emotion or None)
 
     def probability(self) -> Callable[[bytes], float]:
@@ -151,6 +162,8 @@ class Vendors:
 
     async def close(self) -> None:
         await self.voices.close()
+        if self.backup is not None:
+            await self.backup.close()
         if self.local is not None:
             await self.local.close()
         if self.http is not None:
@@ -397,7 +410,9 @@ async def main_async(args: argparse.Namespace) -> None:
     log.info(
         "persona %s, voice %s (%s), %s",
         args.persona,
-        "local Qwen3-TTS"
+        "Mac Qwen3-TTS (MiniMax fallback)"
+        if settings.mac_voice and not args.mock
+        else "local Qwen3-TTS"
         if settings.local_voice
         else "custom Japanese"
         if settings.speech_language == "Japanese"
