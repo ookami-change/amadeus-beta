@@ -1,6 +1,6 @@
 # 白大褂 V4 胸像动作实测
 
-2026-12-20 在 Apple M4 Pro 上，用独立后台 Chrome 159.0.8154.108 headless arm64 检查了[离线播放器](README.md)和本地构建的对话页。详见[测量数据](portrait-performance.json)和[动作视频](Portrait.mp4)。
+2026-12-20 在 Apple M4 Pro 上，用独立后台 Chrome 159.0.8154.108 headless arm64 检查了[离线播放器](README.md)和本地构建的对话页。详见[测量数据](portrait-performance.json)和[当时的动作视频](https://github.com/ookami-change/amadeus-beta/blob/47070e1fd9bca9a3b1954df8d02ab02ab6c65761/assets/live2d/kurisu/v4/Portrait.mp4)。新版线稿与背景另见[本次实测](portrait-ink.md)。
 
 ## 离线连播
 

@@ -403,10 +403,14 @@ async function boot(): Promise<void> {
     // The face layer imports the Framework, so only load it after Core starts.
     let perform: Perform;
     if (kurisu) {
-      const { Acting } = await import("./live2d/kurisu/acting");
+      const [{ Acting }, { performanceFor }, { amadeusDisplay }] = await Promise.all([
+        import("./live2d/kurisu/acting"),
+        import("./live2d/kurisu/perform"),
+        import("./live2d/kurisu/display"),
+      ]);
+      amadeusDisplay(stage);
       acting = new Acting(threshold);
       void acting.load(asset(MODEL.dir));
-      const { performanceFor } = await import("./live2d/kurisu/perform");
       perform = performanceFor(avatar, gl, gaze, acting, debugOn ? stage : undefined);
     } else perform = samplePerformance(avatar);
     stage.dataset.model = MODEL.id;

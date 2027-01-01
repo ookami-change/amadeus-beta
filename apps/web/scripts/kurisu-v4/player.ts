@@ -7,6 +7,7 @@ import { Gaze } from "../../src/gaze";
 import { neutralPose } from "../../src/pose";
 import { speechTrack } from "../../src/facial";
 import { LivingIdle, blinkAt, BLINK_DURATION } from "../../src/live2d/kurisu/life";
+import { amadeusDisplay } from "../../src/live2d/kurisu/display";
 import { finish, type Reaction } from "../../src/live2d/kurisu/face";
 import { ConversationPose, portraitDrape } from "../../src/live2d/kurisu/portrait";
 import { Acting } from "../../src/live2d/kurisu/acting";
@@ -29,6 +30,7 @@ const hint = "可直接切换动作，视线不跟随鼠标。";
 
 async function start() {
   const canvas = document.querySelector("canvas")!;
+  amadeusDisplay(canvas);
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: true });
   if (!gl || !CubismFramework.startUp()) throw Error("需要 WebGL 2 和 Cubism Core");
   CubismFramework.initialize();

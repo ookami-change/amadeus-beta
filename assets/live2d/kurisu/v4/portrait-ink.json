@@ -1,0 +1,382 @@
+{
+  "date": "2027-01-02",
+  "device": "Apple M4 Pro",
+  "browser": "Chrome 159.0.8154.113 headless arm64",
+  "offline": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "canvas": [
+      1200,
+      1200
+    ],
+    "field": [
+      1202,
+      1202
+    ],
+    "backgroundResizes": 0,
+    "warmupMs": 1200,
+    "glError": 0,
+    "measured": {
+      "frames": 3448,
+      "fps": 59.98,
+      "p95Ms": 16.7,
+      "maxMs": 33.3
+    },
+    "clips": [
+      {
+        "name": "回眸",
+        "file": "reaction-Return.motion3.json",
+        "videoStartFrame": 57,
+        "frames": 375,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8
+      },
+      {
+        "name": "倾听",
+        "file": "reaction-Listen.motion3.json",
+        "videoStartFrame": 447,
+        "frames": 154,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "点头",
+        "file": "avatar.nod.motion3.json",
+        "videoStartFrame": 615,
+        "frames": 100,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "思考",
+        "file": "reaction-Reflect.motion3.json",
+        "videoStartFrame": 729,
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "追问",
+        "file": "reaction-Question.motion3.json",
+        "videoStartFrame": 951,
+        "frames": 163,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8
+      },
+      {
+        "name": "纠正",
+        "file": "reaction-Correct.motion3.json",
+        "videoStartFrame": 1128,
+        "frames": 145,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "吐槽",
+        "file": "reaction-Dry.motion3.json",
+        "videoStartFrame": 1287,
+        "frames": 178,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "摇头",
+        "file": "avatar.shake.motion3.json",
+        "videoStartFrame": 1479,
+        "frames": 115,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8
+      },
+      {
+        "name": "惊讶",
+        "file": "reaction-Startle.motion3.json",
+        "videoStartFrame": 1609,
+        "frames": 142,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "慌忙否认",
+        "file": "reaction-Deny.motion3.json",
+        "videoStartFrame": 1765,
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "生气",
+        "file": "reaction-Angry.motion3.json",
+        "videoStartFrame": 1987,
+        "frames": 183,
+        "fps": 59.67,
+        "p95Ms": 16.8,
+        "maxMs": 33.3
+      },
+      {
+        "name": "轻叹",
+        "file": "reaction-Sigh.motion3.json",
+        "videoStartFrame": 2185,
+        "frames": 193,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8
+      },
+      {
+        "name": "得意",
+        "file": "reaction-Proud.motion3.json",
+        "videoStartFrame": 2392,
+        "frames": 178,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "傲娇",
+        "file": "reaction-Tsundere.motion3.json",
+        "videoStartFrame": 2584,
+        "frames": 238,
+        "fps": 60,
+        "p95Ms": 16.8,
+        "maxMs": 16.8
+      },
+      {
+        "name": "被夸",
+        "file": "reaction-Deflect.motion3.json",
+        "videoStartFrame": 2836,
+        "frames": 226,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "可爱",
+        "file": "reaction-Cute.motion3.json",
+        "videoStartFrame": 3076,
+        "frames": 208,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "忍笑",
+        "file": "reaction-Laugh.motion3.json",
+        "videoStartFrame": 3298,
+        "frames": 217,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      },
+      {
+        "name": "陪伴",
+        "file": "reaction-Stay.motion3.json",
+        "videoStartFrame": 3529,
+        "frames": 217,
+        "fps": 60,
+        "p95Ms": 16.7,
+        "maxMs": 16.8
+      }
+    ]
+  },
+  "errors": [],
+  "baseline": "47070e1fd9bca9a3b1954df8d02ab02ab6c65761",
+  "model": {
+    "psd": "d5f77cd6ed757d4d11f8e59d2a688eee4acda48defb6dd85545e5ba25d088943",
+    "moc3": "00f26f4d12b6d5605615621fc4b93a95fa2495b8c9ebd2d86ae4a4b2f8e72741",
+    "layers": 24,
+    "atlasPages": 2,
+    "exportWarnings": 12
+  },
+  "web": [
+    {
+      "model": "kurisu-v4",
+      "gl": 2,
+      "viewport": [
+        1440,
+        900
+      ],
+      "backdrops": 1,
+      "css": [
+        1440,
+        900
+      ],
+      "field": [
+        1920,
+        1200
+      ],
+      "inert": true,
+      "glError": 0
+    },
+    {
+      "model": "kurisu-v4",
+      "gl": 2,
+      "viewport": [
+        390,
+        844
+      ],
+      "backdrops": 1,
+      "css": [
+        390,
+        844
+      ],
+      "field": [
+        585,
+        1266
+      ],
+      "inert": true,
+      "glError": 0
+    },
+    {
+      "model": "kurisu-v4",
+      "gl": 2,
+      "viewport": [
+        360,
+        820
+      ],
+      "backdrops": 1,
+      "css": [
+        360,
+        820
+      ],
+      "field": [
+        540,
+        1230
+      ],
+      "inert": true,
+      "glError": 0
+    },
+    {
+      "model": "kurisu-v4",
+      "gl": 2,
+      "viewport": [
+        1280,
+        720
+      ],
+      "backdrops": 1,
+      "css": [
+        1280,
+        720
+      ],
+      "field": [
+        1920,
+        1080
+      ],
+      "inert": true,
+      "glError": 0
+    },
+    {
+      "model": "kurisu-v4",
+      "gl": 1,
+      "viewport": [
+        390,
+        844
+      ],
+      "backdrops": 1,
+      "css": [
+        390,
+        844
+      ],
+      "field": [
+        585,
+        1266
+      ],
+      "inert": true,
+      "glError": 0
+    },
+    {
+      "model": "hiyori",
+      "gl": 2,
+      "viewport": [
+        1280,
+        720
+      ],
+      "backdrops": 0,
+      "css": [],
+      "field": [],
+      "inert": null,
+      "glError": 0
+    }
+  ],
+  "comparisons": [
+    {
+      "stage": "still",
+      "yaw": 0,
+      "reaction": "",
+      "glError": 0
+    },
+    {
+      "stage": "turn",
+      "yaw": -24.24502182006836,
+      "reaction": "reaction-Return.motion3.json",
+      "glError": 0
+    },
+    {
+      "stage": "anger",
+      "yaw": -4.852519512176514,
+      "reaction": "reaction-Angry.motion3.json",
+      "glError": 0
+    },
+    {
+      "stage": "tsun",
+      "yaw": 20.746070861816406,
+      "reaction": "reaction-Tsundere.motion3.json",
+      "glError": 0
+    },
+    {
+      "stage": "laugh",
+      "yaw": -6.483160018920898,
+      "reaction": "reaction-Laugh.motion3.json",
+      "glError": 0
+    }
+  ],
+  "mesh": {
+    "movie": {
+      "frames": 3804,
+      "open": 6085,
+      "closed": 1021,
+      "dipped": 0,
+      "nonfinite": 0,
+      "pairs": 19,
+      "wispFlips": 0,
+      "minOpenRise": 0.0007311417299186485
+    },
+    "poses": {
+      "vertical": {
+        "frames": 384,
+        "wispFlips": 0
+      },
+      "turn": {
+        "frames": 384,
+        "wispFlips": 0
+      },
+      "tilt": {
+        "frames": 384,
+        "wispFlips": 0
+      }
+    },
+    "glError": 0
+  },
+  "video": {
+    "file": "Portrait.mp4",
+    "fps": 60,
+    "frames": 3804,
+    "width": 1080,
+    "height": 1080,
+    "seconds": 63.4,
+    "seed": 16573,
+    "warmupFrames": 15,
+    "audio": false,
+    "sha256": "27c41321f1662de434d4faa81587188c897156c936c9c58b63e6ffd468b569f1"
+  }
+}

@@ -20,6 +20,7 @@ const vite = await createServer({
   configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
   optimizeDeps: { noDiscovery: true },
 });
+const { displaySize } = await vite.ssrLoadModule("/src/live2d/kurisu/display.ts");
 const life = await vite.ssrLoadModule("/src/live2d/kurisu/life.ts");
 const { avatarProfile } = await vite.ssrLoadModule("/src/live2d/profile.ts");
 const { Gaze } = await vite.ssrLoadModule("/src/gaze.ts");
@@ -37,6 +38,16 @@ test("the conversation selects V4 for Kurisu and preserves the sample benchmark"
   assert.deepEqual(bench.framing(16 / 9), { height: 2.9, x: 0, y: -0.48 });
   for (const name of ["xiaoman", "kelaode", undefined, "../test"]) {
     assert.equal(avatarProfile(name, false).file, "Hiyori.model3.json");
+  }
+});
+
+test("the Amadeus background preserves the canvas aspect and limits its backing store", () => {
+  assert.deepEqual(displaySize(800, 800, 1), { width: 1200, height: 1200 });
+  for (const [w, h, dpr] of [[390, 844, 3], [360, 820, 2], [3840, 2160, 2], [1280, 1, 1]]) {
+    const { width, height } = displaySize(w, h, dpr);
+    assert.ok(Math.max(width, height) <= 1920);
+    assert.ok(Math.min(width, height) >= 1);
+    assert.ok(Math.abs(height * w - width * h) <= Math.max(w, h) * .5);
   }
 });
 
