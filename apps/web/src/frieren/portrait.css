@@ -45,3 +45,12 @@ body.frieren-call, body.frieren-listen {
     pointer-events: none;
   }
 }
+
+@media (max-aspect-ratio: 3/4) {
+  /* Keep her eyes near the upper two fifths on tall phones, leaving
+     space for the subtitles below the chin. Fade the cut edge of the cape. */
+  .frieren-call #stage {
+    transform: translateY(min(0px, calc(107vw - 66dvh)));
+    mask-image: linear-gradient(black 85%, transparent 99%);
+  }
+}

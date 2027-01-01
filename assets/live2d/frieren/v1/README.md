@@ -1,18 +1,8 @@
-# 芙莉莲 · 旅途片刻
+# 芙莉莲 · 旅途片刻 V1
 
-[角色制作单](../../../../docs/guides/live2d-brief.md)的第一轮交付。网页可以用静态胸像通话，离线页可以试听三段对白。没有可动模型、分层 PSD、Cubism 工程或动作视频。
+这是静态稿、山谷背景和三段日语试音的第一轮记录，供[新版 Live2D](../v2/README.md)沿用。当前运行 `pnpm --filter @amadeus/web frieren` 会生成可动版。V1 立绘保留作不支持 WebGL 时的后备。
 
-可动版沿用[红莉栖的制作流程](../../../../docs/guides/live2d-character.md#开工时需要什么图)。用户上传一张芙莉莲的清晰立绘或截图即可，助手负责补画、分层和导出 PSD。当前胸像由助手生成，用于静态展示。
-
-## 先试听
-
-```sh
-pnpm --filter @amadeus/web frieren
-```
-
-打开命令打印的 `Frieren.html`。这个文件包含图片、音频和字幕，可以单独拷走，不需要网络、麦克风、API 密钥或 Cubism。选择一行听她的反应。可以暂停、拖动进度、从头重播或在句中换场景。先只听语气，再和立绘一起看。
-
-<img src="mobile.png" width="260" alt="手机尺寸下的书签魔法对白与双语字幕">
+<img src="mobile.png" width="260" alt="第一轮手机尺寸下的书签魔法对白与双语字幕">
 
 ## 第一轮
 

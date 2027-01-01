@@ -371,21 +371,24 @@ function bootStatus(text: string): void {
 
 async function boot(): Promise<void> {
   try {
-    if (MODEL.id === "frieren") {
-      if (import.meta.env.VITE_BENCH !== "1") {
-        if (demoOn) {
-          const { listen } = await import("./frieren/listen");
-          listen();
-        } else {
-          const { portrait } = await import("./frieren/portrait");
-          await portrait(stage);
-          bootStatus("芙莉莲在这里。");
-        }
+    if (frieren && import.meta.env.VITE_BENCH !== "1") {
+      if (demoOn) {
+        const { listen } = await import("./frieren/listen");
+        await listen();
+        return;
       }
-      return;
+      await import("./frieren/portrait.css");
+      document.body.classList.add("frieren-call");
+      document.title = "芙莉莲 · Amadeus";
     }
     const gl = createContext(stage);
     if (!gl) {
+      if (frieren && import.meta.env.VITE_BENCH !== "1") {
+        const { portrait } = await import("./frieren/portrait");
+        await portrait(stage);
+        bootStatus("WebGL 不可用，已切换到静态立绘。");
+        return;
+      }
       bootStatus(
         "这个浏览器拿不到 WebGL，画不了模型。请确认硬件加速开着（Chrome：设置 → 系统 → 使用图形加速，改完重启浏览器），" +
         "或者打开 chrome://gpu 看 WebGL 那一项。",
@@ -417,8 +420,8 @@ async function boot(): Promise<void> {
     avatar = await Live2DAvatar.load(gl, asset(MODEL.dir), MODEL.file, asset("live2d/shaders/"), (loaded, total) => {
       bootStatus(`正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`);
     });
-    lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
-    license.textContent = kurisu ? "牧濑红莉栖 · 白大褂 V4" :
+    if (!frieren) lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
+    license.textContent = frieren ? "芙莉莲 · 旅装 V2" : kurisu ? "牧濑红莉栖 · 白大褂 V4" :
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
     // The face layer imports the Framework, so only load it after Core starts.
@@ -429,9 +432,12 @@ async function boot(): Promise<void> {
       void acting.load(asset(MODEL.dir));
       const { performanceFor } = await import("./live2d/kurisu/perform");
       perform = performanceFor(avatar, gl, gaze, acting, debugOn ? stage : undefined);
+    } else if (frieren && import.meta.env.VITE_BENCH !== "1") {
+      const { performanceFor } = await import("./frieren/perform");
+      perform = performanceFor(avatar, gaze);
     } else perform = samplePerformance(avatar);
     stage.dataset.model = MODEL.id;
-    bootStatus(kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
+    bootStatus(frieren ? "芙莉莲在这里。" : kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
     clock(avatar, perform, gl);
     if (benchOn) bench = startBench(avatar, gl, version);
   } catch (error) {

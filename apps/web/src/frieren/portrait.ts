@@ -10,7 +10,7 @@ export function image(): HTMLImageElement {
   return still;
 }
 
-/** Static portrait for the call. Speech and captions still use the normal audio worklet. */
+/** Call fallback when WebGL is unavailable. Keep the normal audio worklet and captions. */
 export async function portrait(stage: HTMLCanvasElement): Promise<void> {
   const still = image();
   document.title = "芙莉莲 · Amadeus";

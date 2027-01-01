@@ -1,0 +1,332 @@
+{
+  "date": "2027-01-01",
+  "device": "Apple M4 Pro",
+  "windows": [
+    [
+      1366,
+      768
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      640
+    ]
+  ],
+  "desktopOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1157,
+    "fps": 55.62740695510866,
+    "p95": 16.79999999998836,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.591,
+      "idle": 0,
+      "bookmark": 0.689,
+      "quiet": 0.74
+    }
+  },
+  "liveVoice": "Qwen3-TTS CustomVoice Ono_Anna",
+  "scriptedComponents": [
+    "input",
+    "vad",
+    "asr",
+    "llm"
+  ],
+  "initialRun": {
+    "captions": [
+      [
+        "这样啊。",
+        33552.5
+      ],
+      [
+        "那我就在这儿。",
+        34619.300000071526
+      ],
+      [
+        "翻书声吵到你的话，就告诉我。",
+        37912.800000071526
+      ],
+      [
+        "",
+        40727.90000009537
+      ],
+      [
+        "好啊。",
+        40832.800000071526
+      ],
+      [
+        "中午之前都算早上吧？",
+        41689
+      ]
+    ],
+    "stats": [
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 29340.3
+      },
+      {
+        "type": "client_turn",
+        "turn": 1,
+        "utterance": 1,
+        "speech_end_ms": 26724.3,
+        "audible_ms": 29340.3,
+        "t1_ms": 2616
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 480,
+        "stall_ms": 2197.4,
+        "client_ms": 32017.7
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 1300,
+        "stall_ms": 684,
+        "client_ms": 33521.7
+      },
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "stopped",
+        "played_ms": 5364,
+        "client_ms": 38796.4
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 40417.7
+      },
+      {
+        "type": "client_turn",
+        "turn": 3,
+        "utterance": 2,
+        "speech_end_ms": 35545.7,
+        "audible_ms": 40417.7,
+        "t1_ms": 4872
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "finished",
+        "played_ms": 4600,
+        "client_ms": 45017.6
+      }
+    ],
+    "wire": [
+      "welcome",
+      "state",
+      "pong",
+      "state",
+      "transcript",
+      "pong",
+      "prepare",
+      "state",
+      "transcript",
+      "speak_start",
+      "state",
+      "speak_text",
+      "speak_text",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "pause_audio",
+      "state",
+      "transcript",
+      "resume_audio",
+      "turn_report",
+      "state",
+      "pause_audio",
+      "state",
+      "transcript",
+      "stop_audio",
+      "speak_end",
+      "state",
+      "prepare",
+      "state",
+      "speak_start",
+      "state",
+      "speak_text",
+      "transcript",
+      "speak_text",
+      "pong",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "state"
+    ]
+  },
+  "afterWarmup": {
+    "chrome": "159.0.8154.113",
+    "stats": [
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 33266
+      },
+      {
+        "type": "client_turn",
+        "turn": 1,
+        "utterance": 1,
+        "speech_end_ms": 30588.7,
+        "audible_ms": 33266,
+        "t1_ms": 2677.3
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 240,
+        "stall_ms": 2272,
+        "client_ms": 35778
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 480,
+        "stall_ms": 560,
+        "client_ms": 36577.9
+      },
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "stopped",
+        "played_ms": 4026.6,
+        "client_ms": 40236.5
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 41410
+      },
+      {
+        "type": "client_turn",
+        "turn": 3,
+        "utterance": 2,
+        "speech_end_ms": 39169.9,
+        "audible_ms": 41410,
+        "t1_ms": 2240.1
+      },
+      {
+        "type": "stall",
+        "utterance": 2,
+        "played_ms": 1540,
+        "stall_ms": 198.7,
+        "client_ms": 43116.6
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "finished",
+        "played_ms": 4600,
+        "client_ms": 46175.2
+      }
+    ],
+    "captions": [
+      [
+        "这样啊。",
+        37416.800000071526
+      ],
+      [
+        "那我就在这儿。",
+        38239.700000047684
+      ],
+      [
+        "",
+        40660.89999997616
+      ],
+      [
+        "好啊。",
+        41915.5
+      ],
+      [
+        "中午之前都算早上吧？",
+        43234.5
+      ]
+    ],
+    "wire": [
+      "welcome",
+      "state",
+      "pong",
+      "pong",
+      "state",
+      "transcript",
+      "prepare",
+      "state",
+      "transcript",
+      "speak_start",
+      "state",
+      "speak_text",
+      "pong",
+      "speak_text",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "pause_audio",
+      "state",
+      "transcript",
+      "resume_audio",
+      "turn_report",
+      "state",
+      "pause_audio",
+      "state",
+      "transcript",
+      "stop_audio",
+      "speak_end",
+      "state",
+      "prepare",
+      "state",
+      "speak_start",
+      "state",
+      "speak_text",
+      "transcript",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "state",
+      "pong"
+    ]
+  },
+  "models": {
+    "frieren": "frieren-v2",
+    "kurisu": "kurisu-v4",
+    "xiaoman": "hiyori",
+    "bench": "hiyori"
+  },
+  "finalOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1155,
+    "fps": 55.709903339700155,
+    "p95": 16.80000000000291,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.595,
+      "idle": 0,
+      "bookmark": 0.669,
+      "quiet": 0.74
+    }
+  }
+}

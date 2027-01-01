@@ -1,19 +1,31 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
+import { readPsd } from "ag-psd";
+import { physics } from "./tune.mjs";
 import { createServer } from "vite";
 
 const repo = new URL("../../../../", import.meta.url);
 const read = file => readFileSync(new URL(file, repo));
 
-test("Frieren selects a still in calls, while R4 always runs on Hiyori", async () => {
+test("Frieren selects a portrait rig in calls, while R4 always runs on Hiyori", async () => {
   const vite = await createServer({
     configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
   });
   try {
     const { avatarProfile } = await vite.ssrLoadModule("/src/live2d/profile.ts");
-    assert.deepEqual(avatarProfile("frieren", false), { id: "frieren", rig: "still" });
+    const rig = avatarProfile("frieren", false);
+    assert.equal(rig.id, "frieren");
+    assert.equal(rig.rig, "portrait");
+    assert.equal(rig.dir, "models/frieren-v2/");
+    for (const aspect of [.46, .5625, .76, 1, 1.78]) {
+      const view = rig.framing(aspect);
+      assert.ok(view.height * .33 < aspect);
+      assert.ok(view.y + view.height * .444 < 1);
+      assert.ok(view.y - view.height * .5 <= -1);
+    }
     assert.equal(avatarProfile("frieren", true).id, "hiyori");
     assert.equal(avatarProfile("kurisu", false).id, "kurisu-v4");
     assert.equal(avatarProfile(undefined, false).id, "hiyori");
@@ -45,4 +57,103 @@ test("each bilingual cue matches the script and starts at a 32 kHz WAV sample bo
     }
     assert.equal(wav.length - 44, samples * 2);
   }
+});
+
+const sha = b => createHash("sha256").update(b).digest("hex");
+for (const [name, size, count] of [["portrait", 2048, 27], ["full", 3584, 29]]) {
+  const asset = f => read("assets/live2d/frieren/v2/" + name + "/" + f);
+  const json = f => JSON.parse(asset(f));
+  const model = f => json("model/" + f);
+  const { FileReferences: refs, Groups } = model("avatar.model3.json");
+
+  test(name + " uses the matching source, two narrow eyes, separate irises and two atlas pages", () => {
+    const src = json("source.json");
+    const source = asset("frieren.psd");
+    assert.equal(sha(source), src.sourceSha256);
+    assert.equal(src.bindingInputSha256, src.sourceSha256);
+    assert.equal(sha(asset("model/" + refs.Moc)), src.moc3);
+    assert.equal(sha(asset("model/avatar.cmo3")), src.cmo3);
+    const psd = readPsd(source, { skipLayerImageData: true, skipCompositeImageData: true, skipThumbnail: true });
+    assert.equal(psd.width, size);
+    assert.equal(psd.height, size);
+    assert.equal(psd.children.length, count);
+    assert.equal(psd.children.filter(l => l.name === "front hair").length, 5);
+    const unit = size / (name === "full" ? 1140 : 400);
+    for (const side of ["-l", "-r"]) {
+      const layer = key => psd.children.find(l => l.name === key + side);
+      const eye = layer("eyewhite"), iris = layer("irides");
+      assert.ok(layer("eyelash") && layer("eyebrow") && eye && iris);
+      assert.ok((eye.bottom - eye.top) / unit < 12.6 && (eye.right - eye.left) / unit > 28);
+      assert.ok((iris.right - iris.left) / unit < 16.3);
+      assert.equal(psd.children.filter(l => l.name === "ears" + side).length, 2);
+    }
+    assert.equal(refs.Textures.length, 2);
+    for (const file of refs.Textures) {
+      const png = asset("model/" + file);
+      assert.equal(png.readUInt32BE(16), 2048);
+      assert.equal(png.readUInt32BE(20), 2048);
+    }
+    assert.deepEqual(Groups.find(g => g.Name === "LipSync").Ids, ["ParamMouthOpenY"]);
+    assert.deepEqual(Groups.find(g => g.Name === "EyeBlink").Ids, ["ParamEyeLOpen", "ParamEyeROpen"]);
+    assert.deepEqual(model(refs.Physics), physics(json("original.physics3.json")));
+    for (const group of model(refs.Physics).PhysicsSettings.filter(g => g.Id.startsWith("PhysicsHair"))) {
+      assert.ok(group.Input.length > 0 && group.Input.every(i => /^Param(Body)?Angle[XYZ]$/.test(i.Source.Id)));
+    }
+  });
+
+  test(name + " motion files have valid channels, key times, counts and a continuous idle loop", () => {
+    const ids = new Set(model(refs.DisplayInfo).Parameters.map(p => p.Id));
+    for (const exp of refs.Expressions) assert.ok(model(exp.File).Parameters.length);
+    for (const clips of Object.values(refs.Motions)) for (const ref of clips) assert.ok(model(ref.File).Curves.length);
+    for (const id of ["Idle", "dawn", "bookmark", "quiet", "listen", "look", "proud", "deny", "blink"]) {
+      const { Meta, Curves } = model(refs.Motions[id][0].File);
+      assert.equal(Meta.CurveCount, Curves.length);
+      let segments = 0;
+      for (const { Target, Id, Segments: s } of Curves) {
+        assert.equal(Target, "Parameter");
+        assert.ok(ids.has(Id) && s.every(Number.isFinite));
+        assert.equal(s[0], 0);
+        for (let j = 2; j < s.length; j += 3) {
+          assert.equal(s[j], 0);
+          assert.ok(s[j + 1] > s[j - 2]);
+          ++segments;
+        }
+        assert.equal(s.at(-2), Meta.Duration);
+        if (Meta.Loop) assert.ok(Math.abs(s[1] - s.at(-1)) < .00001);
+      }
+      assert.equal(Meta.Loop, id === "Idle");
+      assert.equal(segments, Meta.TotalSegmentCount);
+      assert.equal(segments + Curves.length, Meta.TotalPointCount);
+    }
+  });
+}
+
+test("blinks close at 30/60/120 Hz and dialogue and motion end together", async () => {
+  const vite = await createServer({
+    configFile: false, envFile: false,
+    server: { middlewareMode: true, ws: false, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true }
+  });
+  try {
+    const { idle, sample, clips } = await vite.ssrLoadModule("/src/frieren/reactions.ts");
+    const scenes = JSON.parse(read("evals/tts/frieren/report.json")).scenes;
+    for (const scene of scenes) {
+      const duration = scene.lines.reduce((s, line) => s + line.seconds, 0);
+      assert.ok(Math.abs(clips[scene.id].seconds - duration) < .00001);
+    }
+    for (const fps of [30, 60, 120]) {
+      for (const id of [...Object.keys(clips), "idle"]) {
+        const values = [];
+        const duration = id === "idle" ? 24 : clips[id].seconds;
+        for (let i = 0; i < duration * fps; i++) {
+          const f = id === "idle" ? idle(i / fps) : sample(id, i / fps);
+          assert.ok(Object.values(f).every(Number.isFinite));
+          assert.ok(f.EyeLOpen >= 0 && f.EyeROpen >= 0);
+          values.push(Math.max(f.EyeLOpen, f.EyeROpen));
+        }
+        assert.ok(Math.min(...values) < .015 && Math.max(...values) > .88, id + " at " + fps);
+      }
+    }
+    assert.ok(sample("proud", 1.43).EyeROpen === 0 && sample("proud", 1.43).EyeLOpen > .65);
+    assert.ok(sample("look", .28).EyeBallX < -.45 && Math.abs(sample("look", .28).AngleX) < 1);
+  } finally { await vite.close(); }
 });

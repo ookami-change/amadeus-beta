@@ -30,6 +30,8 @@
 
 从正面图定脸宽、眼距、眼裂高度、虹膜露出比例、发际线和下巴。用侧面图核对发量与遮挡，用表情图判断眉眼和嘴能动多远。把参考图和中立帧缩放到相同脸宽，叠看眼角、嘴角和刘海尖，再缩回目标窗口复看。眼睛偏大时先校对比例，放大虹膜或加高光都会影响判断。
 
+芙莉莲的[全身设定图](../../assets/live2d/frieren/v2/reference.png)适合定服装与发束的走向，[后来补充的正面图](../../assets/live2d/frieren/v2/face-reference.png)适合定眼形。两张图的眼睛大小不同时，先按瞳距对齐，明确用哪张定五官。这里保留瞳距，压低上睑，缩小虹膜，换成灰绿色。原稿里虹膜伸到眼白外面，检查效果要看带遮罩的中立帧。见[同机位修改前后](../../assets/live2d/frieren/v2/work/eyes-before-after.png)和[闭眼、元音特写](../../assets/live2d/frieren/v2/portrait/preview/face.png)。
+
 白大褂版的 [draw.cjs](../../apps/web/scripts/kurisu-v4/draw.cjs) 用 SVG 路径画各层，在无头 Chrome 逐层渲染，再用 `ag-psd` 按原位置写入 PSD。脚本内置了红莉栖的线稿，换一张 JPG 不会自动生成新角色。换角色时可以复用渲染和导出代码，按新图重画路径。尤其要补画被挡住的区域。[早期拆层试验](../10-layer-split-trial.md)里，模型能转头眨眼，嘴却因为原画只有一条闭嘴线而张不开。
 
 | 部位 | 本次分法 | 试绑前就能发现的问题 |
@@ -162,6 +164,8 @@ pnpm --filter @amadeus/web test
 3. 预设门槛保持 0.75。点「你好聪明啊」应选中「被夸」（0.90），点「我今天好累」应走连续情绪（0.70）。这些是[本地模拟输入](../../apps/web/scripts/kurisu-v4/player.ts)，共用口型样音。拖动情绪滑条再点「重演」，同一情绪应能认出来，幅度和左右偏向可以变化。
 4. 用 `VITE_PERSONA=kurisu pnpm dev` 启动对话页，在本地地址后加 `?demo` 看内置台词和取景。另用真实对话验证首音、暂停、恢复和打断。
 
+[芙莉莲的工程](../../assets/live2d/frieren/v2/README.md)沿用同一套分层和绑定流程。运行 `pnpm --filter @amadeus/web frieren` 生成本机预览，在「特写」里慢放眨眼，切「胸像」检查回眸时的耳尖，再切「全身」看台词和姿势。普通对话用 `VITE_PERSONA=frieren pnpm dev`。
+
 ### 换角色时改哪里
 
 | 可沿用的部分 | 换角色时要做的事 |
@@ -169,7 +173,7 @@ pnpm --filter @amadeus/web test
 | [绑定脚本](../../scripts/rig-local.py)和[基础动作](../../apps/web/scripts/reactions.mjs) | 为新角色单独建资产目录，核对 `avatar.cdi3.json` 中的参数 ID 和实际可动范围。有参数名也可能没有可见变化 |
 | [动作导出](../../apps/web/scripts/kurisu-v4/export-portrait.mjs)和[离线打包](../../apps/web/scripts/kurisu-v4/build.mjs)的流程 | 两个脚本写死了红莉栖的路径。导出脚本会改写她的动作、物理和清单。先为新角色改好路径、原始物理、动作名和特写取景，再导出到独立目录 |
 | [对话表演顺序](../../apps/web/src/live2d/kurisu/perform.ts) | 按新模型重新标定眼睑、眼部高光、衣领和发梢。核对[服务端动作名](../../services/agent/src/agent/cue.py)、客户端映射和实际文件名 |
-| [角色选择](../../apps/web/src/live2d/profile.ts)、[资源打包](../../apps/web/vite.config.ts)和[页面入口](../../apps/web/src/main.ts) | 登记新模型、取景、运行文件和对应的表演逻辑。现在只有 `kurisu` 走这套胸像，单改人设名会回到示例模型。保留既有角色和基准测试的选择逻辑 |
+| [角色选择](../../apps/web/src/live2d/profile.ts)、[资源打包](../../apps/web/vite.config.ts)和[页面入口](../../apps/web/src/main.ts) | 登记新模型、取景、运行文件和对应的表演逻辑。`kurisu` 和 `frieren` 各自选择独立的胸像与表演逻辑，尚未登记的角色仍用示例模型。保留既有角色和基准测试的选择逻辑 |
 | [角色配置](../../services/agent/src/agent/prompts/personas/personas.json)、[语音服务选择](../../services/agent/src/agent/server.py)和[红莉栖部署记录](../13-kurisu-japanese.md) | 逐项核对人设、语言、字幕和合成服务。当前 Mac 连接只给 `kurisu` 使用，语气判断也依赖她的日语用词。给新角色单独配置，切回旧角色验一次，防止串音 |
 
 ### 留下可复查的结果

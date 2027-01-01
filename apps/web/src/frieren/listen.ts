@@ -3,6 +3,8 @@ import bookmark from "../../../../assets/live2d/frieren/v1/bookmark.wav";
 import quiet from "../../../../assets/live2d/frieren/v1/quiet.wav";
 import { scenes } from "../../../../evals/tts/frieren/report.json";
 import { image } from "./portrait";
+import { stage, run } from "./stage";
+import { clips as gestures, type Clip, type View } from "./reactions";
 import "./listen.css";
 
 const clips: Record<string, { title: string; src: string }> = {
@@ -14,21 +16,29 @@ const clips: Record<string, { title: string; src: string }> = {
 const play = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>';
 const pause = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg>';
 
-export function listen(): void {
+export async function listen(startModel?: Parameters<typeof stage>[1]): Promise<void> {
   document.title = "芙莉莲 · 旅途片刻";
   document.body.className = "frieren-listen";
   const root = document.createElement("main");
   root.className = "frieren-samples";
   root.innerHTML = `
-    <section class="landscape" aria-label="芙莉莲静态立绘">
+    <section class="landscape" aria-label="芙莉莲 Live2D">
+      <canvas class="frieren-art" aria-label="芙莉莲，银白双马尾、绿眼睛和红色耳坠"></canvas>
+      <output role="status">正在加载芙莉莲…</output>
       <figure aria-live="polite"><figcaption></figcaption><p lang="ja"></p></figure>
     </section>
     <section class="folio" aria-label="日语对白试听">
       <header>
         <div class="edition"><span>AMADEUS</span><i></i>旅途片刻</div>
         <h1>芙莉莲 <small lang="ja">フリーレン</small></h1>
+        <div class="shots" role="group" aria-label="选择取景">
+          <button data-view="portrait" aria-pressed="true">胸像</button>
+          <button data-view="close" aria-pressed="false">特写</button>
+          <button data-view="full" aria-pressed="false">全身</button>
+        </div>
       </header>
       <div class="scenes" role="group" aria-label="选择对话"></div>
+      <div class="actions" role="group" aria-label="试演动作"></div>
       <footer>
         <button class="toggle" type="button" aria-label="播放">${play}</button>
         <input type="range" aria-label="播放进度" min="0" step="0.01" value="0">
@@ -40,7 +50,18 @@ export function listen(): void {
       </footer>
     </section>`;
   document.body.replaceChildren(root);
-  root.querySelector(".landscape")!.prepend(image());
+  const canvas = root.querySelector("canvas")!;
+  const notice = root.querySelector("output")!;
+  const shots = root.querySelector<HTMLElement>(".shots")!;
+  const group = root.querySelector<HTMLElement>(".actions")!;
+  const actions = (["listen", "look", "proud", "deny", "blink"] as const).map(name => {
+    const b = document.createElement("button");
+    b.dataset.action = name;
+    b.textContent = gestures[name].label;
+    b.setAttribute("aria-pressed", "false");
+    group.append(b);
+    return b;
+  });
   const audio = root.querySelector("audio")!;
   const choices = root.querySelector(".scenes")!;
   const toggle = root.querySelector<HTMLButtonElement>(".toggle")!;
@@ -120,4 +141,32 @@ export function listen(): void {
   audio.onplay = audio.onpause = audio.onended = controls;
   audio.onseeked = sync;
   select(0);
+  const controlsAll = root.querySelectorAll("button");
+  controlsAll.forEach(b => b.disabled = true);
+  try {
+    const player = await stage(canvas, startModel);
+    await Promise.all(Object.entries(clips).map(([id, c]) => player.prepare(id, c.src)));
+    const views = Array.from(shots.querySelectorAll("button"));
+    for (const b of views) b.onclick = async () => {
+      const view = b.dataset.view as View;
+      if (view === "full") notice.textContent = "正在加载全身模型…";
+      try {
+        await player.switchTo(view);
+        for (const v of views) v.setAttribute("aria-pressed", String(v.dataset.view === canvas.dataset.view));
+        notice.textContent = "";
+      } catch {
+        notice.textContent = "模型加载失败，请重新选择取景。";
+      }
+    };
+    notice.textContent = "";
+    run(player, audio, () => scenes[current].id as Clip, actions);
+    canvas.dataset.model = "frieren";
+  } catch (error) {
+    console.error(error);
+    notice.textContent = "Live2D 加载失败，已切换到静态试听。";
+    canvas.replaceWith(image());
+    group.hidden = shots.hidden = true;
+  } finally {
+    controlsAll.forEach(b => b.disabled = false);
+  }
 }
