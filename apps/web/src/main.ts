@@ -111,6 +111,7 @@ source.connect(analyser);
 analyser.connect(audioContext.destination);
 
 const gaze = new Gaze();
+let frierenDialogue: import("./frieren/dialogue").Dialogue | undefined;
 let lips = new LipSync(analyser, elementSource(lineAudio));
 let avatar: Live2DAvatar | null = null;
 let bench: Bench | null = null;
@@ -247,6 +248,7 @@ async function enter(): Promise<void> {
       },
       prepare: () => gaze.cue(),
       heard: (text, final) => {
+        if (final) frierenDialogue?.heard(text);
         heard.textContent = text ? `你：${text}${final ? "" : "…"}` : "";
       },
       said: (utterance, text) => {
@@ -331,6 +333,7 @@ function leave(reason: string): void {
   window.clearTimeout(captionTimer);
   lips = new LipSync(analyser, elementSource(lineAudio));
   gaze.converse(false);
+  frierenDialogue?.release();
   document.body.classList.remove("talking");
   enterBtn.disabled = false;
   enterBtn.textContent = "继续";
@@ -434,7 +437,9 @@ async function boot(): Promise<void> {
       perform = performanceFor(avatar, gl, gaze, acting, debugOn ? stage : undefined);
     } else if (frieren && import.meta.env.VITE_BENCH !== "1") {
       const { performanceFor } = await import("./frieren/perform");
-      perform = performanceFor(avatar, gaze);
+      const actor = performanceFor(avatar, gaze);
+      frierenDialogue = actor.dialogue;
+      perform = actor.perform;
     } else perform = samplePerformance(avatar);
     stage.dataset.model = MODEL.id;
     bootStatus(frieren ? "芙莉莲在这里。" : kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");

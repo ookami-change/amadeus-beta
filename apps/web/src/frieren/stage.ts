@@ -86,6 +86,7 @@ export async function stage(canvas: HTMLCanvasElement, start: Start = web) {
     canvas.dataset.eyes = p.eyeOpen.toFixed(3);
     canvas.dataset.yaw = p.headYaw.toFixed(2);
     canvas.dataset.action = clip ?? "idle";
+    canvas.dataset.phase = at.toFixed(3);
   }
   return { switchTo, prepare, draw, load };
 }

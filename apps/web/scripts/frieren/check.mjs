@@ -93,8 +93,22 @@ try {
   await page.locator(".actions [data-action=blink]").click();
   await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) < .04);
   await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) > .96);
-  assert.equal(await page.locator(".actions button").count(), 5);
+  assert.equal(await page.locator(".actions button").count(), 8);
   await page.setViewportSize({ width: 1366, height: 768 });
+  await page.locator(".shots [data-view=close]").click();
+  for (const name of ["curious", "proud", "dejected", "focus"]) {
+    await page.locator(".actions [data-action=" + name + "]").click();
+    await page.waitForFunction(id => {
+      const { action, phase } = document.querySelector("canvas").dataset;
+      return id === action && Number(phase) > 1.12;
+    }, name);
+    const eyes = Number(await canvas.getAttribute("data-eyes"));
+    if (name === "curious") assert.ok(eyes > 1.4);
+    else if (name === "focus") assert.ok(eyes > .9 && eyes < 1);
+    else assert.equal(eyes, 0);
+    if (process.argv[2]) await page.screenshot({ path: process.argv[2] + "/" + name + ".png" });
+  }
+  await page.locator(".shots [data-view=portrait]").click();
   await page.evaluate(() => { window.intervals = []; window.peaks = {}; });
   for (const [index, scene] of scenes.entries()) {
     await page.locator(".scenes button").nth(index).click();

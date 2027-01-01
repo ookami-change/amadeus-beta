@@ -33,7 +33,7 @@ M0 要回答的三个问题：
 
 | 编号 | 内容 | 负责 | 状态 |
 |---|---|---|---|
-| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已细化发束、披肩和配饰，胸像与全身均已重新绑定。[前后对照](../assets/live2d/frieren/v2/work/details-before-after.png)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)已更新，未部署 |
+| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已重绑胸像和全身的[平视眼形](../assets/live2d/frieren/v2/work/awake.png)。试演页与通话接入好奇、得意、委屈、迎战四种表情。见[12 秒特写](../assets/live2d/frieren/v2/Frieren-expressions.mp4)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)，未部署 |
 | KUR-MAC | 第六轮日语声线由 Mac 实时合成，离线提示重连 | Codex | 已部署 main `877f8ec`，重连验收通过。问候 T1 中位数 1.97 秒，仍高于目标。见[六轮试听与声线制作](guides/live2d-character.md#6-从三句试音到连续对话) |
 | KUR-JP | 红莉栖日语声线、同步中文字幕及语料库 | Codex | PR #14 已合并并部署。[配置、语料覆盖与实测](13-kurisu-japanese.md) |
 | R3b | 用真人录音重测话轮检测 | Cursor | 通过，PR #10 已合并 |
@@ -84,6 +84,8 @@ M0 要回答的三个问题：
 ## 进度日志
 
 最新在上。
+
+- **2027-01-01** FRI 保留瞳距和虹膜宽度，上提眼睑，调整高光。参照动画场景另写芙莉莲的表情和对话反应，移除对红莉栖表演逻辑的依赖。用两套模型复测眨眼、转头、口型、视线和复位，检查桌面及两种竖屏。见[表情来源和实测记录](../assets/live2d/frieren/v2/README.md#动画表情)。
 
 - **2027-01-01** FRI 按用户补充的正面图重画马尾、鬓发、立领、披肩和双扣细链。沿用上版眼形，补全全身版的袖口、裙摆和靴子。两套模型均为两页 2048 纹理，眨眼、视线、转头和语音口型通过复测。见[胸像对照](../assets/live2d/frieren/v2/work/details-before-after.png)与[全身对照](../assets/live2d/frieren/v2/work/full-before-after.png)。
 - **2027-01-01** FRI [旅装 V2](../assets/live2d/frieren/v2/README.md) 依照两张上传的参考图重画和绑定。按第二张图收窄眼裂，保留第一张图的前置双马尾和旅行服。胸像、全身各有 90 个参数。单独通道、语音口型和复位检查通过，附[眼形对照](../assets/live2d/frieren/v2/work/eyes-before-after.png)和[28 秒演示](../assets/live2d/frieren/v2/Frieren.mp4)。尚未在 Cubism Editor 中复开工程。

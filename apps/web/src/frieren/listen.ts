@@ -4,7 +4,7 @@ import quiet from "../../../../assets/live2d/frieren/v1/quiet.wav";
 import { scenes } from "../../../../evals/tts/frieren/report.json";
 import { image } from "./portrait";
 import { stage, run } from "./stage";
-import { clips as gestures, type Clip, type View } from "./reactions";
+import { clips as gestures, signatures, type Clip, type View } from "./reactions";
 import "./listen.css";
 
 const clips: Record<string, { title: string; src: string }> = {
@@ -54,7 +54,7 @@ export async function listen(startModel?: Parameters<typeof stage>[1]): Promise<
   const notice = root.querySelector("output")!;
   const shots = root.querySelector<HTMLElement>(".shots")!;
   const group = root.querySelector<HTMLElement>(".actions")!;
-  const actions = (["listen", "look", "proud", "deny", "blink"] as const).map(name => {
+  const actions = ([...signatures, "listen", "look", "deny", "blink"] as const).map(name => {
     const b = document.createElement("button");
     b.dataset.action = name;
     b.textContent = gestures[name].label;

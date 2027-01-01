@@ -1,9 +1,9 @@
 import type { Live2DAvatar } from "../live2d/avatar";
 import type { Gaze } from "../gaze";
 import { clamp, neutralPose, type Pose } from "../pose";
-import { ConversationPose } from "../live2d/kurisu/portrait";
-import { LivingIdle, fill } from "../live2d/kurisu/life";
-import { idle, sample, type Clip } from "./reactions";
+import { Dialogue } from "./dialogue";
+import { expression } from "./expression";
+import { fill, idle, sample, type Clip } from "./reactions";
 
 // Keep the opaque ears visible on the far side of the face. PSD2Live fades
 // human ears on yaw, which exposes the tails behind Frieren's long tips.
@@ -12,7 +12,9 @@ function accessories(rig: Live2DAvatar, full: boolean) {
   const model = rig.getModel(), raw = model.getModel().drawables;
   const opacity = model.getDrawableOpacity.bind(model);
   const ears = raw.ids.map(id => id.startsWith("ArtMeshEars"));
-  model.getDrawableOpacity = n => ears[n] ? 1 : opacity(n);
+  const eyes = raw.ids.map(id => /^ArtMesh(?:Irides|Eyewhite)[LR]$/.test(id));
+  let visible = 1;
+  model.getDrawableOpacity = n => ears[n] ? 1 : opacity(n) * (eyes[n] ? visible : 1);
   const width = full ? 1140 : 400, mid = full ? 605 : 254;
   const original = model.getDrawableVertices.bind(model);
   const output = new Map<number, Float32Array>();
@@ -36,8 +38,14 @@ function accessories(rig: Live2DAvatar, full: boolean) {
     return [{ mesh, vertices, near, side: x > 0 ? 1 : -1 }];
   });
   model.getDrawableVertices = n => output.get(n) ?? original(n);
+  const sculpt = expression(rig, output, width);
   let swing = 0, speed = 0, previous = 0;
-  return (dt: number, pose: Pose) => {
+  return (dt: number, pose: Pose, f: Gesture) => {
+    // The iris must disappear before a stylized lash leaves its usual
+    // contour, including the intermediate frames when reopening.
+    const stylized = Math.max(f.EyeLSmile, fill(f.BrowLAngle, .12, .95));
+    visible = fill(pose.eyeOpen, .21 * stylized, .095 + .22 * stylized);
+    sculpt(f);
     const drive = pose.headYaw + .4 * pose.headRoll;
     speed -= clamp(drive - previous, -5, 5) * .017;
     previous = drive;
@@ -64,7 +72,7 @@ type Gesture = ReturnType<typeof sample>;
 
 export function performer(rig: Live2DAvatar, full = false) {
   rig.apply(neutralPose(), 0);
-  const jewels = accessories(rig, full);
+  const finish = accessories(rig, full);
   const model = rig.getModel();
   const indices = new Map(model.getModel().parameters.ids.map((id, n) => [id, n]));
   function write(name: string, v: number, add = false) {
@@ -81,36 +89,32 @@ export function performer(rig: Live2DAvatar, full = false) {
     rig.apply(p, dt, () => {
       const rest = 1 - fill(rig.mouthWeight(), 0, .34);
       write("BodyLean", f.BodyLean);
-      write("MouthForm", -.13 * rest + .27 * f.MouthCornerL, true);
-      write("MouthPuckerWiden", -.43 * rest, true);
+      write("EyeBallForm", f.EyeBallForm);
+      write("Cheek", f.Cheek);
+      write("CheekPuff", f.CheekPuff * rest);
+      write("MouthForm", f.MouthForm * rest, true);
+      write("MouthPuckerWiden", f.MouthPuckerWiden * rest, true);
+      write("MouthOpenY", f.MouthOpenY * (1 - fill(rig.mouthWeight(), 0, .08)), true);
       for (const side of ["L", "R"] as const) {
         write("Brow" + side + "Y", f[`Brow${side}Y`]);
-        write("MouthCorner" + side, f[`MouthCorner${side}`] * .66 - .09 * rest);
+        write("Brow" + side + "Angle", f[`Brow${side}Angle`]);
+        write("MouthCorner" + side, f[`MouthCorner${side}`] * rest);
+        write("Eye" + side + "Smile", f[`Eye${side}Smile`]);
         write("Eye" + side + "Open", f[`Eye${side}Open`]);
         write("EyeBall" + side + "X", p.eyeX * .38);
         write("EyeBall" + side + "Y", p.eyeY * .28);
       }
     });
-    jewels(dt, p);
+    finish(dt, p, f);
   };
 }
 
 export function performanceFor(rig: Live2DAvatar, gaze: Gaze) {
-  const living = new LivingIdle(Math.random, true);
-  const dialogue = new ConversationPose();
+  const dialogue = new Dialogue();
   const show = performer(rig);
-  return (pose: Pose, dt: number, clock?: number) => {
-    const stance = dialogue.direct(pose, dt, living, gaze, clock);
-    const brow = .8 * stance.brow + .5 * living.attention;
-    const eyes = clamp(.91 + stance.lids, .68, 1.13);
-    const smile = stance.smile + .06 * living.ease;
-    show(pose, dt, {
-      AngleX: .76 * pose.headYaw, AngleY: .86 * pose.headPitch, AngleZ: .88 * pose.headRoll,
-      BodyAngleX: pose.bodyYaw, BodyAngleY: pose.bodyPitch, BodyAngleZ: pose.bodyRoll,
-      BodyLean: stance.lean, EyeBallX: pose.eyeX, EyeBallY: pose.eyeY,
-      EyeLOpen: (pose.eyeOpen + pose.lidOffset) * eyes, EyeROpen: (pose.eyeOpen - pose.lidOffset) * eyes,
-      BrowLY: brow, BrowRY: brow * .86, MouthCornerL: smile, MouthCornerR: smile * .9,
-    });
+  return {
+    dialogue,
+    perform: (p: Pose, dt: number, clock?: number) => show(p, dt, dialogue.update(p, dt, gaze, clock))
   };
 }
 

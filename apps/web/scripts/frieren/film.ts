@@ -3,7 +3,7 @@
 import { CubismFramework } from "@framework/live2dcubismframework";
 import { Live2DAvatar } from "../../src/live2d/avatar";
 import { stage } from "../../src/frieren/stage";
-import { type Clip, type View } from "../../src/frieren/reactions";
+import { clips, signatures, type Clip, type View } from "../../src/frieren/reactions";
 import valley from "../../../../assets/live2d/frieren/v1/valley.png";
 import dawn from "../../../../assets/live2d/frieren/v1/dawn.wav";
 import bookmark from "../../../../assets/live2d/frieren/v1/bookmark.wav";
@@ -42,13 +42,16 @@ export async function film() {
   let shot: View | undefined;
   return async (i: number) => {
     const t = i / 30;
-    const n = t < 4 ? -1 : t < 10 ? 0 : t < 17.5 ? 1 : 2;
+    // The final four 90-frame shots are a separate, silent expression reel.
+    const cut = Math.floor((i - 840) / 90);
+    const face = signatures[cut];
+    const n = face || t < 4 ? -1 : t < 10 ? 0 : t < 17.5 ? 1 : 2;
     const scene = scenes[n];
-    const age = t - ([4, 10, 17.5][n] ?? 0);
+    const age = face ? (i - 840) % 90 / 30 : t - ([4, 10, 17.5][n] ?? 0);
     const at = age - 1;
     const speaking = scene && at >= 0 && at < scene.lines.reduce((end, l) => end + l.seconds, 0);
-    const clip = speaking ? scene.id as Clip : n < 0 ? "look" : age < 1 ? "listen" : undefined;
-    const view = n === -1 ? "full" : n === 1 || (n === 2 && at >= 4.12) ? "close" : "portrait";
+    const clip = face ?? (speaking ? scene.id as Clip : n < 0 ? "look" : age < 1 ? "listen" : undefined);
+    const view = face ? "close" : n === -1 ? "full" : n === 1 || (n === 2 && at >= 4.12) ? "close" : "portrait";
     if (shot !== view) {
       await player.switchTo(view);
       shot = view;
@@ -70,7 +73,7 @@ export async function film() {
     }
     ctx.drawImage(canvas, view === "full" ? 392 : 330, 0);
     ctx.save();
-    ctx.globalAlpha = n < 0 ? fade((4 - t) * 3) : fade(age * 4);
+    ctx.globalAlpha = face ? fade(age * 5) * fade((3 - age) * 5) : n < 0 ? fade((4 - t) * 3) : fade(age * 4);
     ctx.fillStyle = "#254d47";
     ctx.font = "18px Georgia,serif";
     ctx.fillText("A M A D E U S", 84, 134);
@@ -79,9 +82,9 @@ export async function film() {
     ctx.fillRect(172, 156, 5, 5);
     ctx.fillStyle = "#173e3d";
     ctx.font = '600 54px "Songti SC",serif';
-    ctx.fillText(n < 0 ? "芙莉莲" : ["明早出发", "书签魔法", "安静一会儿"][n], 80, 240);
+    ctx.fillText(face ? clips[face].label : n < 0 ? "芙莉莲" : ["明早出发", "书签魔法", "安静一会儿"][n], 80, 240);
     ctx.font = '25px "Songti SC",serif';
-    const prompt = scene?.user.replace("自己翻到", "自己\n翻到") ?? "旅途片刻   ·   フリーレン";
+    const prompt = face ? ["发现了一个宝箱。", "被夸奖了。", "又被禁止入内了。", "面对自己的复制体。"][cut] : scene?.user.replace("自己翻到", "自己\n翻到") ?? "旅途片刻   ·   フリーレン";
     prompt.split("\n").forEach((text, j) => ctx.fillText(text, 83, 298 + j * 40, 273));
     ctx.restore();
     if (speaking) {

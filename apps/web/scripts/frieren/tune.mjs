@@ -66,7 +66,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       let count = 0;
       const Curves = [];
       for (const [key, values] of tracks) {
-        if (values.every(v => v === values[0]) && !loop) continue;
+        // A constant closed jaw on the idle loop would mask external lip sync.
+        if ((!loop || key === "MouthOpenY") && values.every(v => v === values[0])) continue;
         const segments = [0, values[0]];
         const fit = (a, b) => {
           let cut = -1, tolerance = key.includes("Angle") ? .012 : .001;
@@ -90,6 +91,23 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           FadeInTime: .16, FadeOutTime: .24, UserDataCount: 0, TotalUserDataSize: 0
         }, Curves
       });
+    }
+    // Keep the public reaction slots for older players. Each points to
+    // a Frieren performance, including on a fresh unmodified rig export.
+    const slots = {
+      ReactListen: "listen", ReactQuestion: "curious", ReactCorrect: "deny",
+      ReactReflect: "look", ReactDeflect: "proud", ReactStay: "quiet"
+    };
+    for (const [key, id] of Object.entries(slots)) refs.Motions[key] = refs.Motions[id];
+    const faces = { Magic: "curious", Mufu: "proud", Shoboshobo: "dejected", Focus: "focus" };
+    refs.Expressions = refs.Expressions.filter(e => !Object.hasOwn(faces, e.Name));
+    for (const [Name, id] of Object.entries(faces)) {
+      const File = "frieren-" + id + ".exp3.json";
+      const Parameters = Object.entries(sample(id, 1.35))
+        .filter(([key]) => /^(Eye|Mouth|Brow|Cheek)/.test(key) && !/^EyeBall[XY]$/.test(key) && key !== "MouthOpenY")
+        .map(([key, value]) => ({ Id: "Param" + key, Value: +value.toFixed(5), Blend: "Overwrite" }));
+      write(File, { Type: "Live2D Expression", FadeInTime: .21, FadeOutTime: .24, Parameters }, 2);
+      refs.Expressions.push({ Name, File });
     }
     write("avatar.model3.json", model, 2);
   }

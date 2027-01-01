@@ -26,9 +26,9 @@
     "finalPixels": 0
   },
   "focus": {
-    "height": 4.813714285714286,
-    "x": 0.002410714285714286,
-    "y": -0.6099107142857143
+    "height": 4.75009691629956,
+    "x": 0,
+    "y": -0.6161233480176211
   },
   "model": "rig",
   "width": 1024,
@@ -37,25 +37,25 @@
   "checks": [
     {
       "channel": "mouth",
-      "changedPixels": 2916,
+      "changedPixels": 3018,
       "returnPixels": 0,
       "mouthWeight": 1
     },
     {
       "channel": "blink",
-      "changedPixels": 5942,
+      "changedPixels": 7316,
       "returnPixels": 0,
       "mouthWeight": 0
     },
     {
       "channel": "gaze",
-      "changedPixels": 2075,
+      "changedPixels": 2568,
       "returnPixels": 0,
       "mouthWeight": 0
     },
     {
       "channel": "yaw",
-      "changedPixels": 150716,
+      "changedPixels": 152282,
       "returnPixels": 0,
       "mouthWeight": 0
     }

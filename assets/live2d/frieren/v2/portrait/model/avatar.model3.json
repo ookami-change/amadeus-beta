@@ -36,6 +36,22 @@
       {
         "Name": "Gloomy",
         "File": "avatar.gloom.exp3.json"
+      },
+      {
+        "Name": "Magic",
+        "File": "frieren-curious.exp3.json"
+      },
+      {
+        "Name": "Mufu",
+        "File": "frieren-proud.exp3.json"
+      },
+      {
+        "Name": "Shoboshobo",
+        "File": "frieren-dejected.exp3.json"
+      },
+      {
+        "Name": "Focus",
+        "File": "frieren-focus.exp3.json"
       }
     ],
     "Motions": {
@@ -62,36 +78,6 @@
       "Talk": [
         {
           "File": "avatar.talk.motion3.json"
-        }
-      ],
-      "ReactListen": [
-        {
-          "File": "reaction-Listen.motion3.json"
-        }
-      ],
-      "ReactQuestion": [
-        {
-          "File": "reaction-Question.motion3.json"
-        }
-      ],
-      "ReactCorrect": [
-        {
-          "File": "reaction-Correct.motion3.json"
-        }
-      ],
-      "ReactReflect": [
-        {
-          "File": "reaction-Reflect.motion3.json"
-        }
-      ],
-      "ReactDeflect": [
-        {
-          "File": "reaction-Deflect.motion3.json"
-        }
-      ],
-      "ReactStay": [
-        {
-          "File": "reaction-Stay.motion3.json"
         }
       ],
       "dawn": [
@@ -132,6 +118,51 @@
       "blink": [
         {
           "File": "frieren-blink.motion3.json"
+        }
+      ],
+      "curious": [
+        {
+          "File": "frieren-curious.motion3.json"
+        }
+      ],
+      "dejected": [
+        {
+          "File": "frieren-dejected.motion3.json"
+        }
+      ],
+      "focus": [
+        {
+          "File": "frieren-focus.motion3.json"
+        }
+      ],
+      "ReactListen": [
+        {
+          "File": "frieren-listen.motion3.json"
+        }
+      ],
+      "ReactQuestion": [
+        {
+          "File": "frieren-curious.motion3.json"
+        }
+      ],
+      "ReactCorrect": [
+        {
+          "File": "frieren-deny.motion3.json"
+        }
+      ],
+      "ReactReflect": [
+        {
+          "File": "frieren-look.motion3.json"
+        }
+      ],
+      "ReactDeflect": [
+        {
+          "File": "frieren-proud.motion3.json"
+        }
+      ],
+      "ReactStay": [
+        {
+          "File": "frieren-quiet.motion3.json"
         }
       ]
     }
