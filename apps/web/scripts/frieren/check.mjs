@@ -104,6 +104,20 @@ try {
   await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) > .96);
   assert.equal(await page.locator(".actions button").count(), 8);
   await page.setViewportSize({ width: 1366, height: 768 });
+  assert.equal(await page.locator(".actions [data-action=dejected]").textContent(), "消沉");
+  for (const view of ["full", "portrait"]) {
+    await page.locator(".shots [data-view=" + view + "]").click();
+    await page.waitForFunction(id => document.querySelector("canvas").dataset.view === id, view);
+    await page.locator(".actions [data-action=deny]").click();
+    for (const side of [1, -1]) {
+      await page.waitForFunction(sign => {
+        const { action, yaw } = document.querySelector("canvas").dataset;
+        return action === "deny" && sign * Number(yaw) > 15;
+      }, side);
+      if (process.argv[2]) await page.screenshot({ path: process.argv[2] + "/deny-" + view + "-" + side + ".png" });
+    }
+    await page.waitForFunction(() => document.querySelector("canvas").dataset.action === "idle");
+  }
   await page.locator(".shots [data-view=close]").click();
   for (const name of ["curious", "proud", "dejected", "focus"]) {
     await page.locator(".actions [data-action=" + name + "]").click();

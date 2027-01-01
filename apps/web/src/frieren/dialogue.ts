@@ -58,6 +58,7 @@ export class Dialogue {
       roll: 1.8 * Math.sin(this.t * .62) + 3 * this.listen - 2 * this.think,
       body: p.bodyYaw, tilt: .68 * Math.sin(this.t * .62), lean: 2.7 * this.listen + .5 * breathe,
       x: .82 * p.eyeX, y: .84 * p.eyeY, open: 1.065 + .072 * this.listen + .018 * breathe,
+      ears: 3.5 * this.listen - 2.4 * this.think + .8 * breathe + 1.6 * beat,
       brow: .14 * this.listen + .09 * this.think + .04 * beat, smile: .09 * this.listen,
     }, this.blink);
     if (!this.cue) return f;

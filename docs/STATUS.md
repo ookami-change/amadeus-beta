@@ -2,7 +2,7 @@
 
 > 项目当前状态的**唯一入口**。所有承担项目经理角色的会话在每次评审、派活、记录决策之后，都要更新本页并推到 `main`。规则见 `AGENTS.md`"项目经理会话的约定"。
 
-**更新时间** 2027-01-01
+**更新时间** 2027-01-02
 
 ## 当前阶段
 
@@ -33,7 +33,7 @@ M0 要回答的三个问题：
 
 | 编号 | 内容 | 负责 | 状态 |
 |---|---|---|---|
-| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已重绑胸像和全身的[平视眼形](../assets/live2d/frieren/v2/work/awake.png)。按动画剧照细化了宝箱回望、半睁眼得意笑、委屈简笔脸和冷静迎战。见[新旧对照](../assets/live2d/frieren/v2/work/expression-comparison.png)、[12 秒特写](../assets/live2d/frieren/v2/Frieren-expressions.mp4)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)，未部署 |
+| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已重绑胸像和全身的[平视眼形](../assets/live2d/frieren/v2/work/awake.png)。两套模型已更新摇头动作。网页端为所有表情增加耳廓跟随和耳坠回摆，简笔脸改称「消沉」。见[摇头对照](../assets/live2d/frieren/v2/Frieren-ears.mp4)、[12 秒特写](../assets/live2d/frieren/v2/Frieren-expressions.mp4)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)，未部署 |
 | KUR-MAC | 第六轮日语声线由 Mac 实时合成，离线提示重连 | Codex | 已部署 main `877f8ec`，重连验收通过。问候 T1 中位数 1.97 秒，仍高于目标。见[六轮试听与声线制作](guides/live2d-character.md#6-从三句试音到连续对话) |
 | KUR-JP | 红莉栖日语声线、同步中文字幕及语料库 | Codex | PR #14 已合并并部署。[配置、语料覆盖与实测](13-kurisu-japanese.md) |
 | R3b | 用真人录音重测话轮检测 | Cursor | 通过，PR #10 已合并 |
@@ -84,6 +84,8 @@ M0 要回答的三个问题：
 ## 进度日志
 
 最新在上。
+
+- **2027-01-02** FRI 对照胸像和全身两套网格调校耳朵。摇头时头、耳尖和耳坠先后换向。待机、八个独立动作、三段对白和通话均使用同一套耳部逻辑。复测三种帧率及三个窗口尺寸，见[摇头视频与测量记录](../assets/live2d/frieren/v2/README.md#摇头与耳朵)。
 
 - **2027-01-01** FRI 对照场景剧照调整两套模型的四组动作和表情。网页端新增跟随脸部的简笔眼线和嘴形。核对桌面、两种竖屏及无 WebGL 回退，另测 30、60、120 Hz 下的闭眼和复位。见[新旧同帧对照](../assets/live2d/frieren/v2/work/expression-comparison.png)及[场景依据](../assets/live2d/frieren/v2/README.md#动画表情)。
 

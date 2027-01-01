@@ -477,5 +477,296 @@
       "afterStop": "caption cleared, mouth idle",
       "errors": []
     }
-  ]
+  ],
+  "ears": {
+    "date": "2027-01-02",
+    "offline": {
+      "chrome": "159.0.8154.113",
+      "width": 812,
+      "height": 768,
+      "frames": 1073,
+      "fps": 51.671498328983226,
+      "p95": 16.80000000000291,
+      "peaks": {
+        "focus": 0,
+        "dawn": 0.616,
+        "idle": 0,
+        "bookmark": 0.64,
+        "quiet": 0.74
+      },
+      "noWebGlFallback": true
+    },
+    "firstAttempt": "During film export, the first caption assertion read the final line. Unchanged suite passed when repeated.",
+    "call": {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          4778.7
+        ]
+      ],
+      "mouth": "音频 ee 1.00",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    },
+    "reference": "84752ea",
+    "units": "Angles in degrees, distances in draw.cjs source units. Ear order is screen left, screen right.",
+    "test": "Cubism Core head and body poses, with the web ear deformers for the new version. Ear axis runs from (±58,184) to (±132,169) about x=694. Max minus min over each clip. 60 Hz except where specified.",
+    "stress": "9 s at 60 Hz. Alternate poses every 1/3 s, then sweep head yaw ±30°, pitch and roll ±9°.",
+    "portrait": {
+      "previousShake": [
+        0.448,
+        0.441
+      ],
+      "shake": {
+        "30": {
+          "range": [
+            17.239,
+            15.227
+          ],
+          "localRange": [
+            12.033,
+            10.317
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.639,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "60": {
+          "range": [
+            17.316,
+            15.292
+          ],
+          "localRange": [
+            12.09,
+            10.371
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.684,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "120": {
+          "range": [
+            17.327,
+            15.312
+          ],
+          "localRange": [
+            12.109,
+            10.391
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.694,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "maxFrameRateDifference": 0.041
+      },
+      "ranges": {
+        "dawn": [
+          20.457,
+          15.498
+        ],
+        "bookmark": [
+          20.249,
+          16.548
+        ],
+        "quiet": [
+          11.51,
+          20.005
+        ],
+        "listen": [
+          12.922,
+          6.22
+        ],
+        "look": [
+          17.402,
+          15.15
+        ],
+        "curious": [
+          6.678,
+          17.555
+        ],
+        "proud": [
+          12.335,
+          12.34
+        ],
+        "dejected": [
+          15.085,
+          17.268
+        ],
+        "focus": [
+          6.807,
+          9.627
+        ],
+        "deny": [
+          17.316,
+          15.292
+        ],
+        "blink": [
+          1.843,
+          1.846
+        ],
+        "idle": [
+          7.992,
+          8.655
+        ]
+      },
+      "maxHookGap": 0,
+      "maxRootDrift": 0.033,
+      "flippedTriangles": 0,
+      "stress": {
+        "range": [
+          46.493,
+          39.184
+        ],
+        "localRange": [
+          33.327,
+          32.294
+        ],
+        "maxGap": 0,
+        "maxRootDrift": 0.053,
+        "maxSwing": 19.691,
+        "minArea": 0.483,
+        "flips": 0
+      }
+    },
+    "full": {
+      "previousShake": [
+        0.723,
+        0.787
+      ],
+      "shake": {
+        "30": {
+          "range": [
+            15.224,
+            13.689
+          ],
+          "localRange": [
+            10.115,
+            8.991
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.377,
+          "minArea": 0.761,
+          "flips": 0
+        },
+        "60": {
+          "range": [
+            15.27,
+            13.742
+          ],
+          "localRange": [
+            10.163,
+            9.076
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.429,
+          "minArea": 0.76,
+          "flips": 0
+        },
+        "120": {
+          "range": [
+            15.289,
+            13.756
+          ],
+          "localRange": [
+            10.175,
+            9.092
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.442,
+          "minArea": 0.76,
+          "flips": 0
+        },
+        "maxFrameRateDifference": 0.041
+      },
+      "ranges": {
+        "dawn": [
+          21.145,
+          15.506
+        ],
+        "bookmark": [
+          19.284,
+          16.649
+        ],
+        "quiet": [
+          10.657,
+          19.22
+        ],
+        "listen": [
+          12.847,
+          6.226
+        ],
+        "look": [
+          15.289,
+          14.127
+        ],
+        "curious": [
+          7.103,
+          18.924
+        ],
+        "proud": [
+          12.298,
+          12.354
+        ],
+        "dejected": [
+          15.052,
+          17.281
+        ],
+        "focus": [
+          7.217,
+          8.804
+        ],
+        "deny": [
+          15.27,
+          13.742
+        ],
+        "blink": [
+          1.839,
+          1.848
+        ],
+        "idle": [
+          7.2,
+          8.044
+        ]
+      },
+      "maxHookGap": 0.00002,
+      "maxRootDrift": 0.112,
+      "flippedTriangles": 0,
+      "stress": {
+        "range": [
+          47.405,
+          38.836
+        ],
+        "localRange": [
+          33.835,
+          32.655
+        ],
+        "maxGap": 0.00002,
+        "maxRootDrift": 0.123,
+        "maxSwing": 20.08,
+        "minArea": 0.485,
+        "flips": 0
+      }
+    }
+  }
 }

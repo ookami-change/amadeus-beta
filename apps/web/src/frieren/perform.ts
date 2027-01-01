@@ -1,7 +1,8 @@
 import type { Live2DAvatar } from "../live2d/avatar";
 import type { Gaze } from "../gaze";
-import { clamp, neutralPose, type Pose } from "../pose";
+import { neutralPose, type Pose } from "../pose";
 import { Dialogue } from "./dialogue";
+import { bindEars } from "./ears";
 import { expression } from "./expression";
 import { attachInk, inkAmount } from "./ink";
 import { fill, idle, sample, type Clip } from "./reactions";
@@ -16,35 +17,16 @@ function accessories(rig: Live2DAvatar, full: boolean) {
   const eyes = raw.ids.map(id => /^ArtMesh(?:Irides|Eyewhite)[LR]$/.test(id));
   const fade = new Float32Array(raw.ids.length).fill(1);
   model.getDrawableOpacity = n => (ears[n] ? 1 : opacity(n)) * fade[n];
-  const width = full ? 1140 : 400, mid = full ? 605 : 254;
+  const width = full ? 1140 : 400;
   const ink = attachInk(rig, width);
   const lashes = raw.ids.map(id => id.startsWith("ArtMeshEyelash"));
   const lips = raw.ids.map(id => id.startsWith("ArtMeshMouth"));
   const nose = raw.ids.indexOf("ArtMeshNose");
   const original = model.getDrawableVertices.bind(model);
   const output = new Map<number, Float32Array>();
-  const pendants = raw.ids.flatMap((_, n) => {
-    if (!ears[n]) return [];
-    const mesh = raw.vertexPositions[n];
-    let min = Infinity, max = -Infinity;
-    for (let i = 0; i < mesh.length; i += 2) {
-      min = Math.min(min, mesh[i]); max = Math.max(max, mesh[i]);
-    }
-    if ((max - min) * width > 50) return [];
-    const vertices = mesh.slice();
-    output.set(n, vertices);
-    // Fixed pivot at the gold link, in PSD space. Infer the current link
-    // from the nearest triangle vertices, never from the screen rectangle.
-    const x = (max + min) / 2;
-    const near = Array.from({ length: mesh.length / 2 }, (_, j) => 2 * j).sort((a, b) => {
-      const distance = (i: number) => Math.hypot(mesh[i] - x, mesh[i + 1] - (mid - 197) / width);
-      return distance(a) - distance(b);
-    }).slice(0, 3);
-    return [{ mesh, vertices, near, side: x > 0 ? 1 : -1 }];
-  });
+  const moveEars = bindEars(raw, output, width);
   model.getDrawableVertices = n => output.get(n) ?? original(n);
   const sculpt = expression(rig, output, width);
-  let swing = 0, speed = 0, previous = 0;
   return (dt: number, pose: Pose, f: Gesture) => {
     // The iris must disappear before a stylized lash leaves its usual
     // contour, including the intermediate frames when reopening.
@@ -61,25 +43,7 @@ function accessories(rig: Live2DAvatar, full: boolean) {
     }
     if (nose >= 0) fade[nose] = 1 - line;
     sculpt(f, silent);
-    const drive = pose.headYaw + .4 * pose.headRoll;
-    speed -= clamp(drive - previous, -5, 5) * .017;
-    previous = drive;
-    for (let left = Math.min(.1, dt); left > 0; left -= 1 / 120) {
-      const h = Math.min(left, 1 / 120);
-      speed += (-106 * swing - 7 * speed) * h;
-      swing = clamp(swing + speed * h, -.23, .23);
-    }
-    for (const { mesh, vertices, near, side } of pendants) {
-      const ax = near.reduce((v, i) => v + mesh[i], 0) / near.length;
-      const ay = near.reduce((v, i) => v + mesh[i + 1], 0) / near.length;
-      const a = swing * (1 + .065 * side) + pose.headRoll * Math.PI / 180;
-      const c = Math.cos(a), s = Math.sin(a);
-      for (let i = 0; i < mesh.length; i += 2) {
-        const x = mesh[i] - ax, y = mesh[i + 1] - ay;
-        vertices[i] = ax + x * c - y * s;
-        vertices[i + 1] = ay + y * c + x * s;
-      }
-    }
+    moveEars(f, dt);
   };
 }
 

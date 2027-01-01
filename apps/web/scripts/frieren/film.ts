@@ -71,7 +71,8 @@ export async function film() {
       ctx.fillRect(-136, -136, 272, 272);
       ctx.restore();
     }
-    ctx.drawImage(canvas, view === "full" ? 392 : 330, 0);
+    // Leave room for the near ear as it opens out on a turn.
+    ctx.drawImage(canvas, view === "full" ? 392 : face ? 286 : 330, 0);
     ctx.save();
     ctx.globalAlpha = face ? fade(age * 5) * fade((3 - age) * 5) : n < 0 ? fade((4 - t) * 3) : fade(age * 4);
     ctx.fillStyle = "#254d47";

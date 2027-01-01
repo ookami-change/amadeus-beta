@@ -58,6 +58,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       for (let i = 0; i <= frames; ++i) {
         const pose = loop ? idle(i / 60) : sample(name, clip.seconds * i / frames);
         for (const [key, v] of Object.entries(pose)) {
+          // The two PSD2Live exports have no independent ear channel.
+          if (key === "EarLift") continue;
           if (!ids.has("Param" + key)) throw Error("Unknown control " + key);
           if (!tracks.has(key)) tracks.set(key, []);
           tracks.get(key).push(v);

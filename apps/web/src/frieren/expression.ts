@@ -19,10 +19,10 @@ export function expression(rig: Live2DAvatar, output: Map<number, Float32Array>,
   const parts = raw.ids.flatMap((id, n) => {
     const mouth = /^ArtMeshMouth(?:_lip_[01])?$/.test(id);
     const brow = /^ArtMeshEyebrow[LR](_SeeThrough)?$/.test(id);
-    const face = id === "ArtMeshFace", ear = /^ArtMeshEars[LR]2$/.test(id);
+    const face = id === "ArtMeshFace";
     const lash = id.startsWith("ArtMeshEyelash");
     const eye = lash || /^ArtMesh(?:Eyewhite|Irides)[LR]$/.test(id);
-    if (!mouth && !brow && !face && !ear && !eye) return [];
+    if (!mouth && !brow && !face && !eye) return [];
     const mesh = raw.vertexPositions[n];
     const side = /L(2|_SeeThrough)?$/.test(id) ? 1 : -1;
     const white = eye ? raw.vertexPositions[raw.ids.indexOf(side === 1 ? "ArtMeshEyewhiteL" : "ArtMeshEyewhiteR")] : null;
@@ -33,7 +33,7 @@ export function expression(rig: Live2DAvatar, output: Map<number, Float32Array>,
       const { y } = bounds(mesh);
       for (let i = 1; i < mesh.length; i += 2) crease[(i - 1) / 2] = fill((y - mesh[i]) * width, -.55, 2.33);
     }
-    return [{ n, mesh, mouth, crease, face, ear, lash, white, side, out: mesh.slice() }];
+    return [{ n, mesh, mouth, crease, face, lash, white, side, out: mesh.slice() }];
   });
   const lips = raw.vertexPositions[raw.ids.indexOf("ArtMeshMouth_lip_0")];
   const colors = rig.getModel().getOverrideMultiplyAndScreenColor?.();
@@ -57,10 +57,9 @@ export function expression(rig: Live2DAvatar, output: Map<number, Float32Array>,
     const squint = fill(f.EyeLSquint, 0, .72) * fill(f.EyeLOpen, .04, .42);
     const mouthWeight = f.CheekPuff + round + smug;
     const lip = mouthWeight && lips ? bounds(lips) : undefined;
-    const droop = sad * fill(-f.AngleY, .12, 2.3);
     const roll = f.AngleZ * Math.PI / 180;
-    for (const { n, mouth, crease, face, ear, mesh, out, side, lash, white } of parts) {
-      const weight = mouth ? mouthWeight : crease || face ? sad : ear ? droop : squint + (lash ? line : 0);
+    for (const { n, mouth, crease, face, mesh, out, side, lash, white } of parts) {
+      const weight = mouth ? mouthWeight : crease || face ? sad : squint + (lash ? line : 0);
       if (!weight) { output.delete(n); continue; }
       const { x, y, r } = mouth && lip ? lip : bounds(squint && white ? white : mesh);
       for (let i = 0; i < mesh.length; i += 2) {
@@ -80,10 +79,6 @@ export function expression(rig: Live2DAvatar, output: Map<number, Float32Array>,
           const roundChin = 2.85 - .55 * (Math.hypot(offset, 3.6) - 3.6) + .01045 * offset * offset;
           out[i] = mesh[i] + sad * dx * .047 * cheek;
           out[i + 1] = mesh[i + 1] + sad * jaw * roundChin / width;
-        } else if (ear) {
-          // Weight is zero at the earring and root so the hook stays fixed.
-          out[i] = mesh[i];
-          out[i + 1] = mesh[i + 1] - droop * 15 * fill(q * side, -.5, 1) / width;
         } else if (crease) {
           // Treat the brow and its copy behind the fringe alike.
           const fold = crease[i / 2];

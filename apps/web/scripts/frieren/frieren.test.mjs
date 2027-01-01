@@ -337,3 +337,65 @@ test("stylized lashes seal, lip meshes yield to speech, and neutral restores the
     }
   } finally { await vite.close(); }
 });
+
+test("Frieren's ears turn, follow through, and carry the gold hooks on both rigs", async () => {
+  const vite = await createServer({
+    configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  });
+  try {
+    const { bindEars } = await vite.ssrLoadModule("/src/frieren/ears.ts");
+    const { sample, clips } = await vite.ssrLoadModule("/src/frieren/reactions.ts");
+    for (const [name, { seconds }] of Object.entries(clips)) {
+      const lift = Array.from({ length: 61 }, (_, i) => sample(name, seconds * i / 60).EarLift);
+      assert.ok(Math.max(...lift) - Math.min(...lift) > 1.5, name);
+    }
+    assert.ok(sample("dejected", 1).EarLift < -10 && sample("curious", 1.3).EarLift > 6);
+    assert.ok(sample("proud", .44).EarLift > 8 && sample("proud", 1).EarLift > 3);
+    assert.ok(sample("proud", 1.35).EarLift > 5 && sample("focus", 1).EarLift < -5);
+
+    for (const width of [400, 1140]) {
+      const mid = width === 400 ? 254 : 605;
+      const track = hz => {
+        // A sparse test mesh. Include the attachment in both pieces and
+        // keep a vertex at the ear root which should never slide.
+        const ids = [], vertexPositions = [], indices = [];
+        for (const [name, sign] of [["R", -1], ["L", 1]]) {
+          const build = points => Float32Array.from(points.flatMap(([x, y]) =>
+            [sign * x / width, (mid - y) / width]));
+          ids.push("ArtMeshEars" + name + "2", "ArtMeshEars" + name);
+          vertexPositions.push(build([[58, 184], [69, 200], [133, 169], [51, 162], [55, 209], [88, 205]]),
+            build([[69, 200], [66, 220], [72, 220], [69, 198]]));
+          indices.push(Uint16Array.of(0, 1, 2, 0, 3, 2, 0, 1, 4, 0, 3, 4, 1, 4, 5, 1, 5, 2),
+            Uint16Array.of(0, 1, 2, 0, 2, 3, 0, 3, 1));
+        }
+        const raw = vertexPositions.map(m => m.slice()), out = new Map();
+        const apply = bindEars({ ids, vertexPositions, indices }, out, width);
+        const path = [];
+        for (let frame = 0; frame <= 4 * hz; frame++) {
+          const pose = sample("deny", frame / hz);
+          apply(pose, 1 / hz);
+          const tips = [];
+          for (const n of [0, 2]) {
+            const ear = out.get(n), gem = out.get(n + 1);
+            assert.deepEqual(ear.slice(0, 2), raw[n].slice(0, 2));
+            assert.deepEqual(ear.slice(2, 4), gem.slice(0, 2));
+            tips.push((ear[5] - raw[n][5]) * width);
+          }
+          path.push(tips);
+        }
+        assert.deepEqual(vertexPositions, raw);
+        assert.ok(path[Math.round(.5 * hz)][0] - path[Math.round(.5 * hz)][1] > 10);
+        assert.ok(path[Math.round(1.1 * hz)][1] - path[Math.round(1.1 * hz)][0] > 10);
+        assert.ok(path.at(-1).every(value => Math.abs(value) < .001));
+        return path;
+      };
+      const reference = track(120);
+      for (const hz of [30, 60]) {
+        track(hz).forEach((tips, i) => tips.forEach((tip, j) => {
+          assert.ok(Math.abs(tip - reference[i * 120 / hz][j]) < .25);
+        }));
+      }
+    }
+  } finally { await vite.close(); }
+});
