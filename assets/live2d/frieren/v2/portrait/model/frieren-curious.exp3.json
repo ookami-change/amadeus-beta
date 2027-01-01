@@ -5,12 +5,12 @@
   "Parameters": [
     {
       "Id": "ParamEyeLOpen",
-      "Value": 1.585,
+      "Value": 1.435,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamEyeROpen",
-      "Value": 1.585,
+      "Value": 1.435,
       "Blend": "Overwrite"
     },
     {
@@ -25,7 +25,17 @@
     },
     {
       "Id": "ParamEyeBallForm",
-      "Value": 0.56,
+      "Value": 0.36,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeLSquint",
+      "Value": 0,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeRSquint",
+      "Value": 0,
       "Blend": "Overwrite"
     },
     {
@@ -40,32 +50,32 @@
     },
     {
       "Id": "ParamBrowLY",
-      "Value": 0.464,
+      "Value": 0.2508,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowRY",
-      "Value": 0.4042,
+      "Value": 0.2064,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerL",
-      "Value": -0.09,
+      "Value": -0.08931,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerR",
-      "Value": -0.09,
+      "Value": -0.08935,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthForm",
-      "Value": -0.13,
+      "Value": -0.12936,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthPuckerWiden",
-      "Value": -0.79,
+      "Value": -0.81,
       "Blend": "Overwrite"
     },
     {

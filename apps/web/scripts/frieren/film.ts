@@ -84,7 +84,7 @@ export async function film() {
     ctx.font = '600 54px "Songti SC",serif';
     ctx.fillText(face ? clips[face].label : n < 0 ? "芙莉莲" : ["明早出发", "书签魔法", "安静一会儿"][n], 80, 240);
     ctx.font = '25px "Songti SC",serif';
-    const prompt = face ? ["发现了一个宝箱。", "被夸奖了。", "又被禁止入内了。", "面对自己的复制体。"][cut] : scene?.user.replace("自己翻到", "自己\n翻到") ?? "旅途片刻   ·   フリーレン";
+    const prompt = face ? ["发现了一个宝箱。", "给你看个好东西。", "一千年都不许进了。", "面对自己的复制体。"][cut] : scene?.user.replace("自己翻到", "自己\n翻到") ?? "旅途片刻   ·   フリーレン";
     prompt.split("\n").forEach((text, j) => ctx.fillText(text, 83, 298 + j * 40, 273));
     ctx.restore();
     if (speaking) {

@@ -29,43 +29,53 @@
       "Blend": "Overwrite"
     },
     {
+      "Id": "ParamEyeLSquint",
+      "Value": 0,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeRSquint",
+      "Value": 0,
+      "Blend": "Overwrite"
+    },
+    {
       "Id": "ParamBrowLAngle",
-      "Value": 0.96,
+      "Value": 0.97,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowRAngle",
-      "Value": 0.96,
+      "Value": 0.97,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowLY",
-      "Value": 0.08,
+      "Value": -0.09,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowRY",
-      "Value": 0.0688,
+      "Value": -0.0774,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerL",
-      "Value": -0.1988,
+      "Value": -0.0628,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerR",
-      "Value": -0.1924,
+      "Value": -0.0644,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthForm",
-      "Value": -0.2308,
+      "Value": -0.1048,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthPuckerWiden",
-      "Value": -0.57,
+      "Value": -0.03,
       "Blend": "Overwrite"
     },
     {

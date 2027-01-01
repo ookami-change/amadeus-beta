@@ -184,13 +184,27 @@ test("blinks close at 30/60/120 Hz and dialogue and motion end together", async 
     const curious = sample("curious", 1.43), focus = sample("focus", 1.43);
     for (const side of ["L", "R"]) {
       assert.ok(idle(0)["Eye" + side + "Open"] > 1);
-      assert.equal(proud["Eye" + side + "Open"], 0);
+      assert.equal(sample("proud", .81)["Eye" + side + "Open"], 0);
+      assert.ok(proud["Eye" + side + "Open"] > .52 && proud["Eye" + side + "Open"] < .71);
       assert.equal(sad["Eye" + side + "Open"], 0);
-      assert.ok(proud["Eye" + side + "Smile"] > .7 && proud["MouthCorner" + side] > .3);
+      assert.ok(sample("proud", .81)["Eye" + side + "Smile"] > .7 && proud["MouthCorner" + side] > .45);
+      assert.ok(proud["Eye" + side + "Squint"] > .65 && proud["Eye" + side + "Smile"] > .4);
       assert.ok(sad["Eye" + side + "Smile"] === 0 && sad["Brow" + side + "Angle"] > .9);
-      assert.ok(curious["Eye" + side + "Open"] > 1.4 && focus["Brow" + side + "Angle"] < -.7);
+      assert.ok(curious["Eye" + side + "Open"] > 1.4 && Math.abs(focus["Brow" + side + "Angle"]) < .24);
+      assert.ok(focus["Eye" + side + "Open"] > .92 && focus["Eye" + side + "Open"] < 1);
     }
     assert.ok(sad.CheekPuff > .9 && sad.AngleY < 0 && proud.AngleY > 6);
+    assert.ok(proud.MouthPuckerWiden > .85 && proud.CheekPuff === 0);
+    assert.ok(sample("curious", .53).EyeBallY < -.5 && sample("curious", .97).EyeBallX > .5);
+    assert.ok(sample("curious", .97).AngleX < 0 && curious.AngleX > 16 && curious.AngleZ < -8);
+    assert.ok(focus.EyeBallForm < -.7 && focus.AngleX < -11 && focus.BodyAngleX > 2);
+    const neutral = sample("blink", 0);
+    for (const [name, clip] of Object.entries(clips)) {
+      for (const time of [0, clip.seconds]) {
+        const frame = sample(name, time);
+        for (const [channel, v] of Object.entries(neutral)) assert.ok(frame[channel] === v, name + " " + channel);
+      }
+    }
     assert.ok(curious.BodyLean > 6 && curious.MouthOpenY > .1 && focus.MouthOpenY === 0);
     assert.equal(sample("blink", .7).CheekPuff, 0);
     assert.ok(sample("look", .28).EyeBallX < -.45 && Math.abs(sample("look", .28).AngleX) < 1);
@@ -231,6 +245,34 @@ test("Frieren responds to final lines, yields on interruption and keeps the spee
   } finally { await vite.close(); }
 });
 
+test("only the simplified face gets ink, with one clean hold across frame rates", async () => {
+  const vite = await createServer({
+    configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  });
+  try {
+    const { inkAmount } = await vite.ssrLoadModule("/src/frieren/ink.ts");
+    const { sample, clips } = await vite.ssrLoadModule("/src/frieren/reactions.ts");
+    for (const hz of [30, 60, 120]) {
+      for (const [name, { seconds }] of Object.entries(clips)) {
+        let held = 0, transitions = 0, visible = false;
+        for (let i = 0; i <= hz * seconds; i++) {
+          const f = sample(name, i / hz);
+          const ink = inkAmount(f.BrowLAngle, (f.EyeLOpen + f.EyeROpen) / 2);
+          if (ink === 1) {
+            held++;
+            assert.equal(f.CheekPuff, 1);
+          }
+          if ((ink > 0) !== visible) transitions++;
+          visible = ink > 0;
+        }
+        assert.equal(transitions, name === "dejected" ? 2 : 0, name);
+        if (name === "dejected") assert.ok(held / hz > 1.65 && held / hz < 1.8);
+      }
+    }
+  } finally { await vite.close(); }
+});
+
 test("stylized lashes seal, lip meshes yield to speech, and neutral restores the original mesh", async () => {
   const vite = await createServer({
     configFile: false, envFile: false, server: { middlewareMode: true, ws: false, hmr: false, watch: null },
@@ -266,7 +308,19 @@ test("stylized lashes seal, lip meshes yield to speech, and neutral restores the
         }
         speech = .5;
         render(sample(name, 1.35));
-        for (const n of [3, 4, 5]) assert.equal(model.getDrawableVertices(n), vertexPositions[n]);
+        for (const n of [3, 4, 5]) {
+          const mesh = model.getDrawableVertices(n);
+          if (name !== "dejected") assert.equal(mesh, vertexPositions[n]);
+          else {
+            // During the switch to speech the curled lip releases, but
+            // the entire vowel must stay at the height of the ink mouth.
+            for (let i = 0; i < mesh.length; i += 2) {
+              assert.equal(mesh[i], original[n][i]);
+              const dy = (mesh[i + 1] - original[n][i + 1]) * (full ? 1140 : 400);
+              assert.ok(Math.abs(dy - 6.4) < 1e-5);
+            }
+          }
+        }
       }
       for (const t of [.533, 1.35, 2.24]) {
         render(sample("dejected", t));

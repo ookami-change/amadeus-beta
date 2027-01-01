@@ -34,7 +34,7 @@ export type View = "portrait" | "full" | "close";
 type Face = {
   yaw?: number; pitch?: number; roll?: number; x?: number; y?: number; brow?: number;
   body?: number; tilt?: number; lean?: number; open?: number; smile?: number; arc?: number;
-  angle?: number; gleam?: number; puff?: number; blush?: number; width?: number; part?: number;
+  angle?: number; squint?: number; gleam?: number; puff?: number; blush?: number; width?: number; part?: number;
 };
 
 export function controls(f: Face, blinkTime = -1) {
@@ -46,6 +46,7 @@ export function controls(f: Face, blinkTime = -1) {
     EyeBallX: f.x ?? 0, EyeBallY: f.y ?? 0,
     EyeLOpen: open * lid(blinkTime), EyeROpen: open * lid(blinkTime - .005),
     EyeLSmile: f.arc ?? 0, EyeRSmile: f.arc ?? 0, EyeBallForm: f.gleam ?? 0,
+    EyeLSquint: f.squint ?? 0, EyeRSquint: f.squint ?? 0,
     BrowLAngle: f.angle ?? 0, BrowRAngle: f.angle ?? 0,
     BrowLY: (f.brow ?? 0) + .04 * (f.x ?? 0), BrowRY: (f.brow ?? 0) * .86,
     MouthCornerL: .68 * smile - .09, MouthCornerR: .64 * smile - .09,
@@ -101,45 +102,55 @@ export function sample(name: Clip, t: number) {
       }, t < 2 ? .22 : 3.55);
     }
     case "curious": {
-      // The eyes find the chest first. She dips forward to inspect it.
-      const see = beat(0, .26, 1.82, 2.36), study = beat(.19, .89, 1.68, 2.77);
-      const more = beat(.72, 1.27, 1.68, 2.06), ask = beat(1.67, 2.26, 2.53, 2.95);
+      // Inspect the lock first. The glance back precedes the turn, as if
+      // trying to persuade the person standing behind her about that 1%.
+      const inspect = beat(0, .34, .76, 1.32), lean = beat(.12, .66, 1.6, 2.73);
+      const aside = beat(.94, 1.35, 1.84, 2.68), glance = beat(.81, .97, 1.71, 2.08);
+      const idea = beat(.9, 1.18, 1.54, 2.04), offer = beat(1.34, 1.73, 2.07, 2.77);
       return pose({
-        x: -.15 * see, y: -.26 * see + .27 * study + .17 * ask,
-        yaw: -6 * study, pitch: -8 * study + 4 * ask, roll: 5 * study - 2 * ask,
-        body: -2 * study, lean: 7 * study + 2 * more, tilt: 1.1 * study,
-        open: awake + .39 * see + .13 * more, gleam: .56 * see, brow: .47 * see,
-        part: .18 * study, width: -.36 * see, smile: .53 * ask
-      }, 1.91);
+        x: -.09 * inspect + .66 * glance - .39 * aside, y: -.58 * inspect + .26 * glance - .15 * aside,
+        yaw: -5 * inspect + 18 * aside, pitch: -13 * lean + 16 * aside, roll: 3 * inspect - 9 * aside,
+        body: -3.4 * lean + 5 * aside, lean: 7.6 * lean, tilt: -1.65 * aside,
+        open: awake - .16 * inspect + .37 * idea, gleam: .36 * idea, brow: .24 * idea - .08 * inspect,
+        part: .115 * idea, width: -.38 * idea, smile: .52 * offer
+      }, 2.02);
     }
     case "proud": {
-      // むふー. A short upward bounce, then hold the satisfied little smile.
-      const lift = beat(.12, .57, .58, .95), proud = beat(0, .64, 2.09, 3);
-      const shut = beat(.32, .53, 1.74, 2.05), smile = beat(.09, .52, 2.25, 2.96);
+      // Let the chin lead the little "mufuu", then reveal the much wider,
+      // slightly lopsided grin with a sliver of green under each lash.
+      const lift = beat(.11, .43, .51, .98), boast = beat(.03, .49, 2.25, 2.95);
+      const shut = beat(.47, .69, .93, 1.19), slant = beat(.79, 1.24, 2.25, 2.75);
+      const grin = beat(.28, 1.08, 2.43, 3);
       return pose({
-        pitch: 8 * proud + 4 * lift, y: -.26 * proud, roll: -2 * proud, lean: -3.3 * proud,
-        open: awake * (1 - shut), arc: .84 * shut, brow: .32 * proud, angle: -.36 * proud,
-        smile: .84 * smile, puff: .87 * smile, blush: .23 * proud, width: .14 * smile
+        pitch: 7.2 * boast + 4.3 * lift, yaw: -6 * slant, roll: 3.3 * slant,
+        x: .21 * slant, y: -.06 * boast, lean: -2.1 * boast, tilt: .72 * slant,
+        open: (awake - .408 * slant) * (1 - shut), arc: .82 * shut + .48 * slant,
+        squint: .72 * slant, brow: .17 * boast, angle: -.06 * boast,
+        smile: .91 * grin, width: 1.33 * grin, blush: .11 * grin
       });
     }
     case "dejected": {
-      // しょぼしょぼ. Register the news before the outer corners fall.
-      const pause = beat(0, .16, .29, .55), line = beat(.37, .56, 2.19, 2.44);
-      const drop = beat(.42, .88, 2.23, 3), pout = beat(.29, .63, 2.23, 2.83);
+      // The simplification is held like an animation drawing. Drop the
+      // ears just after the eyes change, not on the same frame.
+      const pause = beat(0, .15, .28, .46), line = beat(.365, .508, 2.21, 2.42);
+      const sink = beat(.49, .97, 2.13, 3), pout = beat(.31, .48, 2.23, 2.51);
       return pose({
-        pitch: -6 * drop, lean: -2 * drop, y: .16 * drop,
-        open: awake * (1 - line) + .12 * pause, brow: .2 * pause + .08 * pout,
-        angle: .96 * pout, smile: -.16 * pout, puff: pout, width: -.14 * pout
+        pitch: -2.4 * sink, lean: -2.8 * sink, roll: 1.05 * sink, y: .12 * sink,
+        open: awake * (1 - line) + .09 * pause, brow: .18 * pause - .09 * pout,
+        angle: .97 * pout, smile: .04 * pout, puff: pout, width: .4 * pout
       });
     }
     case "focus": {
-      // The replica fight. Hold her gaze very still as she lowers her chin.
-      const lock = beat(.08, .49, 1.87, 2.6), lower = beat(.21, .93, 1.94, 2.9);
+      // The mage herself keeps an almost level brow and a quiet mouth.
+      // Hold the target as the shoulders settle in the opposite direction.
+      const find = beat(.06, .21, 1.99, 2.29), lock = beat(.09, .44, 1.95, 2.65);
+      const set = beat(.25, .87, 1.89, 2.9), wait = beat(.78, 1.28, 1.97, 2.37);
       return pose({
-        pitch: -8 * lower, yaw: 7 * lower, body: -3 * lower, lean: 2.2 * lower,
-        x: -.23 * lock, y: .34 * lower, open: awake - .12 * lock,
-        angle: -.83 * lock, brow: -.42 * lock, gleam: -.36 * lock, smile: -.34 * lock
-      }, 2.07);
+        pitch: -6.6 * set, yaw: -12.6 * set, body: 3 * set, lean: 3.1 * set,
+        roll: 4.5 * set, tilt: 1.3 * set, x: -.47 * find + .43 * set, y: .19 * set,
+        open: awake - .118 * lock - .02 * wait, angle: -.18 * lock, brow: -.14 * lock,
+        gleam: -.73 * lock, smile: -.16 * lock, width: -.28 * lock
+      }, 2.14);
     }
     case "deny": {
       const shake = beat(0, .41, .46, 1.05) - beat(.54, 1.07, 1.14, 1.8) + .26 * beat(1.3, 1.73, 1.79, 2.4);

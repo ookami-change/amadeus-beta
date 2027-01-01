@@ -5,22 +5,22 @@
   "Parameters": [
     {
       "Id": "ParamEyeLOpen",
-      "Value": 0,
+      "Value": 0.657,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamEyeROpen",
-      "Value": 0,
+      "Value": 0.657,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamEyeLSmile",
-      "Value": 0.84,
+      "Value": 0.48,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamEyeRSmile",
-      "Value": 0.84,
+      "Value": 0.48,
       "Blend": "Overwrite"
     },
     {
@@ -29,53 +29,63 @@
       "Blend": "Overwrite"
     },
     {
+      "Id": "ParamEyeLSquint",
+      "Value": 0.72,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeRSquint",
+      "Value": 0.72,
+      "Blend": "Overwrite"
+    },
+    {
       "Id": "ParamBrowLAngle",
-      "Value": -0.36,
+      "Value": -0.06,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowRAngle",
-      "Value": -0.36,
+      "Value": -0.06,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowLY",
-      "Value": 0.32,
+      "Value": 0.1784,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamBrowRY",
-      "Value": 0.2752,
+      "Value": 0.1462,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerL",
-      "Value": 0.4812,
+      "Value": 0.5288,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthCornerR",
-      "Value": 0.4476,
+      "Value": 0.4924,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthForm",
-      "Value": 0.3992,
+      "Value": 0.4433,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamMouthPuckerWiden",
-      "Value": -0.29,
+      "Value": 0.9,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamCheekPuff",
-      "Value": 0.87,
+      "Value": 0,
       "Blend": "Overwrite"
     },
     {
       "Id": "ParamCheek",
-      "Value": 0.23,
+      "Value": 0.11,
       "Blend": "Overwrite"
     }
   ]

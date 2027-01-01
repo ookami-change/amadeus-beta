@@ -84,6 +84,15 @@ try {
         assert.ok(art.height > 140 && art.y + art.height <= sub.y + 1, JSON.stringify({ art, sub }));
       }
       if (process.argv[2]) await page.screenshot({ path: process.argv[2] + "/" + view + "-" + width + ".png" });
+      if (view === "full" && width === 1366) {
+        await page.locator(".actions [data-action=dejected]").click();
+        await page.waitForFunction(() => {
+          const { action, phase, eyes } = document.querySelector("canvas").dataset;
+          return action === "dejected" && Number(phase) > .95 && Number(eyes) === 0;
+        });
+        if (process.argv[2]) await page.screenshot({ path: process.argv[2] + "/dejected-full.png" });
+        await page.waitForFunction(() => Number(document.querySelector("canvas").dataset.eyes) > 1);
+      }
     }
     assert.deepEqual(errors, []);
     console.log(width + "x" + height, "passed");
@@ -100,11 +109,13 @@ try {
     await page.locator(".actions [data-action=" + name + "]").click();
     await page.waitForFunction(id => {
       const { action, phase } = document.querySelector("canvas").dataset;
-      return id === action && Number(phase) > 1.12;
+      return id === action && Number(phase) >= 1.32 && Number(phase) < 1.52;
     }, name);
     const eyes = Number(await canvas.getAttribute("data-eyes"));
-    if (name === "curious") assert.ok(eyes > 1.4);
-    else if (name === "focus") assert.ok(eyes > .9 && eyes < 1);
+    const yaw = Number(await canvas.getAttribute("data-yaw"));
+    if (name === "curious") assert.ok(eyes > 1.4 && yaw > 6);
+    else if (name === "focus") assert.ok(eyes > .9 && eyes < 1 && yaw < -10);
+    else if (name === "proud") assert.ok(eyes > .5 && eyes < .75 && yaw < -4);
     else assert.equal(eyes, 0);
     if (process.argv[2]) await page.screenshot({ path: process.argv[2] + "/" + name + ".png" });
   }

@@ -408,5 +408,74 @@
       "afterStop": "caption cleared, mouth idle",
       "errors": []
     }
+  ],
+  "sceneOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1152,
+    "fps": 57.554531919783365,
+    "p95": 16.79999999998836,
+    "peaks": {
+      "focus": 0,
+      "dawn": 0.623,
+      "idle": 0,
+      "bookmark": 0.665,
+      "quiet": 0.74
+    },
+    "noWebGlFallback": true
+  },
+  "sceneCalls": [
+    {
+      "afterStop": "mouth idle, caption still present at first check",
+      "result": "failed",
+      "playback": null
+    },
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          3477.3
+        ]
+      ],
+      "mouth": "音频 —",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    },
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          2474.7
+        ]
+      ],
+      "mouth": "音频 ee 1.00",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    }
   ]
 }

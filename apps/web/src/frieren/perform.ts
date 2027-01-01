@@ -3,6 +3,7 @@ import type { Gaze } from "../gaze";
 import { clamp, neutralPose, type Pose } from "../pose";
 import { Dialogue } from "./dialogue";
 import { expression } from "./expression";
+import { attachInk, inkAmount } from "./ink";
 import { fill, idle, sample, type Clip } from "./reactions";
 
 // Keep the opaque ears visible on the far side of the face. PSD2Live fades
@@ -13,9 +14,13 @@ function accessories(rig: Live2DAvatar, full: boolean) {
   const opacity = model.getDrawableOpacity.bind(model);
   const ears = raw.ids.map(id => id.startsWith("ArtMeshEars"));
   const eyes = raw.ids.map(id => /^ArtMesh(?:Irides|Eyewhite)[LR]$/.test(id));
-  let visible = 1;
-  model.getDrawableOpacity = n => ears[n] ? 1 : opacity(n) * (eyes[n] ? visible : 1);
+  const fade = new Float32Array(raw.ids.length).fill(1);
+  model.getDrawableOpacity = n => (ears[n] ? 1 : opacity(n)) * fade[n];
   const width = full ? 1140 : 400, mid = full ? 605 : 254;
+  const ink = attachInk(rig, width);
+  const lashes = raw.ids.map(id => id.startsWith("ArtMeshEyelash"));
+  const lips = raw.ids.map(id => id.startsWith("ArtMeshMouth"));
+  const nose = raw.ids.indexOf("ArtMeshNose");
   const original = model.getDrawableVertices.bind(model);
   const output = new Map<number, Float32Array>();
   const pendants = raw.ids.flatMap((_, n) => {
@@ -44,8 +49,18 @@ function accessories(rig: Live2DAvatar, full: boolean) {
     // The iris must disappear before a stylized lash leaves its usual
     // contour, including the intermediate frames when reopening.
     const stylized = Math.max(f.EyeLSmile, fill(f.BrowLAngle, .12, .95));
-    visible = fill(pose.eyeOpen, .21 * stylized, .095 + .22 * stylized);
-    sculpt(f);
+    const visible = fill(pose.eyeOpen, .21 * stylized, .095 + .22 * stylized);
+    const line = ink ? inkAmount(f.BrowLAngle, pose.eyeOpen) : 0;
+    const silent = 1 - fill(rig.mouthWeight(), 0, .08);
+    const lip = fill(line, .65, 1) * silent;
+    ink?.(line, lip, pose.headRoll);
+    for (let i = 0; i < fade.length; i++) {
+      if (eyes[i]) fade[i] = visible;
+      if (lashes[i]) fade[i] = 1 - line;
+      if (lips[i]) fade[i] = 1 - lip;
+    }
+    if (nose >= 0) fade[nose] = 1 - line;
+    sculpt(f, silent);
     const drive = pose.headYaw + .4 * pose.headRoll;
     speed -= clamp(drive - previous, -5, 5) * .017;
     previous = drive;
@@ -100,6 +115,7 @@ export function performer(rig: Live2DAvatar, full = false) {
         write("Brow" + side + "Angle", f[`Brow${side}Angle`]);
         write("MouthCorner" + side, f[`MouthCorner${side}`] * rest);
         write("Eye" + side + "Smile", f[`Eye${side}Smile`]);
+        write("Eye" + side + "Squint", f[`Eye${side}Squint`]);
         write("Eye" + side + "Open", f[`Eye${side}Open`]);
         write("EyeBall" + side + "X", p.eyeX * .38);
         write("EyeBall" + side + "Y", p.eyeY * .28);
