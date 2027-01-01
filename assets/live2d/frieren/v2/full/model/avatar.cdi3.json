@@ -618,14 +618,6 @@
 			"Name": "ears-r"
 		},
 		{
-			"Id": "ArtMeshFrontHair4",
-			"Name": "front hair"
-		},
-		{
-			"Id": "ArtMeshFrontHair5",
-			"Name": "front hair"
-		},
-		{
 			"Id": "ArtMeshLayer",
 			"Name": "lapels"
 		},
@@ -658,6 +650,14 @@
 			"Name": "bottomwear"
 		},
 		{
+			"Id": "ArtMeshFrontHair4",
+			"Name": "front hair"
+		},
+		{
+			"Id": "ArtMeshFrontHair5",
+			"Name": "front hair"
+		},
+		{
 			"Id": "ArtMeshBackHair",
 			"Name": "back hair"
 		},
@@ -671,6 +671,10 @@
 		},
 		{
 			"Id": "ArtMeshFrontHair_SeeThrough",
+			"Name": "front hair (through bangs)"
+		},
+		{
+			"Id": "ArtMeshFrontHair3_SeeThrough",
 			"Name": "front hair (through bangs)"
 		},
 		{

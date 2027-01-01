@@ -21,7 +21,13 @@ node apps/web/scripts/frieren/check.mjs
 
 ## 从两张参考图到分层稿
 
-按[多视角设定图](reference.png)中间一列确定服装、肩前双马尾、耳尖和红耳坠。按[补充的正面图](face-reference.png)校正五官与用色。两图均由用户在会话中提供。下方两帧用相同的 Cubism 中立姿势、相同画布和取景。左为初稿，右为新版。保留瞳距，下压上眼睑，虹膜横向半径由 9.6 调到 7.68 个绘图单位，降低高光亮度。颈部穿过后领，前领盖住颈部下缘。
+两张参考图均由用户提供。以[多视角设定图](reference.png)中间一列确定全身比例、白色旅装、耳尖和红耳坠。按[补充的正面图](face-reference.png)绘制发型、眼形和领口。下图取相同的 Cubism 中立姿势，左侧是上版 `18b512c`，右侧是本轮细化稿。
+
+![发束与披肩对照](work/details-before-after.png)
+
+- **头发**　双马尾从肩前移到披肩后，两侧鬓发垂到胸前。发顶、分缝和鬓角共用同一组明暗，发梢的长度、弧度和碎发左右略有区别。两束马尾、额发和两侧鬓发各自绑定，眉部保留透发效果。
+- **衣装**　改为对开立领，领口原来的红宝石换成双金扣和 36 环细链。肩章、袖扣与耳坠仍用红色。披肩褶皱从领根和扣子向下展开，裙摆、袖口及皮靴增加收边、明暗和缝线。见[全身对照](work/full-before-after.png)。
+- **眼形**　沿用上次收窄的眼裂。以下是上次调整时的记录，保持瞳距不变，压低上眼睑，虹膜横向半径由 9.6 调到 7.68 个绘图单位。
 
 ![两版眼形对照](work/eyes-before-after.png)
 
@@ -30,13 +36,13 @@ node apps/web/scripts/frieren/check.mjs
 | 分层源稿 | [2048 × 2048，27 层](portrait/frieren.psd) · [SVG](portrait/frieren.svg) | [3584 × 3584，29 层](full/frieren.psd) · [SVG](full/frieren.svg) |
 | 编辑工程 | [CMO3](portrait/model/avatar.cmo3) · [CAN3](portrait/model/avatar.can3) | [CMO3](full/model/avatar.cmo3) · [CAN3](full/model/avatar.can3) |
 | 播放入口 | [avatar.model3.json](portrait/model/avatar.model3.json) | [avatar.model3.json](full/model/avatar.model3.json) |
-| 绑定记录 | [33 个可绘制对象](portrait/source.json) · [原始物理](portrait/original.physics3.json) | [35 个可绘制对象](full/source.json) · [原始物理](full/original.physics3.json) |
+| 绑定记录 | [34 个可绘制对象](portrait/source.json) · [原始物理](portrait/original.physics3.json) | [36 个可绘制对象](full/source.json) · [原始物理](full/original.physics3.json) |
 | 眨眼与五元音 | [面部十帧](portrait/preview/face.png) | [面部十帧](full/preview/face.png) |
 | 独立通道与复位 | [表格](portrait/preview/report.md) · [JSON](portrait/preview/report.json) | [表格](full/preview/report.md) · [JSON](full/preview/report.json) |
 
 两套工程均有 90 个参数、41 个变形器、两页 2048 纹理，网格间距 48。播放时保留每套 `model/` 内的相对路径。每套清单有 7 个表情和 19 组动作，含 24 秒循环待机、3 个场景、5 个独立动作和通用动作。手脚用于全身站姿与重心变化，未制作行走或手指表演。
 
-- **分层**　左右以角色自身为准。眼白、虹膜、睫毛和眉分开。嘴内补了舌头和上齿，PSD 保留开口并露出完整虹膜。闭嘴中立帧和眼白遮罩见绑定后的预览。
+- **分层**　左右以角色自身为准。每套有五个名为 `front hair` 的图层，前两个位于披肩下方，末三个在面部上方。名称供 PSD2Live 识别物理分组，显示顺序由图层位置决定。眼白、虹膜、睫毛和眉分开。嘴内补了舌头和上齿，PSD 保留开口并露出完整虹膜。闭嘴中立帧和眼白遮罩见绑定后的预览。
 - **原生播放**　长发、刘海、鬓发采用不同的物理响应。头和身体的角度驱动发束，单独呼吸或眨眼不会扯动发尾。原生动作保留独立的头脸和身体曲线，口型由播放器的音频输入控制。
 - **网页表现**　[表演逻辑](../../../../apps/web/src/frieren/perform.ts)保留远侧耳尖的不透明度，围绕金色连接处计算红坠摆动。[预览](../../../../apps/web/src/frieren/stage.ts)用音频播放位置采样五元音、字幕和对白动作。普通通话按倾听、准备回应、播放和打断状态调整姿势。第三方播放器不会自动带上网页修正，大角度转脸时远耳可能变淡。
 
@@ -70,7 +76,7 @@ node scripts/frieren/film.mjs
 |---|---|
 | 原生运行模型 | Cubism SDK for Web 5-r.5 实际渲染。以 5.72 秒「书签魔法」检查两套模型。嘴、眨眼、视线、转头、语音帧与播放轨迹均有可见变化，复位差异均为 0 像素 |
 | 绑定工具与编辑器 | 原脚本生成了工程，随后在后台姿势检查阶段超时。复测只在临时副本中将姿势和播放器启动等待从 45、12 秒延长到 165、120 秒，未改判定条件。每套 12 条生成提示包含同名图层、嘴部闭合、刘海顺序和图集未重组。未在 Cubism Editor 里复开、保存和再导出 |
-| 帧率与口型 | Apple M4 Pro，Chrome 159，1366 × 768 窗口，812 × 768 画布。离线页连播三段，前后两次分别记录 1157 和 1155 个帧间隔，平均 55.6 和 55.7 fps，帧间隔 P95 均为 16.8 ms。动作另按 30、60、120 Hz 步进检查闭眼。视频是 1280 × 720、30 fps 的逐帧导出 |
+| 帧率与口型 | Apple M4 Pro，Chrome 159，1366 × 768 窗口，812 × 768 画布。本轮离线页连播三段，记录 1105 个帧间隔，平均 54.0 fps，帧间隔 P95 为 16.8 ms。见 `work/browser.json` 的 `detailOffline`，其余记录来自上次验证。动作另按 30、60、120 Hz 步进检查闭眼。视频是 1280 × 720、30 fps 的逐帧导出 |
 | 浏览器 | [桌面](work/frieren-1366.png)、[390 × 844](work/subtitle-390.png)、[360 × 640](work/full-360.png) 验证三种取景、切句、暂停、拖动、续播、重播、动作切换、口型归零，另测无 WebGL 回退。竖屏由桌面 Chrome 模拟 |
-| 模拟对话 | 模拟输入、断句、识别和回复，本机真实合成，走 WebSocket 和浏览器音频队列。初测有附和未能恢复及打断偏晚的情况，一次播至 5364 ms 才停止，已进入第三句。预热后复测附和续播，打断在 4026.6 ms 停止，字幕清空，下一轮完整播放 4600 ms。两轮首音为 2677.3、2240.1 ms，超过 800 ms 目标，发生三次音频停顿。数据见[浏览器记录](work/browser.json) |
+| 模拟对话（上版记录） | 模拟输入、断句、识别和回复，本机真实合成，走 WebSocket 和浏览器音频队列。初测有附和未能恢复及打断偏晚的情况，一次播至 5364 ms 才停止，已进入第三句。预热后复测附和续播，打断在 4026.6 ms 停止，字幕清空，下一轮完整播放 4600 ms。两轮首音为 2677.3、2240.1 ms，超过 800 ms 目标，发生三次音频停顿。数据见[浏览器记录](work/browser.json) |
 | 其他角色与范围 | 红莉栖加载 V4，小满和基准模式加载 Hiyori。未使用真人麦克风，未验证云端识别、自由生成、手机真机或第三方播放器，未部署 |

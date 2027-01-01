@@ -15,14 +15,14 @@
       "aa"
     ],
     "peakLevel": 1,
-    "changedPixels": 251,
+    "changedPixels": 218,
     "mouthWeight": 0.41093304198902897,
     "returnPixels": 0
   },
   "playback": {
     "peakWeight": 0.9998067908833076,
     "peakTime": 0.6,
-    "trackPixels": 263,
+    "trackPixels": 234,
     "finalPixels": 0
   },
   "focus": {
@@ -33,29 +33,29 @@
   "model": "rig",
   "width": 1024,
   "height": 1024,
-  "visible": 190028,
+  "visible": 192626,
   "checks": [
     {
       "channel": "mouth",
-      "changedPixels": 430,
+      "changedPixels": 422,
       "returnPixels": 0,
       "mouthWeight": 1
     },
     {
       "channel": "blink",
-      "changedPixels": 813,
+      "changedPixels": 821,
       "returnPixels": 0,
       "mouthWeight": 0
     },
     {
       "channel": "gaze",
-      "changedPixels": 281,
+      "changedPixels": 271,
       "returnPixels": 0,
       "mouthWeight": 0
     },
     {
       "channel": "yaw",
-      "changedPixels": 26257,
+      "changedPixels": 19876,
       "returnPixels": 0,
       "mouthWeight": 0
     }

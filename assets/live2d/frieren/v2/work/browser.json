@@ -328,5 +328,21 @@
       "bookmark": 0.669,
       "quiet": 0.74
     }
+  },
+  "detailOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1105,
+    "fps": 54.03634372004774,
+    "p95": 16.80000000000291,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.619,
+      "idle": 0,
+      "bookmark": 0.669,
+      "quiet": 0.74
+    },
+    "noWebGlFallback": true
   }
 }

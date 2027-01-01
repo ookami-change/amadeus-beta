@@ -77,8 +77,22 @@ for (const [name, size, count] of [["portrait", 2048, 27], ["full", 3584, 29]]) 
     assert.equal(psd.width, size);
     assert.equal(psd.height, size);
     assert.equal(psd.children.length, count);
-    assert.equal(psd.children.filter(l => l.name === "front hair").length, 5);
     const unit = size / (name === "full" ? 1140 : 400);
+    // PSD2Live assigns the same preset to the five independently moving
+    // pieces. Their stacking order determines whether the clasps are visible.
+    const at = key => psd.children.findIndex(l => l.name === key);
+    const hair = psd.children.filter(l => l.name === "front hair");
+    assert.equal(hair.length, 5);
+    assert.ok(at("shirt") > at("back hair") && at("lapels") > at("shirt"));
+    assert.deepEqual(psd.children.slice(0, at("shirt")).filter(l => l.name === "front hair"), hair.slice(0, 2));
+    assert.deepEqual(psd.children.slice(-3), hair.slice(2));
+    const [tailR, tailL, bangs, lockR, lockL] = hair;
+    assert.ok(tailR.right < size / 2 && tailL.left > size / 2);
+    for (const [lock, tail] of [[lockR, tailR], [lockL, tailL]]) {
+      assert.ok(lock.bottom > psd.children[at("lapels")].bottom + 60 * unit);
+      assert.ok(lock.bottom < tail.bottom && lock.top < bangs.bottom);
+      assert.ok(lock.right - lock.left < tail.right - tail.left);
+    }
     for (const side of ["-l", "-r"]) {
       const layer = key => psd.children.find(l => l.name === key + side);
       const eye = layer("eyewhite"), iris = layer("irides");
@@ -88,6 +102,7 @@ for (const [name, size, count] of [["portrait", 2048, 27], ["full", 3584, 29]]) 
       assert.equal(psd.children.filter(l => l.name === "ears" + side).length, 2);
     }
     assert.equal(refs.Textures.length, 2);
+    assert.equal(src.summary.atlasPages, refs.Textures.length);
     for (const file of refs.Textures) {
       const png = asset("model/" + file);
       assert.equal(png.readUInt32BE(16), 2048);
