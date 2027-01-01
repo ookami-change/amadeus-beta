@@ -153,7 +153,7 @@ class Vendors:
         if self.settings.mac_voice:
             return "Mac Qwen3-TTS (round 6 only)"
         if isinstance(self.local, FrierenModel):
-            return "local Qwen3-TTS CustomVoice (Ono_Anna)"
+            return self.local.voice_label
         if self.local:
             return "local Qwen3-TTS"
         if self.settings.kurisu_voice_id:

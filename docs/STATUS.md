@@ -33,7 +33,7 @@ M0 要回答的三个问题：
 
 | 编号 | 内容 | 负责 | 状态 |
 |---|---|---|---|
-| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已重绑胸像和全身的[平视眼形](../assets/live2d/frieren/v2/work/awake.png)。两套模型已更新摇头动作。网页端为所有表情增加耳廓跟随和耳坠回摆，简笔脸改称「消沉」。见[摇头对照](../assets/live2d/frieren/v2/Frieren-ears.mp4)、[12 秒特写](../assets/live2d/frieren/v2/Frieren-expressions.mp4)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)，未部署 |
+| FRI | 芙莉莲人设、日语声线与 Live2D | Codex | [旅装 V2](../assets/live2d/frieren/v2/README.md) 已重绑胸像和全身的[平视眼形](../assets/live2d/frieren/v2/work/awake.png)。两套模型已更新摇头动作。网页端为所有表情增加耳廓跟随和耳坠回摆，简笔脸改称「消沉」。见[摇头对照](../assets/live2d/frieren/v2/Frieren-ears.mp4)、[12 秒特写](../assets/live2d/frieren/v2/Frieren-expressions.mp4)和[对白演示](../assets/live2d/frieren/v2/Frieren.mp4)。[日语声线第二轮](../evals/tts/frieren/round2.md)已生成 A、B 两组，待盲听，未部署 |
 | KUR-MAC | 第六轮日语声线由 Mac 实时合成，离线提示重连 | Codex | 已部署 main `877f8ec`，重连验收通过。问候 T1 中位数 1.97 秒，仍高于目标。见[六轮试听与声线制作](guides/live2d-character.md#6-从三句试音到连续对话) |
 | KUR-JP | 红莉栖日语声线、同步中文字幕及语料库 | Codex | PR #14 已合并并部署。[配置、语料覆盖与实测](13-kurisu-japanese.md) |
 | R3b | 用真人录音重测话轮检测 | Cursor | 通过，PR #10 已合并 |
@@ -84,6 +84,8 @@ M0 要回答的三个问题：
 ## 进度日志
 
 最新在上。
+
+- **2027-01-02** FRI [芙莉莲声线第二轮](../evals/tts/frieren/round2.md)用 51 段对白固定音色，日常与好奇各用独立参考音。A、B 各测 17 句，首包中位数为 242 和 261 ms。实测打断后恢复，另附两段连续对话。私有材料仅保存在本机，未替换第一轮或改动线上配置。
 
 - **2027-01-02** 新增[桌宠与实时通话双形态内测产品需求](14-dual-mode-beta-prd.md)：明确面向下班独居二次元上班族的非商用内测产品方案，涵盖通话形态首屏与主界面净场优化、无麦可用的打字输入与静音模式、桌宠伴随与实时通话双形态无缝切换、牧濑红莉栖与芙莉莲多角色切换及记忆隔离，以及轻量出戏一键反馈入口。仅新增产品需求文档，不涉及代码改动。
 

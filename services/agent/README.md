@@ -11,7 +11,7 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 
 Kurisu speaks Japanese with Simplified Chinese captions. Use `--persona kurisu` and set `KURISU_VOICE_ID` or supply a private `models/kurisu/voice-id` file. The Japanese preset is a fallback. See [voice selection, optional Mac synthesis and corpus coverage](../../docs/13-kurisu-japanese.md).
 
-[Frieren](../../assets/live2d/frieren/v2/README.md) uses a Live2D portrait, Japanese speech and Simplified Chinese captions. Select `--persona frieren` with `VITE_PERSONA=frieren` on the dev client. The default voice is `Japanese_CalmLady`. For the audition voice, set `FRIEREN_LOCAL_DIR` to a Qwen3-TTS 1.7B CustomVoice snapshot and use the MLX Python environment.
+[Frieren](../../assets/live2d/frieren/v2/README.md) uses a Live2D portrait, Japanese speech and Simplified Chinese captions. Select `--persona frieren` with `VITE_PERSONA=frieren` on the dev client. The default voice is `Japanese_CalmLady`. For local MLX speech, set `FRIEREN_LOCAL_DIR` to the original Qwen3-TTS 1.7B CustomVoice snapshot or a [private Frieren Base profile](../../evals/tts/frieren/round2.md). The two candidates are opt-in. Voice recordings and speaker vectors stay outside Git.
 
 | Flag | Meaning |
 |---|---|

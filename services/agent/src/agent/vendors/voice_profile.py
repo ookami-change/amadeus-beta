@@ -6,7 +6,7 @@ import hashlib
 import json
 from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -18,7 +18,27 @@ def _check(path: Path, digest: str) -> None:
             raise ValueError(f"voice profile mismatch: {path.name}")
 
 
-def delivery(text: str) -> tuple[str, int]:
+Persona = Literal["kurisu", "frieren"]
+
+
+def frieren_delivery(text: str) -> tuple[str, int]:
+    # Reserve the brighter voice for wanting to learn something. Offering to
+    # teach Fern or thanking someone should still sound conversational.
+    phrase = text.rstrip("。？?！!…")
+    if phrase.endswith(
+        ("教えて", "教えてくれる", "教えてほしい", "覚えたい", "習いたい", "試してみたい")
+    ):
+        return "curious", 178
+    # Long phrases need room to breathe. Short answers and gentle
+    # reassurances sounded too bright with the same sampling seed.
+    if phrase.startswith(("じゃあ、", "そばに", "ここに")):
+        return "normal", 87
+    if len(phrase) <= 6:
+        return "normal", 235
+    return "normal", 178
+
+
+def kurisu_delivery(text: str) -> tuple[str, int]:
     # Most lines, including soft replies and apologies, used the same reference.
     if any(t in text for t in ("なによ", "な、何", "聞かなかったことに", "あんた、", "誰が助手")):
         return "retort", 146
@@ -32,15 +52,26 @@ def delivery(text: str) -> tuple[str, int]:
 
 
 class Profile:
-    def __init__(self, directory: Path, model: Any) -> None:
+    def __init__(self, directory: Path, model: Any, *, persona: Persona) -> None:
         spec = json.loads((directory / "profile.json").read_text())
+        # Existing round-six packages predate the persona field.
+        if spec.get("persona", "kurisu") != persona:
+            raise ValueError(f"expected a {persona} voice profile")
+        self._delivery = frieren_delivery if persona == "frieren" else kurisu_delivery
+        styles = ("normal", "curious" if persona == "frieren" else "retort")
+        if set(spec["styles"]) != set(styles):
+            raise ValueError(f"unexpected voice styles for {persona}")
+        if not spec["synthesis"].get("stream") or spec["fir"]["sr"] != 32000:
+            raise ValueError("expected streaming synthesis with 32 kHz output EQ")
         self._mx = import_module("mlx.core")
         self._mx.set_cache_limit(256 * 1024 * 1024)
         self._directory = directory
         self._styles = spec["styles"]
         _check(directory / "base/model.safetensors", spec["model_sha256"])
         _check(directory / "speaker.npy", spec["speaker_hash"])
-        for style in ("normal", "retort"):
+        for style in styles:
+            if not self._styles[style]["text"].strip():
+                raise ValueError(f"empty {style} transcript")
             _check(directory / f"{style}.wav", self._styles[style]["sha256"])
         speaker = np.load(directory / "speaker.npy", allow_pickle=False)
         if speaker.shape != (2048,) or not np.isfinite(speaker).all():
@@ -63,7 +94,7 @@ class Profile:
         )
 
     def options(self, text: str) -> dict[str, Any]:
-        name, seed = delivery(text)
+        name, seed = self._delivery(text)
         self._mx.random.seed(seed)
         self.used = False
         return {

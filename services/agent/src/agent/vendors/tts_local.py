@@ -18,11 +18,13 @@ from typing import Any
 import numpy as np
 
 from agent.streams import Channel
-from agent.vendors.kurisu_profile import Equalizer, Profile
 from agent.vendors.types import AudioChunk, TTSEvent
+from agent.vendors.voice_profile import Equalizer, Persona, Profile
 
 
 class LocalModel:
+    persona: Persona = "kurisu"
+    warmup_phrase = "なによ。"
     gain = 1.0
     pause_samples = 0
 
@@ -44,15 +46,19 @@ class LocalModel:
         for required in required_files:
             if not (directory / required).is_file():
                 raise FileNotFoundError(directory / required)
-        if not profiled:
+        if profiled:
+            config = json.loads((directory / "base/config.json").read_text())
+            if config.get("tts_model_type") != "base":
+                raise ValueError("voice profiles require Qwen3-TTS Base")
+        else:
             self._ref_text = (directory / "ref.txt").read_text(encoding="utf-8").strip()
             if not self._ref_text:
                 raise ValueError("empty reference transcript")
         # Optional dependencies only in the Mac voice environment.
         self._model = import_module("mlx_audio.tts.utils").load_model(str(directory / "base"))
         if profiled:
-            self._profile = Profile(directory, self._model)
-            self._generate("なによ。", threading.Event(), lambda _: None)
+            self._profile = Profile(directory, self._model, persona=self.persona)
+            self._generate(self.warmup_phrase, threading.Event(), lambda _: None)
         # Compile kernels and populate the reference cache off the dialogue path.
         self._generate("はい。", threading.Event(), lambda _: None)
 
@@ -98,17 +104,20 @@ class LocalModel:
                     output = eq.apply(output)
                     if not output.size:
                         continue
-                pcm = (np.clip(output * self.gain, -1, 1) * 32767).astype("<i2").tobytes()
+                else:
+                    output *= self.gain
+                pcm = (np.clip(output, -1, 1) * 32767).astype("<i2").tobytes()
                 emit(AudioChunk(pcm, 32000))
                 emitted = True
             # Let the next line synthesize during the pause. Silence is cancellable
             # in the same playback queue as speech, never a sleep on the worker.
-            if emitted and self.pause_samples and not stop.is_set():
-                emit(AudioChunk(bytes(2 * self.pause_samples), 32000))
             if eq is not None and not stop.is_set():
-                tail = eq.apply(np.zeros(3200))
+                # Flush the filter before silence so the last consonant stays attached.
+                tail = eq.apply(np.zeros(self.pause_samples or 3200))
                 if tail.size:
                     emit(AudioChunk((np.clip(tail, -1, 1) * 32767).astype("<i2").tobytes(), 32000))
+            elif emitted and self.pause_samples and not stop.is_set():
+                emit(AudioChunk(bytes(2 * self.pause_samples), 32000))
         finally:
             blocks.close()
 
@@ -125,12 +134,23 @@ class LocalModel:
 
 
 class FrierenModel(LocalModel):
-    """Japanese CustomVoice preset. No recordings or private speaker profile."""
+    """Opt into a private Frieren profile or use the original Japanese preset."""
 
+    persona: Persona = "frieren"
+    warmup_phrase = "その魔法、教えて。"
     gain = 10 ** (4 / 20)
     pause_samples = 5760  # 180 ms at 32 kHz
 
+    @property
+    def voice_label(self) -> str:
+        if self._profile is not None:
+            return "local Qwen3-TTS Base (Frieren)"
+        return "local Qwen3-TTS CustomVoice (Ono_Anna)"
+
     def _load(self) -> None:
+        if (self.directory / "profile.json").is_file():
+            super()._load()
+            return
         config = json.loads((self.directory / "config.json").read_text(encoding="utf-8"))
         if config.get("tts_model_type") != "custom_voice" or "ono_anna" not in config.get(
             "talker_config", {}
@@ -140,6 +160,8 @@ class FrierenModel(LocalModel):
         self._generate("そうだね。", threading.Event(), lambda _: None)
 
     def _options(self, text: str) -> dict[str, Any]:
+        if self._profile is not None:
+            return self._profile.options(text)
         # She perks up when asking to learn something. Keep the same speaker.
         curious = any(word in text for word in ("教えて", "覚えたい", "習いたい"))
         import_module("mlx.core").random.seed(41 if curious else 178)

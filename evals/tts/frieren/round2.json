@@ -1,0 +1,115 @@
+{
+  "date": "2027-01-02",
+  "scope": "offline local adapter, after warmup, scripted Japanese responses",
+  "voice_round": 2,
+  "blind_decision": null,
+  "reference": {
+    "dataset_files": 139,
+    "screened_files": 43,
+    "mean_utterances": 51,
+    "mean_seconds": 172.22,
+    "holdout": 3
+  },
+  "base": {
+    "engine": "Qwen3-TTS-12Hz-1.7B-Base-4bit",
+    "mlx_audio": "0.6.12",
+    "stream_interval_s": 0.24,
+    "rate": 32000,
+    "channels": 1,
+    "temperature": 0.69,
+    "top_p": 0.9,
+    "gain_db": 4,
+    "pad_ms": 180
+  },
+  "candidates": {
+    "A": {
+      "phrases": 17,
+      "duration_s": 32.545,
+      "pcm_clipped": 0,
+      "first_pcm_ms": {
+        "observations": [
+          248,
+          246,
+          240,
+          167,
+          249,
+          212,
+          234,
+          283,
+          276,
+          278,
+          232,
+          251,
+          211,
+          235,
+          172,
+          245,
+          242
+        ],
+        "p50": 242,
+        "p95": 279.0,
+        "max": 283
+      },
+      "interrupt_after_blocks": 1,
+      "resumed_first_pcm_ms": [
+        311,
+        241,
+        314
+      ]
+    },
+    "B": {
+      "phrases": 17,
+      "duration_s": 31.416,
+      "pcm_clipped": 0,
+      "first_pcm_ms": {
+        "observations": [
+          287,
+          259,
+          272,
+          304,
+          275,
+          183,
+          261,
+          292,
+          282,
+          262,
+          261,
+          259,
+          183,
+          253,
+          250,
+          264,
+          253
+        ],
+        "p50": 261,
+        "p95": 294.4,
+        "max": 304
+      },
+      "interrupt_after_blocks": 1,
+      "resumed_first_pcm_ms": [
+        344,
+        523,
+        218
+      ]
+    }
+  },
+  "audition": {
+    "tracks": 22,
+    "lufs": -21.5,
+    "highest_true_peak_dbtp": -2.8,
+    "viewport_px": [
+      [
+        1366,
+        768
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        360,
+        640
+      ]
+    ]
+  }
+}

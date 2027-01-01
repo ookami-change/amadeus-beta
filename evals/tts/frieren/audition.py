@@ -42,18 +42,22 @@ async def render(model: FrierenModel, text: str) -> tuple[bytes, int]:
     return bytes(samples), first
 
 
-async def main(model_dir: Path, out: Path) -> None:
+async def main(model_dir: Path, out: Path, script: Path) -> None:
     os.environ.update(HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false")
     out.mkdir(parents=True, exist_ok=False)
     model = FrierenModel(str(model_dir))
     scenes = []
+    seen: set[str] = set()
     rows = ["| 场景 | 日语 | 首包 ms | 起点 s | 时长 s | 削波采样数 |", "|---|---|---:|---:|---:|---:|"]
     try:
         await model.warm()
-        for row in Path(__file__).with_name("lines.tsv").read_text().splitlines():
+        for row in script.read_text(encoding="utf-8").splitlines():
             if not row or row.startswith("#"):
                 continue
             name, user, *pairs = row.split("\t")
+            if not name.isidentifier() or not pairs or name in seen:
+                raise ValueError(f"invalid scene {name!r}")
+            seen.add(name)
             lines = []
             clip = bytearray()
             for pair in pairs:
@@ -95,5 +99,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("out", type=Path)
+    parser.add_argument("--script", type=Path, default=Path(__file__).with_name("lines.tsv"))
     args = parser.parse_args()
-    asyncio.run(main(args.model, args.out))
+    asyncio.run(main(args.model, args.out, args.script))

@@ -17,11 +17,11 @@ from agent.ratelimit import RateGate
 from agent.server import Vendors, _watch_mac, persona_settings, session
 from agent.settings import Settings
 from agent.streams import Channel
-from agent.vendors.kurisu_profile import Equalizer, delivery
 from agent.vendors.mock import MockLLM
 from agent.vendors.tts_local import LocalModel
 from agent.vendors.tts_mac import HELLO, MAX_PCM, OFFLINE, READY, MacVoice
 from agent.vendors.types import AudioChunk, TTSEvent, VoiceUnavailable
+from agent.vendors.voice_profile import Equalizer, kurisu_delivery
 from agent.voices import Voices
 from tests.test_engine import Rig
 
@@ -344,8 +344,8 @@ class MacTests(unittest.IsolatedAsyncioTestCase):
         )
 
     def test_delivery_and_chunk_continuity(self) -> None:
-        self.assertEqual(delivery("ごめん。")[0], "normal")
-        self.assertEqual(delivery("なによ。")[0], "retort")
+        self.assertEqual(kurisu_delivery("ごめん。")[0], "normal")
+        self.assertEqual(kurisu_delivery("なによ。")[0], "retort")
         taps = np.array([0.4, 0.3, 0.3])
         x = np.concatenate([np.zeros(4000), np.ones(1000) * 0.15])
         eq = Equalizer(taps)
