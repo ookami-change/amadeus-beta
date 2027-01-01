@@ -2,6 +2,14 @@
   "doc": "Per persona: MiniMax voice and emotion (empty emotion lets MiniMax pick; they win over MINIMAX_TTS_VOICE / MINIMAX_TTS_EMOTION), and how the prompts around the persona name the user: who (memory: 「关于店长」), arrival (her opening is cued by 「（arrival）」), scene (consolidation). Left out, those three are the coffee shop's 店长 (KB-0a).",
   "kelaode": {"voice": "Chinese (Mandarin)_IntellectualGirl", "emotion": "calm"},
   "xiaoman": {"voice": "female-shaonv", "emotion": "calm"},
+  "frieren": {
+    "language": "Japanese",
+    "voice": "Japanese_CalmLady",
+    "emotion": "calm",
+    "who": "对方",
+    "arrival": "对方接通了旅途中的通话",
+    "scene": "芙莉莲是和菲伦、休塔尔克一起北上旅行的精灵魔法使。通过 Amadeus 同她说话的人称作“对方”。对方和旅途中的同伴是不同的人。"
+  },
   "kurisu": {
     "language": "Japanese",
     "voice": "Japanese_IntellectualSenior",

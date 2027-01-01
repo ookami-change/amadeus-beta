@@ -1,0 +1,92 @@
+{
+  "Type": "Live2D Expression",
+  "FadeInTime": 0.21,
+  "FadeOutTime": 0.24,
+  "Parameters": [
+    {
+      "Id": "ParamEyeLOpen",
+      "Value": 0.657,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "Value": 0.657,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeLSmile",
+      "Value": 0.48,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeRSmile",
+      "Value": 0.48,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeBallForm",
+      "Value": 0,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeLSquint",
+      "Value": 0.72,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamEyeRSquint",
+      "Value": 0.72,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowLAngle",
+      "Value": -0.06,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowRAngle",
+      "Value": -0.06,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "Value": 0.1784,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "Value": 0.1462,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthCornerL",
+      "Value": 0.5288,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthCornerR",
+      "Value": 0.4924,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "Value": 0.4433,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamMouthPuckerWiden",
+      "Value": 0.9,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamCheekPuff",
+      "Value": 0,
+      "Blend": "Overwrite"
+    },
+    {
+      "Id": "ParamCheek",
+      "Value": 0.11,
+      "Blend": "Overwrite"
+    }
+  ]
+}

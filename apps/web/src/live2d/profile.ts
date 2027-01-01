@@ -15,7 +15,19 @@ export const kurisu = {
   },
 } as const;
 
+export const frieren = {
+  id: "frieren", dir: "models/frieren-v2/", file: "avatar.model3.json", rig: "portrait",
+  framing(aspect: number) {
+    // Ear tip span 66% of the artboard. Keep both tips inside the frame.
+    const height = Math.min(2.26, aspect * 2.43);
+    return { height, x: 0, y: Math.min(.88 - .438 * height, (height - 2.02) / 2) };
+  },
+} as const;
+
+export const frierenFull = { ...frieren, dir: "models/frieren-full/", rig: "full" } as const;
+
 export function avatarProfile(persona: string | undefined, bench: boolean) {
   // Keep the original R4 benchmark comparable across releases.
+  if (!bench && persona === "frieren") return frieren;
   return !bench && persona === "kurisu" ? kurisu : hiyori;
 }

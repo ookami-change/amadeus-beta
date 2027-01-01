@@ -56,6 +56,7 @@ class Settings:
     kurisu_voice_id: str = ""
     kurisu_local_dir: str = ""
     kurisu_tts_socket: str = ""
+    frieren_local_dir: str = ""
 
     @classmethod
     def from_environ(cls) -> Settings:
@@ -63,6 +64,7 @@ class Settings:
             kurisu_voice_id=_get("KURISU_VOICE_ID"),
             kurisu_local_dir=_get("KURISU_LOCAL_DIR"),
             kurisu_tts_socket=_get("KURISU_TTS_SOCKET"),
+            frieren_local_dir=_get("FRIEREN_LOCAL_DIR"),
             volc_speech_key=_get("VOLC_SPEECH_API_KEY"),
             volc_asr_resource=_get("VOLC_ASR_RESOURCE", "volc.seedasr.sauc.duration"),
             volc_asr_url=_get(
@@ -97,7 +99,9 @@ class Settings:
 
     @property
     def local_voice(self) -> bool:
-        return bool(self.speech_language == "Japanese" and self.kurisu_local_dir)
+        return bool(
+            self.speech_language == "Japanese" and (self.kurisu_local_dir or self.frieren_local_dir)
+        )
 
     @property
     def mac_voice(self) -> bool:

@@ -1,0 +1,126 @@
+{
+  "chrome": "159.0.8154.113",
+  "stats": [
+    {
+      "type": "playback",
+      "utterance": 1,
+      "event": "started",
+      "played_ms": 0,
+      "client_ms": 6856.1
+    },
+    {
+      "type": "client_turn",
+      "turn": 1,
+      "utterance": 1,
+      "speech_end_ms": 4901.4,
+      "audible_ms": 6856.1,
+      "t1_ms": 1954.7
+    },
+    {
+      "type": "playback",
+      "utterance": 1,
+      "event": "stopped",
+      "played_ms": 2837.3,
+      "client_ms": 10658.8
+    },
+    {
+      "type": "playback",
+      "utterance": 2,
+      "event": "started",
+      "played_ms": 0,
+      "client_ms": 12898.7
+    },
+    {
+      "type": "client_turn",
+      "turn": 3,
+      "utterance": 2,
+      "speech_end_ms": 11301.4,
+      "audible_ms": 12898.7,
+      "t1_ms": 1597.3
+    },
+    {
+      "type": "playback",
+      "utterance": 2,
+      "event": "finished",
+      "played_ms": 4600,
+      "client_ms": 17418.7
+    }
+  ],
+  "captions": [
+    [
+      "这样啊。",
+      7860.5
+    ],
+    [
+      "那我就在这儿。",
+      8841.899999976158
+    ],
+    [
+      "",
+      10764.199999928474
+    ],
+    [
+      "好啊。",
+      13106.199999928474
+    ],
+    [
+      "中午之前都算早上吧？",
+      14104.100000023842
+    ]
+  ],
+  "wire": [
+    "welcome",
+    "state",
+    "pong",
+    "state",
+    "transcript",
+    "prepare",
+    "state",
+    "transcript",
+    "speak_start",
+    "state",
+    "speak_text",
+    "speak_text",
+    "pong",
+    "pause_audio",
+    "state",
+    "transcript",
+    "speak_text",
+    "resume_audio",
+    "turn_report",
+    "state",
+    "pause_audio",
+    "state",
+    "transcript",
+    "stop_audio",
+    "speak_end",
+    "turn_report",
+    "state",
+    "prepare",
+    "state",
+    "speak_start",
+    "state",
+    "speak_text",
+    "transcript",
+    "pong",
+    "speak_text",
+    "speak_end",
+    "turn_report",
+    "state",
+    "state",
+    "pong"
+  ],
+  "input": "Synthetic audio, energy VAD, scripted ASR and LLM, live Qwen3-TTS CustomVoice, headless Chrome with muted output",
+  "device": "Apple M4 Pro",
+  "viewports": [
+    [
+      1280,
+      800
+    ],
+    [
+      390,
+      844
+    ]
+  ],
+  "captionsClock": "DOM mutation timestamp, performance.now() in ms. Client audio times use the audio device timestamp."
+}

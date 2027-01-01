@@ -2,13 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { kurisu } from "./src/live2d/profile";
+import { frieren, frierenFull, kurisu } from "./src/live2d/profile";
 
 // Keep the Cubism manifest's relative paths intact. Editor projects, PSDs,
 // reference art and recordings never belong in the web server's public tree.
-function kurisuModel(): Plugin {
-  const root = fileURLToPath(new URL(`../../assets/live2d/kurisu/v4/${kurisu.rig}/model/`, import.meta.url));
-  const manifest = kurisu.file;
+function cubismModel(profile: typeof kurisu | typeof frieren | typeof frierenFull, version: string): Plugin {
+  const root = fileURLToPath(new URL(`../../assets/live2d/${version}/${profile.rig}/model/`, import.meta.url));
+  const manifest = profile.file;
   const refs = JSON.parse(readFileSync(join(root, manifest), "utf8")).FileReferences;
   const motions = Object.values<{ File: string }[]>(refs.Motions).flat();
   const files = [
@@ -18,12 +18,12 @@ function kurisuModel(): Plugin {
   const runtime = new Map<string, string>();
   for (const file of files) {
     if (!/^(avatar\.2048\/texture_\d+\.png|avatar\.moc3|[\w.-]+\.(model3|physics3|cdi3|motion3|exp3)\.json)$/.test(file)) {
-      throw Error("Unexpected Kurisu model resource " + file);
+      throw Error("Unexpected Cubism model resource " + file);
     }
-    runtime.set(kurisu.dir + file, join(root, file));
+    runtime.set(profile.dir + file, join(root, file));
   }
   return {
-    name: "kurisu-cubism-assets",
+    name: `${profile.id}-${profile.rig}-assets`,
     apply: config => !config.build?.lib && process.env.VITE_BENCH !== "1",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -43,7 +43,11 @@ function kurisuModel(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [kurisuModel()],
+  plugins: [
+    cubismModel(kurisu, "kurisu/v4"),
+    cubismModel(frieren, "frieren/v2"),
+    cubismModel(frierenFull, "frieren/v2"),
+  ],
   resolve: {
     // Framework source from the official SDK, fetched by `pnpm download:live2d`.
     alias: { "@framework": fileURLToPath(new URL("./vendor/live2d/Framework/src", import.meta.url)) },

@@ -1,7 +1,7 @@
 import "./style.css";
 import { startCubism } from "./live2d/core";
 import { avatarProfile } from "./live2d/profile";
-import type { Live2DAvatar, GL } from "./live2d/avatar";
+import type { Framing, Live2DAvatar, GL } from "./live2d/avatar";
 import { Gaze } from "./gaze";
 import { Idle } from "./idle";
 import { LipSync, elementSource, type VisemeKey } from "./lipsync";
@@ -35,6 +35,8 @@ const AGENT_URL =
 const devPersona = import.meta.env.DEV ? import.meta.env.VITE_PERSONA : undefined;
 const MODEL = avatarProfile(devPersona || document.documentElement.dataset.persona, benchOn);
 const kurisu = MODEL.id === "kurisu-v4";
+const frieren = MODEL.id === "frieren";
+const translated = kurisu || frieren;
 const SDK_VERSION = "5-r.5";
 /** Live2D is cheap to draw and 2D art blurs at 1x, so use the device ratio up to 2. */
 const PIXEL_RATIO = Math.min(window.devicePixelRatio || 1, 2);
@@ -95,24 +97,12 @@ const heard = heardNode;
 const enterBtn = pauseButton;
 const t1Label = t1Node;
 const rttLabel = rttNode;
-lineAudio.src = asset("audio/sample.wav");
+if (!frieren) lineAudio.src = asset("audio/sample.wav");
 document.body.classList.toggle("demo", demoOn);
 document.body.classList.toggle("debug", debugOn);
 
-const glContext = createContext(stage);
-if (!glContext) {
-  const message =
-    "这个浏览器拿不到 WebGL，画不了模型。请确认硬件加速开着（Chrome：设置 → 系统 → 使用图形加速，改完重启浏览器），" +
-    "或者打开 chrome://gpu 看 WebGL 那一项。";
-  status.textContent = message;
-  throw new Error(message);
-}
-const gl = glContext;
-const WEBGL_VERSION = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? 2 : 1;
-let framing = resizeCanvas();
-
+let framing: Framing;
 const perf = new PerfMonitor(fpsNode, frameNode, gpuNode);
-perf.setGpu(`${gpuName()} · WebGL ${WEBGL_VERSION}`);
 
 const audioContext = new AudioContext();
 const source = audioContext.createMediaElementSource(lineAudio);
@@ -121,16 +111,10 @@ source.connect(analyser);
 analyser.connect(audioContext.destination);
 
 const gaze = new Gaze();
+let frierenDialogue: import("./frieren/dialogue").Dialogue | undefined;
 let lips = new LipSync(analyser, elementSource(lineAudio));
 let avatar: Live2DAvatar | null = null;
 let bench: Bench | null = null;
-
-if (!kurisu) {
-  // Express Hiyori's eye line as a fraction of the two-unit viewport.
-  const { y, height } = framing;
-  gaze.setOrigin(0.5, (1 - (y + MODEL.eyes * height)) / 2);
-  window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
-}
 
 // ---- Conversation (M1-5) -------------------------------------------------------------
 
@@ -249,7 +233,7 @@ async function enter(): Promise<void> {
   status.textContent = "正在请求麦克风…";
   try {
     io = new VoiceIO(audioContext);
-    if (kurisu) {
+    if (translated) {
       io.onCaption = (utterance, text) => {
         if (audibleNow.has(utterance)) caption.textContent = text;
       };
@@ -264,10 +248,11 @@ async function enter(): Promise<void> {
       },
       prepare: () => gaze.cue(),
       heard: (text, final) => {
+        if (final) frierenDialogue?.heard(text);
         heard.textContent = text ? `你：${text}${final ? "" : "…"}` : "";
       },
       said: (utterance, text) => {
-        if (kurisu) {
+        if (translated) {
           io?.caption(utterance, text);
           return;
         }
@@ -322,7 +307,7 @@ async function enter(): Promise<void> {
         cues.set(message.utterance, message);
         if (audibleNow.has(message.utterance)) act(message.utterance);
       },
-    }, params.has("nomemory") ? null : browserUser(), verbosity, kurisu);
+    }, params.has("nomemory") ? null : browserUser(frieren ? "frieren" : undefined), verbosity, kurisu);
     await talk.open();
     gaze.converse(true);
     document.body.classList.add("talking");
@@ -348,6 +333,7 @@ function leave(reason: string): void {
   window.clearTimeout(captionTimer);
   lips = new LipSync(analyser, elementSource(lineAudio));
   gaze.converse(false);
+  frierenDialogue?.release();
   document.body.classList.remove("talking");
   enterBtn.disabled = false;
   enterBtn.textContent = "继续";
@@ -388,6 +374,47 @@ function bootStatus(text: string): void {
 
 async function boot(): Promise<void> {
   try {
+    if (frieren && import.meta.env.VITE_BENCH !== "1") {
+      if (demoOn) {
+        const { listen } = await import("./frieren/listen");
+        await listen();
+        return;
+      }
+      await import("./frieren/portrait.css");
+      document.body.classList.add("frieren-call");
+      document.title = "芙莉莲 · Amadeus";
+    }
+    const gl = createContext(stage);
+    if (!gl) {
+      if (frieren && import.meta.env.VITE_BENCH !== "1") {
+        const { portrait } = await import("./frieren/portrait");
+        await portrait(stage);
+        bootStatus("WebGL 不可用，已切换到静态立绘。");
+        return;
+      }
+      bootStatus(
+        "这个浏览器拿不到 WebGL，画不了模型。请确认硬件加速开着（Chrome：设置 → 系统 → 使用图形加速，改完重启浏览器），" +
+        "或者打开 chrome://gpu 看 WebGL 那一项。",
+      );
+      enterBtn.disabled = true;
+      return;
+    }
+    const version = typeof WebGL2RenderingContext !== "undefined" && gl instanceof WebGL2RenderingContext ? 2 : 1;
+    perf.setGpu(`${gpuName(gl)} · WebGL ${version}`);
+    const resize = () => {
+      stage.width = Math.round(window.innerWidth * PIXEL_RATIO);
+      stage.height = Math.round(window.innerHeight * PIXEL_RATIO);
+      framing = MODEL.framing(stage.width / stage.height);
+      avatar?.resize(stage.width, stage.height);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    if (MODEL.id === "hiyori") {
+      // Express Hiyori's eye line as a fraction of the two-unit viewport.
+      const { y, height } = framing;
+      gaze.setOrigin(0.5, (1 - (y + MODEL.eyes * height)) / 2);
+      window.addEventListener("pointermove", (event) => gaze.pointer(event.clientX, event.clientY));
+    }
     bootStatus("正在下载 Live2D 运行库…");
     await startCubism(asset("live2d/live2dcubismcore.min.js"));
     // Imported only now: the Framework reads the Core global at module load.
@@ -396,8 +423,8 @@ async function boot(): Promise<void> {
     avatar = await Live2DAvatar.load(gl, asset(MODEL.dir), MODEL.file, asset("live2d/shaders/"), (loaded, total) => {
       bootStatus(`正在下载模型：${megabytes(loaded)} / ${megabytes(total)} MB`);
     });
-    lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
-    license.textContent = kurisu ? "牧濑红莉栖 · 白大褂 V4" :
+    if (!frieren) lips.setTimeline(await loadTimeline(asset("lipsync/demo-timeline.json")));
+    license.textContent = frieren ? "芙莉莲 · 旅装 V2" : kurisu ? "牧濑红莉栖 · 白大褂 V4" :
       `${avatar.name}（Live2D 官方示例模型）。This content uses sample data owned and copyrighted by Live2D Inc. ` +
       "来源与许可见 public/models/SOURCE.md。";
     // The face layer imports the Framework, so only load it after Core starts.
@@ -408,17 +435,22 @@ async function boot(): Promise<void> {
       void acting.load(asset(MODEL.dir));
       const { performanceFor } = await import("./live2d/kurisu/perform");
       perform = performanceFor(avatar, gl, gaze, acting, debugOn ? stage : undefined);
+    } else if (frieren && import.meta.env.VITE_BENCH !== "1") {
+      const { performanceFor } = await import("./frieren/perform");
+      const actor = performanceFor(avatar, gaze);
+      frierenDialogue = actor.dialogue;
+      perform = actor.perform;
     } else perform = samplePerformance(avatar);
     stage.dataset.model = MODEL.id;
-    bootStatus(kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
-    clock(avatar, perform);
-    if (benchOn) bench = startBench(avatar);
+    bootStatus(frieren ? "芙莉莲在这里。" : kurisu ? "红莉栖在这里。" : demoOn ? "待机。鼠标会带动视线，头部跟得慢一些。" : "店里只开了一半的灯。");
+    clock(avatar, perform, gl);
+    if (benchOn) bench = startBench(avatar, gl, version);
   } catch (error) {
     bootStatus(error instanceof Error ? error.message : "模型没有加载");
   }
 }
 
-function startBench(model: Live2DAvatar): Bench {
+function startBench(model: Live2DAvatar, gl: GL, version: number): Bench {
   return new Bench({
     play: () =>
       new Promise<void>((resolve) => {
@@ -431,8 +463,8 @@ function startBench(model: Live2DAvatar): Bench {
     mouth: () => lips.readout,
     mouthWeight: () => model.mouthWeight(),
     renderer: () => ({
-      gpu: gpuName(),
-      webgl: WEBGL_VERSION,
+      gpu: gpuName(gl),
+      webgl: version,
       pixelRatio: PIXEL_RATIO,
       bufferWidth: gl.drawingBufferWidth,
       bufferHeight: gl.drawingBufferHeight,
@@ -452,7 +484,7 @@ function samplePerformance(model: Live2DAvatar): Perform {
   };
 }
 
-function clock(model: Live2DAvatar, perform: Perform): void {
+function clock(model: Live2DAvatar, perform: Perform, gl: GL): void {
   function loop(now: number): void {
     const delta = perf.tick(now);
     bench?.frame(now);
@@ -482,15 +514,9 @@ function megabytes(bytes: number): string {
   return (bytes / 1_048_576).toFixed(1);
 }
 
-function gpuName(): string {
+function gpuName(gl: GL): string {
   const ext = gl.getExtension("WEBGL_debug_renderer_info");
   return (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) as string;
-}
-
-function resizeCanvas() {
-  stage.width = Math.round(window.innerWidth * PIXEL_RATIO);
-  stage.height = Math.round(window.innerHeight * PIXEL_RATIO);
-  return MODEL.framing(stage.width / stage.height);
 }
 
 async function loadTimeline(url: string): Promise<VisemeKey[]> {
@@ -503,8 +529,3 @@ async function loadTimeline(url: string): Promise<VisemeKey[]> {
     return [];
   }
 }
-
-window.addEventListener("resize", () => {
-  framing = resizeCanvas();
-  avatar?.resize(stage.width, stage.height);
-});

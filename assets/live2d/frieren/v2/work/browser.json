@@ -1,0 +1,772 @@
+{
+  "date": "2027-01-01",
+  "device": "Apple M4 Pro",
+  "windows": [
+    [
+      1366,
+      768
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      640
+    ]
+  ],
+  "desktopOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1157,
+    "fps": 55.62740695510866,
+    "p95": 16.79999999998836,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.591,
+      "idle": 0,
+      "bookmark": 0.689,
+      "quiet": 0.74
+    }
+  },
+  "liveVoice": "Qwen3-TTS CustomVoice Ono_Anna",
+  "scriptedComponents": [
+    "input",
+    "vad",
+    "asr",
+    "llm"
+  ],
+  "initialRun": {
+    "captions": [
+      [
+        "这样啊。",
+        33552.5
+      ],
+      [
+        "那我就在这儿。",
+        34619.300000071526
+      ],
+      [
+        "翻书声吵到你的话，就告诉我。",
+        37912.800000071526
+      ],
+      [
+        "",
+        40727.90000009537
+      ],
+      [
+        "好啊。",
+        40832.800000071526
+      ],
+      [
+        "中午之前都算早上吧？",
+        41689
+      ]
+    ],
+    "stats": [
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 29340.3
+      },
+      {
+        "type": "client_turn",
+        "turn": 1,
+        "utterance": 1,
+        "speech_end_ms": 26724.3,
+        "audible_ms": 29340.3,
+        "t1_ms": 2616
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 480,
+        "stall_ms": 2197.4,
+        "client_ms": 32017.7
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 1300,
+        "stall_ms": 684,
+        "client_ms": 33521.7
+      },
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "stopped",
+        "played_ms": 5364,
+        "client_ms": 38796.4
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 40417.7
+      },
+      {
+        "type": "client_turn",
+        "turn": 3,
+        "utterance": 2,
+        "speech_end_ms": 35545.7,
+        "audible_ms": 40417.7,
+        "t1_ms": 4872
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "finished",
+        "played_ms": 4600,
+        "client_ms": 45017.6
+      }
+    ],
+    "wire": [
+      "welcome",
+      "state",
+      "pong",
+      "state",
+      "transcript",
+      "pong",
+      "prepare",
+      "state",
+      "transcript",
+      "speak_start",
+      "state",
+      "speak_text",
+      "speak_text",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "pause_audio",
+      "state",
+      "transcript",
+      "resume_audio",
+      "turn_report",
+      "state",
+      "pause_audio",
+      "state",
+      "transcript",
+      "stop_audio",
+      "speak_end",
+      "state",
+      "prepare",
+      "state",
+      "speak_start",
+      "state",
+      "speak_text",
+      "transcript",
+      "speak_text",
+      "pong",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "state"
+    ]
+  },
+  "afterWarmup": {
+    "chrome": "159.0.8154.113",
+    "stats": [
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 33266
+      },
+      {
+        "type": "client_turn",
+        "turn": 1,
+        "utterance": 1,
+        "speech_end_ms": 30588.7,
+        "audible_ms": 33266,
+        "t1_ms": 2677.3
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 240,
+        "stall_ms": 2272,
+        "client_ms": 35778
+      },
+      {
+        "type": "stall",
+        "utterance": 1,
+        "played_ms": 480,
+        "stall_ms": 560,
+        "client_ms": 36577.9
+      },
+      {
+        "type": "playback",
+        "utterance": 1,
+        "event": "stopped",
+        "played_ms": 4026.6,
+        "client_ms": 40236.5
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "started",
+        "played_ms": 0,
+        "client_ms": 41410
+      },
+      {
+        "type": "client_turn",
+        "turn": 3,
+        "utterance": 2,
+        "speech_end_ms": 39169.9,
+        "audible_ms": 41410,
+        "t1_ms": 2240.1
+      },
+      {
+        "type": "stall",
+        "utterance": 2,
+        "played_ms": 1540,
+        "stall_ms": 198.7,
+        "client_ms": 43116.6
+      },
+      {
+        "type": "playback",
+        "utterance": 2,
+        "event": "finished",
+        "played_ms": 4600,
+        "client_ms": 46175.2
+      }
+    ],
+    "captions": [
+      [
+        "这样啊。",
+        37416.800000071526
+      ],
+      [
+        "那我就在这儿。",
+        38239.700000047684
+      ],
+      [
+        "",
+        40660.89999997616
+      ],
+      [
+        "好啊。",
+        41915.5
+      ],
+      [
+        "中午之前都算早上吧？",
+        43234.5
+      ]
+    ],
+    "wire": [
+      "welcome",
+      "state",
+      "pong",
+      "pong",
+      "state",
+      "transcript",
+      "prepare",
+      "state",
+      "transcript",
+      "speak_start",
+      "state",
+      "speak_text",
+      "pong",
+      "speak_text",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "pause_audio",
+      "state",
+      "transcript",
+      "resume_audio",
+      "turn_report",
+      "state",
+      "pause_audio",
+      "state",
+      "transcript",
+      "stop_audio",
+      "speak_end",
+      "state",
+      "prepare",
+      "state",
+      "speak_start",
+      "state",
+      "speak_text",
+      "transcript",
+      "speak_text",
+      "speak_end",
+      "turn_report",
+      "state",
+      "pong",
+      "state",
+      "pong"
+    ]
+  },
+  "models": {
+    "frieren": "frieren-v2",
+    "kurisu": "kurisu-v4",
+    "xiaoman": "hiyori",
+    "bench": "hiyori"
+  },
+  "finalOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1155,
+    "fps": 55.709903339700155,
+    "p95": 16.80000000000291,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.595,
+      "idle": 0,
+      "bookmark": 0.669,
+      "quiet": 0.74
+    }
+  },
+  "detailOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1105,
+    "fps": 54.03634372004774,
+    "p95": 16.80000000000291,
+    "peaks": {
+      "blink": 0,
+      "dawn": 0.619,
+      "idle": 0,
+      "bookmark": 0.669,
+      "quiet": 0.74
+    },
+    "noWebGlFallback": true
+  },
+  "expressionOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1130,
+    "fps": 57.55762129122628,
+    "p95": 16.80000000000291,
+    "peaks": {
+      "focus": 0,
+      "dawn": 0.611,
+      "idle": 0,
+      "bookmark": 0.655,
+      "quiet": 0.74
+    },
+    "noWebGlFallback": true
+  },
+  "expressionCalls": [
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          5173.3
+        ]
+      ],
+      "mouth": "音频 ee 0.81",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    },
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          3269.3
+        ]
+      ],
+      "mouth": "音频 ee 1.00",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    }
+  ],
+  "sceneOffline": {
+    "chrome": "159.0.8154.113",
+    "width": 812,
+    "height": 768,
+    "frames": 1152,
+    "fps": 57.554531919783365,
+    "p95": 16.79999999998836,
+    "peaks": {
+      "focus": 0,
+      "dawn": 0.623,
+      "idle": 0,
+      "bookmark": 0.665,
+      "quiet": 0.74
+    },
+    "noWebGlFallback": true
+  },
+  "sceneCalls": [
+    {
+      "afterStop": "mouth idle, caption still present at first check",
+      "result": "failed",
+      "playback": null
+    },
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          3477.3
+        ]
+      ],
+      "mouth": "音频 —",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    },
+    {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          2474.7
+        ]
+      ],
+      "mouth": "音频 ee 1.00",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    }
+  ],
+  "ears": {
+    "date": "2027-01-02",
+    "offline": {
+      "chrome": "159.0.8154.113",
+      "width": 812,
+      "height": 768,
+      "frames": 1073,
+      "fps": 51.671498328983226,
+      "p95": 16.80000000000291,
+      "peaks": {
+        "focus": 0,
+        "dawn": 0.616,
+        "idle": 0,
+        "bookmark": 0.64,
+        "quiet": 0.74
+      },
+      "noWebGlFallback": true
+    },
+    "firstAttempt": "During film export, the first caption assertion read the final line. Unchanged suite passed when repeated.",
+    "call": {
+      "chrome": "159.0.8154.113",
+      "viewport": [
+        1060,
+        760
+      ],
+      "input": "synthetic silence",
+      "asr": "scripted partial and final transcripts",
+      "audio": "v1/bookmark.wav",
+      "playback": [
+        [
+          "started",
+          0
+        ],
+        [
+          "stopped",
+          4778.7
+        ]
+      ],
+      "mouth": "音频 ee 1.00",
+      "afterStop": "caption cleared, mouth idle",
+      "errors": []
+    },
+    "reference": "84752ea",
+    "units": "Angles in degrees, distances in draw.cjs source units. Ear order is screen left, screen right.",
+    "test": "Cubism Core head and body poses, with the web ear deformers for the new version. Ear axis runs from (±58,184) to (±132,169) about x=694. Max minus min over each clip. 60 Hz except where specified.",
+    "stress": "9 s at 60 Hz. Alternate poses every 1/3 s, then sweep head yaw ±30°, pitch and roll ±9°.",
+    "portrait": {
+      "previousShake": [
+        0.448,
+        0.441
+      ],
+      "shake": {
+        "30": {
+          "range": [
+            17.239,
+            15.227
+          ],
+          "localRange": [
+            12.033,
+            10.317
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.639,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "60": {
+          "range": [
+            17.316,
+            15.292
+          ],
+          "localRange": [
+            12.09,
+            10.371
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.684,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "120": {
+          "range": [
+            17.327,
+            15.312
+          ],
+          "localRange": [
+            12.109,
+            10.391
+          ],
+          "maxGap": 0,
+          "maxRootDrift": 0.026,
+          "maxSwing": 9.694,
+          "minArea": 0.757,
+          "flips": 0
+        },
+        "maxFrameRateDifference": 0.041
+      },
+      "ranges": {
+        "dawn": [
+          20.457,
+          15.498
+        ],
+        "bookmark": [
+          20.249,
+          16.548
+        ],
+        "quiet": [
+          11.51,
+          20.005
+        ],
+        "listen": [
+          12.922,
+          6.22
+        ],
+        "look": [
+          17.402,
+          15.15
+        ],
+        "curious": [
+          6.678,
+          17.555
+        ],
+        "proud": [
+          12.335,
+          12.34
+        ],
+        "dejected": [
+          15.085,
+          17.268
+        ],
+        "focus": [
+          6.807,
+          9.627
+        ],
+        "deny": [
+          17.316,
+          15.292
+        ],
+        "blink": [
+          1.843,
+          1.846
+        ],
+        "idle": [
+          7.992,
+          8.655
+        ]
+      },
+      "maxHookGap": 0,
+      "maxRootDrift": 0.033,
+      "flippedTriangles": 0,
+      "stress": {
+        "range": [
+          46.493,
+          39.184
+        ],
+        "localRange": [
+          33.327,
+          32.294
+        ],
+        "maxGap": 0,
+        "maxRootDrift": 0.053,
+        "maxSwing": 19.691,
+        "minArea": 0.483,
+        "flips": 0
+      }
+    },
+    "full": {
+      "previousShake": [
+        0.723,
+        0.787
+      ],
+      "shake": {
+        "30": {
+          "range": [
+            15.224,
+            13.689
+          ],
+          "localRange": [
+            10.115,
+            8.991
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.377,
+          "minArea": 0.761,
+          "flips": 0
+        },
+        "60": {
+          "range": [
+            15.27,
+            13.742
+          ],
+          "localRange": [
+            10.163,
+            9.076
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.429,
+          "minArea": 0.76,
+          "flips": 0
+        },
+        "120": {
+          "range": [
+            15.289,
+            13.756
+          ],
+          "localRange": [
+            10.175,
+            9.092
+          ],
+          "maxGap": 0.00002,
+          "maxRootDrift": 0.057,
+          "maxSwing": 11.442,
+          "minArea": 0.76,
+          "flips": 0
+        },
+        "maxFrameRateDifference": 0.041
+      },
+      "ranges": {
+        "dawn": [
+          21.145,
+          15.506
+        ],
+        "bookmark": [
+          19.284,
+          16.649
+        ],
+        "quiet": [
+          10.657,
+          19.22
+        ],
+        "listen": [
+          12.847,
+          6.226
+        ],
+        "look": [
+          15.289,
+          14.127
+        ],
+        "curious": [
+          7.103,
+          18.924
+        ],
+        "proud": [
+          12.298,
+          12.354
+        ],
+        "dejected": [
+          15.052,
+          17.281
+        ],
+        "focus": [
+          7.217,
+          8.804
+        ],
+        "deny": [
+          15.27,
+          13.742
+        ],
+        "blink": [
+          1.839,
+          1.848
+        ],
+        "idle": [
+          7.2,
+          8.044
+        ]
+      },
+      "maxHookGap": 0.00002,
+      "maxRootDrift": 0.112,
+      "flippedTriangles": 0,
+      "stress": {
+        "range": [
+          47.405,
+          38.836
+        ],
+        "localRange": [
+          33.835,
+          32.655
+        ],
+        "maxGap": 0.00002,
+        "maxRootDrift": 0.123,
+        "maxSwing": 20.08,
+        "minArea": 0.485,
+        "flips": 0
+      }
+    }
+  }
+}

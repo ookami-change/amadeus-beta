@@ -1,0 +1,56 @@
+body.frieren-call, body.frieren-listen {
+  background: #b5dedc url("../../../../assets/live2d/frieren/v1/valley.png") center / cover no-repeat fixed;
+  margin: 0;
+}
+.frieren-art {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: min(97vw, 90dvh);
+  height: auto;
+  user-select: none;
+}
+.frieren-call #hud {
+  color: #203c39;
+  background: #fffdf0e6;
+  padding: 9px 16px;
+  border-radius: 6px;
+}
+.frieren-call #hud p { margin: 0; }
+.frieren-call #perf > div:is(:nth-child(-n+4), :last-child) { display: none; }
+.frieren-call #caption, .frieren-call #verbosity {
+  background: #122f2ce0;
+  color: #fffdf1;
+}
+.frieren-call #caption { max-width: min(34em, 87vw); }
+.frieren-call #pause {
+  background: #fffcf0;
+  color: #164c46;
+  border-radius: 6px;
+  box-shadow: 0 2px 20px #1a413947;
+  opacity: 1;
+}
+@media (max-aspect-ratio: 4/5) {
+  .frieren-call .frieren-art {
+    bottom: calc((100dvh - 97vw) * 0.45);
+    mask-image: linear-gradient(black 78%, transparent);
+  }
+  .frieren-call::after {
+    content: "";
+    position: fixed;
+    inset: 68% 0 0;
+    background: linear-gradient(transparent, #194b41 55%);
+    pointer-events: none;
+  }
+}
+
+@media (max-aspect-ratio: 3/4) {
+  /* Keep her eyes near the upper two fifths on tall phones, leaving
+     space for the subtitles below the chin. Fade the cut edge of the cape. */
+  .frieren-call #stage {
+    transform: translateY(min(0px, calc(107vw - 66dvh)));
+    mask-image: linear-gradient(black 85%, transparent 99%);
+  }
+}

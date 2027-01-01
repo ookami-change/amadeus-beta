@@ -1,0 +1,187 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "avatar.moc3",
+    "Textures": [
+      "avatar.2048/texture_00.png",
+      "avatar.2048/texture_01.png"
+    ],
+    "Physics": "avatar.physics3.json",
+    "DisplayInfo": "avatar.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "Smile",
+        "File": "avatar.smile.exp3.json"
+      },
+      {
+        "Name": "Sad",
+        "File": "avatar.sad.exp3.json"
+      },
+      {
+        "Name": "Angry",
+        "File": "avatar.angry.exp3.json"
+      },
+      {
+        "Name": "Surprised",
+        "File": "avatar.surprised.exp3.json"
+      },
+      {
+        "Name": "Shy",
+        "File": "avatar.shy.exp3.json"
+      },
+      {
+        "Name": "Sleepy",
+        "File": "avatar.sleepy.exp3.json"
+      },
+      {
+        "Name": "Gloomy",
+        "File": "avatar.gloom.exp3.json"
+      },
+      {
+        "Name": "Magic",
+        "File": "frieren-curious.exp3.json"
+      },
+      {
+        "Name": "Mufu",
+        "File": "frieren-proud.exp3.json"
+      },
+      {
+        "Name": "Shoboshobo",
+        "File": "frieren-dejected.exp3.json"
+      },
+      {
+        "Name": "Focus",
+        "File": "frieren-focus.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "avatar.idle.motion3.json"
+        }
+      ],
+      "Blink": [
+        {
+          "File": "avatar.blink.motion3.json"
+        }
+      ],
+      "Nod": [
+        {
+          "File": "avatar.nod.motion3.json"
+        }
+      ],
+      "Shake": [
+        {
+          "File": "avatar.shake.motion3.json"
+        }
+      ],
+      "Talk": [
+        {
+          "File": "avatar.talk.motion3.json"
+        }
+      ],
+      "dawn": [
+        {
+          "File": "frieren-dawn.motion3.json"
+        }
+      ],
+      "bookmark": [
+        {
+          "File": "frieren-bookmark.motion3.json"
+        }
+      ],
+      "quiet": [
+        {
+          "File": "frieren-quiet.motion3.json"
+        }
+      ],
+      "listen": [
+        {
+          "File": "frieren-listen.motion3.json"
+        }
+      ],
+      "look": [
+        {
+          "File": "frieren-look.motion3.json"
+        }
+      ],
+      "proud": [
+        {
+          "File": "frieren-proud.motion3.json"
+        }
+      ],
+      "deny": [
+        {
+          "File": "frieren-deny.motion3.json"
+        }
+      ],
+      "blink": [
+        {
+          "File": "frieren-blink.motion3.json"
+        }
+      ],
+      "curious": [
+        {
+          "File": "frieren-curious.motion3.json"
+        }
+      ],
+      "dejected": [
+        {
+          "File": "frieren-dejected.motion3.json"
+        }
+      ],
+      "focus": [
+        {
+          "File": "frieren-focus.motion3.json"
+        }
+      ],
+      "ReactListen": [
+        {
+          "File": "frieren-listen.motion3.json"
+        }
+      ],
+      "ReactQuestion": [
+        {
+          "File": "frieren-curious.motion3.json"
+        }
+      ],
+      "ReactCorrect": [
+        {
+          "File": "frieren-deny.motion3.json"
+        }
+      ],
+      "ReactReflect": [
+        {
+          "File": "frieren-look.motion3.json"
+        }
+      ],
+      "ReactDeflect": [
+        {
+          "File": "frieren-proud.motion3.json"
+        }
+      ],
+      "ReactStay": [
+        {
+          "File": "frieren-quiet.motion3.json"
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ]
+}

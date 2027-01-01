@@ -308,8 +308,8 @@ export function storeVerbosity(verbosity: Verbosity): void {
   }
 }
 
-export function browserUser(): string | null {
-  const key = "amadeus.user";
+export function browserUser(persona?: string): string | null {
+  const key = persona ? `amadeus.user.${persona}` : "amadeus.user";
   try {
     const known = window.localStorage.getItem(key);
     if (known !== null && /^[A-Za-z0-9_-]{6,64}$/.test(known)) return known;

@@ -11,6 +11,8 @@ op run --env-file=.env.tpl -- pnpm agent        # real vendors; keys from 1Passw
 
 Kurisu speaks Japanese with Simplified Chinese captions. Use `--persona kurisu` and set `KURISU_VOICE_ID` or supply a private `models/kurisu/voice-id` file. The Japanese preset is a fallback. See [voice selection, optional Mac synthesis and corpus coverage](../../docs/13-kurisu-japanese.md).
 
+[Frieren](../../assets/live2d/frieren/v2/README.md) uses a Live2D portrait, Japanese speech and Simplified Chinese captions. Select `--persona frieren` with `VITE_PERSONA=frieren` on the dev client. The default voice is `Japanese_CalmLady`. For the audition voice, set `FRIEREN_LOCAL_DIR` to a Qwen3-TTS 1.7B CustomVoice snapshot and use the MLX Python environment.
+
 | Flag | Meaning |
 |---|---|
 | `--mock` | Mock ASR / LLM / TTS and an energy VAD. No keys, no network. |
@@ -50,7 +52,7 @@ The session log also gets the web client's `client_turn` rows (its own T1, M1-5)
 
 Build from the verified remote `main` commit with the Web dependencies and Cubism SDK installed. For an existing site, reuse the host's `SSH`, `SITE`, `SLUG` and `CADDY_VOLUME` settings and run `services/agent/deploy/deploy.sh web`. This checks the route and inline script hash, backs up the previous page next to the web root, and replaces the static files without restarting Caddy or the agent. A changed route or CSP needs a full install.
 
-The page reads its persona from the HTML marker set by `install`, `web` or `persona NAME`. Reload after a persona change. Kurisu uses [white-coat V4](../../assets/live2d/kurisu/v4/README.md). Other personas and the R4 benchmark use Hiyori. The web release prints the backup directory and records the Git commit in `/opt/amadeus/web-revision`. To roll back, move the current web directory aside and rename the printed backup to `web` in the same directory.
+The page reads its persona from the HTML marker set by `install`, `web` or `persona NAME`. Reload after a persona change. Kurisu uses [white-coat V4](../../assets/live2d/kurisu/v4/README.md). Frieren uses her [travel outfit](../../assets/live2d/frieren/v2/README.md) with a still fallback when WebGL is unavailable. Other personas and the R4 benchmark use Hiyori. The web release prints the backup directory and records the Git commit in `/opt/amadeus/web-revision`. To roll back, move the current web directory aside and rename the printed backup to `web` in the same directory.
 
 ## Persona eval (M1-4)
 
