@@ -42,7 +42,7 @@ from agent.vad import SileroVAD, SpeechTracker
 from agent.vendors.asr_volc import VolcASR
 from agent.vendors.llm_qwen import QwenLLM, http_client
 from agent.vendors.mock import MockASR, MockJSON, MockLLM, MockVoice
-from agent.vendors.tts_local import LocalModel, LocalVoice
+from agent.vendors.tts_local import FrierenModel, LocalModel, LocalVoice
 from agent.vendors.tts_mac import OFFLINE, MacVoice
 from agent.vendors.tts_minimax import MiniMaxVoice
 from agent.vendors.types import ASR, LLM, Voice
@@ -70,7 +70,9 @@ def persona_settings(settings: Settings, name: str) -> Settings:
         settings,
         speech_language=own.get("language", "Chinese"),
         kurisu_voice_id=voice_id,
+        kurisu_local_dir=settings.kurisu_local_dir if name == "kurisu" else "",
         kurisu_tts_socket=settings.kurisu_tts_socket if name == "kurisu" else "",
+        frieren_local_dir=settings.frieren_local_dir if name == "frieren" else "",
         minimax_voice=voice_id or own.get("voice") or settings.minimax_voice,
         minimax_emotion=own.get("emotion", settings.minimax_emotion),
     )
@@ -106,9 +108,13 @@ class Vendors:
         self.mock = mock
         if settings.mac_voice and settings.local_voice:
             raise ValueError("choose one of KURISU_LOCAL_DIR and KURISU_TTS_SOCKET")
-        self.local = (
-            LocalModel(settings.kurisu_local_dir) if settings.local_voice and not mock else None
-        )
+        self.local: LocalModel | None = None
+        if settings.local_voice and not mock:
+            self.local = (
+                FrierenModel(settings.frieren_local_dir)
+                if settings.frieren_local_dir
+                else LocalModel(settings.kurisu_local_dir)
+            )
         self.settings = settings
         # 1.5 s of slack on the window: at 10/min with no slack MiniMax still
         # refused 3 opens in the first M1-2 replay, so its clock and ours differ.
@@ -139,6 +145,20 @@ class Vendors:
             if settings.mac_voice
             else Voices(self.voice, self.gate)
         )
+
+    def voice_label(self) -> str:
+        """Describe the active adapter without exposing a private speaker ID."""
+        if self.mock:
+            return "mock"
+        if self.settings.mac_voice:
+            return "Mac Qwen3-TTS (round 6 only)"
+        if isinstance(self.local, FrierenModel):
+            return "local Qwen3-TTS CustomVoice (Ono_Anna)"
+        if self.local:
+            return "local Qwen3-TTS"
+        if self.settings.kurisu_voice_id:
+            return "custom Japanese"
+        return self.settings.minimax_voice
 
     def voice(self) -> Voice:
         if self.mock:
@@ -434,14 +454,7 @@ async def main_async(args: argparse.Namespace) -> None:
     log.info(
         "persona %s, voice %s (%s), %s",
         args.persona,
-        "Mac Qwen3-TTS (round 6 only)"
-        if settings.mac_voice and not args.mock
-        else "local Qwen3-TTS"
-        if settings.local_voice
-        else "custom Japanese"
-        if settings.speech_language == "Japanese"
-        and settings.minimax_voice != cast.manifest()["kurisu"]["voice"]
-        else settings.minimax_voice,
+        vendors.voice_label(),
         settings.minimax_emotion or "any emotion",
         f"knowledge {len(persona.knowledge.entries)} entries"
         if persona.knowledge is not None

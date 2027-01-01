@@ -17,5 +17,6 @@ export const kurisu = {
 
 export function avatarProfile(persona: string | undefined, bench: boolean) {
   // Keep the original R4 benchmark comparable across releases.
+  if (!bench && persona === "frieren") return { id: "frieren", rig: "still" } as const;
   return !bench && persona === "kurisu" ? kurisu : hiyori;
 }

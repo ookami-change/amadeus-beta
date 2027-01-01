@@ -7,6 +7,7 @@ streaming cache. Cancellation is checked between short audio blocks.
 from __future__ import annotations
 
 import asyncio
+import json
 import threading
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -22,9 +23,12 @@ from agent.vendors.types import AudioChunk, TTSEvent
 
 
 class LocalModel:
+    gain = 1.0
+    pause_samples = 0
+
     def __init__(self, directory: str) -> None:
         self.directory = Path(directory).expanduser().resolve()
-        self._thread = ThreadPoolExecutor(1, thread_name_prefix="kurisu-tts")
+        self._thread = ThreadPoolExecutor(1, thread_name_prefix="local-tts")
         self._model: Any = None
         self._profile: Profile | None = None
 
@@ -52,6 +56,20 @@ class LocalModel:
         # Compile kernels and populate the reference cache off the dialogue path.
         self._generate("はい。", threading.Event(), lambda _: None)
 
+    def _options(self, text: str) -> dict[str, Any]:
+        if self._profile:
+            return self._profile.options(text)
+        return dict(
+            lang_code="japanese",
+            ref_audio=str(self.directory / "ref.wav"),
+            ref_text=self._ref_text,
+            temperature=0.7,
+            top_p=0.9,
+            stream=True,
+            streaming_interval=0.24,
+            max_tokens=min(500, max(55, len(text) * 5)),
+        )
+
     def _generate(
         self, text: str, stop: threading.Event, emit: Callable[[AudioChunk], None]
     ) -> None:
@@ -60,21 +78,8 @@ class LocalModel:
         if self._model is None:
             raise RuntimeError("local TTS was not warmed")
         eq = Equalizer(self._profile.taps) if self._profile else None
-        options = (
-            self._profile.options(text)
-            if self._profile
-            else dict(
-                lang_code="japanese",
-                ref_audio=str(self.directory / "ref.wav"),
-                ref_text=self._ref_text,
-                temperature=0.7,
-                top_p=0.9,
-                stream=True,
-                streaming_interval=0.24,
-                max_tokens=min(500, max(55, len(text) * 5)),
-            )
-        )
-        blocks = self._model.generate(text=text, **options)
+        blocks = self._model.generate(text=text, **self._options(text))
+        emitted = False
         try:
             for block in blocks:
                 if stop.is_set():
@@ -93,8 +98,13 @@ class LocalModel:
                     output = eq.apply(output)
                     if not output.size:
                         continue
-                pcm = (np.clip(output, -1, 1) * 32767).astype("<i2").tobytes()
+                pcm = (np.clip(output * self.gain, -1, 1) * 32767).astype("<i2").tobytes()
                 emit(AudioChunk(pcm, 32000))
+                emitted = True
+            # Let the next line synthesize during the pause. Silence is cancellable
+            # in the same playback queue as speech, never a sleep on the worker.
+            if emitted and self.pause_samples and not stop.is_set():
+                emit(AudioChunk(bytes(2 * self.pause_samples), 32000))
             if eq is not None and not stop.is_set():
                 tail = eq.apply(np.zeros(3200))
                 if tail.size:
@@ -112,6 +122,38 @@ class LocalModel:
 
     async def close(self) -> None:
         await asyncio.to_thread(self._thread.shutdown, cancel_futures=True)
+
+
+class FrierenModel(LocalModel):
+    """Japanese CustomVoice preset. No recordings or private speaker profile."""
+
+    gain = 10 ** (4 / 20)
+    pause_samples = 5760  # 180 ms at 32 kHz
+
+    def _load(self) -> None:
+        config = json.loads((self.directory / "config.json").read_text(encoding="utf-8"))
+        if config.get("tts_model_type") != "custom_voice" or "ono_anna" not in config.get(
+            "talker_config", {}
+        ).get("spk_id", {}):
+            raise ValueError("FRIEREN_LOCAL_DIR requires Qwen3-TTS CustomVoice with Ono_Anna")
+        self._model = import_module("mlx_audio.tts.utils").load_model(str(self.directory))
+        self._generate("そうだね。", threading.Event(), lambda _: None)
+
+    def _options(self, text: str) -> dict[str, Any]:
+        # She perks up when asking to learn something. Keep the same speaker.
+        curious = any(word in text for word in ("教えて", "覚えたい", "習いたい"))
+        import_module("mlx.core").random.seed(41 if curious else 178)
+        return dict(
+            lang_code="japanese",
+            voice="ono_anna",
+            instruct="用偏低的轻柔女声，平静淡然，带着一点倦意和温柔。"
+            "语气自然亲近，语速舒缓，音调平稳，句尾轻轻落下。",
+            temperature=0.68,
+            top_p=0.9,
+            stream=True,
+            streaming_interval=0.24,
+            max_tokens=min(500, max(60, len(text) * 6)),
+        )
 
 
 class LocalVoice:
