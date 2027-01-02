@@ -2,7 +2,7 @@
   "date": "2027-01-02",
   "scope": "offline local adapter, after warmup, scripted Japanese responses",
   "voice_round": 2,
-  "blind_decision": null,
+  "blind_decision": "A",
   "reference": {
     "dataset_files": 139,
     "screened_files": 43,
